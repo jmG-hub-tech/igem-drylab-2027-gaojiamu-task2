@@ -1,0 +1,1824 @@
+{
+  "cutoffAngstrom": 5,
+  "inclusive": true,
+  "structures": {
+    "1M17": {
+      "preparedSha256": "bb007d472eb6aa979dfe7bfbf88d7cfe4c7a583bf0cc84fbf46bb2845540c9d2",
+      "candidateResidues": 312,
+      "contacts": [
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 694,
+            "insertion": "",
+            "atom": "O",
+            "serial": 181
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "O2",
+            "serial": 2526
+          },
+          "distanceAngstrom": 3.269066533431218,
+          "squaredMilliAngstrom": 10686796
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLY",
+            "number": 695,
+            "insertion": "",
+            "atom": "CA",
+            "serial": 187
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "O2",
+            "serial": 2526
+          },
+          "distanceAngstrom": 4.503486316177723,
+          "squaredMilliAngstrom": 20281389
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "VAL",
+            "number": 702,
+            "insertion": "",
+            "atom": "CG1",
+            "serial": 232
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "N1",
+            "serial": 2518
+          },
+          "distanceAngstrom": 4.191225715706564,
+          "squaredMilliAngstrom": 17566373
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ALA",
+            "number": 719,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 369
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C19",
+            "serial": 2537
+          },
+          "distanceAngstrom": 3.306510698606614,
+          "squaredMilliAngstrom": 10933013
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LYS",
+            "number": 721,
+            "insertion": "",
+            "atom": "NZ",
+            "serial": 386
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C22",
+            "serial": 2541
+          },
+          "distanceAngstrom": 3.700413085048749,
+          "squaredMilliAngstrom": 13693057
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLU",
+            "number": 738,
+            "insertion": "",
+            "atom": "OE2",
+            "serial": 521
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C22",
+            "serial": 2541
+          },
+          "distanceAngstrom": 3.805615456138468,
+          "squaredMilliAngstrom": 14482709
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "MET",
+            "number": 742,
+            "insertion": "",
+            "atom": "SD",
+            "serial": 552
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C1",
+            "serial": 2513
+          },
+          "distanceAngstrom": 4.632372394356913,
+          "squaredMilliAngstrom": 21458874
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 764,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 717
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C1",
+            "serial": 2513
+          },
+          "distanceAngstrom": 3.431025065486989,
+          "squaredMilliAngstrom": 11771933
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ILE",
+            "number": 765,
+            "insertion": "",
+            "atom": "N",
+            "serial": 721
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C1",
+            "serial": 2513
+          },
+          "distanceAngstrom": 4.450945517527708,
+          "squaredMilliAngstrom": 19810916
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "THR",
+            "number": 766,
+            "insertion": "",
+            "atom": "OG1",
+            "serial": 734
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C1",
+            "serial": 2513
+          },
+          "distanceAngstrom": 3.405737805527607,
+          "squaredMilliAngstrom": 11599050
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLN",
+            "number": 767,
+            "insertion": "",
+            "atom": "O",
+            "serial": 739
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C19",
+            "serial": 2537
+          },
+          "distanceAngstrom": 3.1464027078554326,
+          "squaredMilliAngstrom": 9899850
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 768,
+            "insertion": "",
+            "atom": "CD1",
+            "serial": 751
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "N2",
+            "serial": 2536
+          },
+          "distanceAngstrom": 3.495913471469224,
+          "squaredMilliAngstrom": 12221411
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "MET",
+            "number": 769,
+            "insertion": "",
+            "atom": "N",
+            "serial": 753
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "N2",
+            "serial": 2536
+          },
+          "distanceAngstrom": 2.6991396777491894,
+          "squaredMilliAngstrom": 7285355
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PRO",
+            "number": 770,
+            "insertion": "",
+            "atom": "O",
+            "serial": 764
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C16",
+            "serial": 2533
+          },
+          "distanceAngstrom": 3.106731079446691,
+          "squaredMilliAngstrom": 9651778
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PHE",
+            "number": 771,
+            "insertion": "",
+            "atom": "C",
+            "serial": 770
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "O4",
+            "serial": 2532
+          },
+          "distanceAngstrom": 3.446414948899798,
+          "squaredMilliAngstrom": 11877776
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLY",
+            "number": 772,
+            "insertion": "",
+            "atom": "N",
+            "serial": 779
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "O4",
+            "serial": 2532
+          },
+          "distanceAngstrom": 3.2382926056797277,
+          "squaredMilliAngstrom": 10486539
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "CYS",
+            "number": 773,
+            "insertion": "",
+            "atom": "N",
+            "serial": 783
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C14",
+            "serial": 2530
+          },
+          "distanceAngstrom": 4.726739468174653,
+          "squaredMilliAngstrom": 22342066
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 820,
+            "insertion": "",
+            "atom": "CD1",
+            "serial": 1181
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "N3",
+            "serial": 2538
+          },
+          "distanceAngstrom": 3.4531229343885226,
+          "squaredMilliAngstrom": 11924058
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "THR",
+            "number": 830,
+            "insertion": "",
+            "atom": "OG1",
+            "serial": 1261
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C21",
+            "serial": 2540
+          },
+          "distanceAngstrom": 3.652294758093875,
+          "squaredMilliAngstrom": 13339257
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ASP",
+            "number": 831,
+            "insertion": "",
+            "atom": "OD2",
+            "serial": 1277
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "AQ4",
+            "number": 999,
+            "insertion": "",
+            "atom": "C21",
+            "serial": 2540
+          },
+          "distanceAngstrom": 3.1054514969646525,
+          "squaredMilliAngstrom": 9643829
+        }
+      ],
+      "closestExcluded": {
+        "residueAtom": {
+          "chain": "A",
+          "name": "LEU",
+          "number": 753,
+          "insertion": "",
+          "atom": "CD1",
+          "serial": 641
+        },
+        "targetAtom": {
+          "chain": "A",
+          "name": "AQ4",
+          "number": 999,
+          "insertion": "",
+          "atom": "C1",
+          "serial": 2513
+        },
+        "distanceAngstrom": 5.255873191012127,
+        "squaredMilliAngstrom": 27624203
+      }
+    },
+    "1EMA": {
+      "preparedSha256": "f52ac61b1789cdfc16034a54a4f018bcc7166c983593cc5af1b2450b5567b25e",
+      "candidateResidues": 225,
+      "contacts": [
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 42,
+            "insertion": "",
+            "atom": "CD1",
+            "serial": 294
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CB1",
+            "serial": 468
+          },
+          "distanceAngstrom": 4.128548655399377,
+          "squaredMilliAngstrom": 17044914
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 44,
+            "insertion": "",
+            "atom": "CG",
+            "serial": 308
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CG1",
+            "serial": 469
+          },
+          "distanceAngstrom": 4.732825794385422,
+          "squaredMilliAngstrom": 22399640
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PHE",
+            "number": 46,
+            "insertion": "",
+            "atom": "CZ",
+            "serial": 330
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CG1",
+            "serial": 469
+          },
+          "distanceAngstrom": 4.394602371091155,
+          "squaredMilliAngstrom": 19312530
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 60,
+            "insertion": "",
+            "atom": "O",
+            "serial": 429
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "N1",
+            "serial": 466
+          },
+          "distanceAngstrom": 4.873858943383569,
+          "squaredMilliAngstrom": 23754501
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "VAL",
+            "number": 61,
+            "insertion": "",
+            "atom": "O",
+            "serial": 437
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "N1",
+            "serial": 466
+          },
+          "distanceAngstrom": 2.7777359485739463,
+          "squaredMilliAngstrom": 7715817
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "THR",
+            "number": 62,
+            "insertion": "",
+            "atom": "O",
+            "serial": 444
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "C2",
+            "serial": 474
+          },
+          "distanceAngstrom": 2.7953232371230343,
+          "squaredMilliAngstrom": 7813832
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "THR",
+            "number": 63,
+            "insertion": "",
+            "atom": "C",
+            "serial": 450
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "N1",
+            "serial": 466
+          },
+          "distanceAngstrom": 3.33488380607181,
+          "squaredMilliAngstrom": 11121450
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PHE",
+            "number": 64,
+            "insertion": "",
+            "atom": "C",
+            "serial": 457
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "N1",
+            "serial": 466
+          },
+          "distanceAngstrom": 1.331868236726141,
+          "squaredMilliAngstrom": 1773873
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "VAL",
+            "number": 68,
+            "insertion": "",
+            "atom": "N",
+            "serial": 488
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "C3",
+            "serial": 478
+          },
+          "distanceAngstrom": 1.3320923391416977,
+          "squaredMilliAngstrom": 1774470
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLN",
+            "number": 69,
+            "insertion": "",
+            "atom": "CD",
+            "serial": 501
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "O2",
+            "serial": 475
+          },
+          "distanceAngstrom": 3.3344686233341587,
+          "squaredMilliAngstrom": 11118681
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "TYR",
+            "number": 92,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 702
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "O3",
+            "serial": 479
+          },
+          "distanceAngstrom": 4.425515337223452,
+          "squaredMilliAngstrom": 19585186
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLN",
+            "number": 94,
+            "insertion": "",
+            "atom": "NE2",
+            "serial": 718
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "O2",
+            "serial": 475
+          },
+          "distanceAngstrom": 3.0279899273280284,
+          "squaredMilliAngstrom": 9168723
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 96,
+            "insertion": "",
+            "atom": "NH2",
+            "serial": 738
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "O2",
+            "serial": 475
+          },
+          "distanceAngstrom": 2.7303340454969973,
+          "squaredMilliAngstrom": 7454724
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "VAL",
+            "number": 112,
+            "insertion": "",
+            "atom": "CG1",
+            "serial": 868
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "O3",
+            "serial": 479
+          },
+          "distanceAngstrom": 3.9719945871060798,
+          "squaredMilliAngstrom": 15776741
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ASN",
+            "number": 121,
+            "insertion": "",
+            "atom": "ND2",
+            "serial": 940
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "O3",
+            "serial": 479
+          },
+          "distanceAngstrom": 3.8294038700560167,
+          "squaredMilliAngstrom": 14664334
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "TYR",
+            "number": 145,
+            "insertion": "",
+            "atom": "CE2",
+            "serial": 1127
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 487
+          },
+          "distanceAngstrom": 3.595775994135341,
+          "squaredMilliAngstrom": 12929605
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ASN",
+            "number": 146,
+            "insertion": "",
+            "atom": "O",
+            "serial": 1133
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 487
+          },
+          "distanceAngstrom": 4.188466425793575,
+          "squaredMilliAngstrom": 17543251
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 148,
+            "insertion": "",
+            "atom": "ND1",
+            "serial": 1150
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 487
+          },
+          "distanceAngstrom": 2.8499877192717866,
+          "squaredMilliAngstrom": 8122430
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "VAL",
+            "number": 150,
+            "insertion": "",
+            "atom": "CG2",
+            "serial": 1168
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CD2",
+            "serial": 483
+          },
+          "distanceAngstrom": 3.79226409945299,
+          "squaredMilliAngstrom": 14381267
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PHE",
+            "number": 165,
+            "insertion": "",
+            "atom": "CE2",
+            "serial": 1274
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CD2",
+            "serial": 483
+          },
+          "distanceAngstrom": 3.743000667913379,
+          "squaredMilliAngstrom": 14010054
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ILE",
+            "number": 167,
+            "insertion": "",
+            "atom": "CD1",
+            "serial": 1292
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CE2",
+            "serial": 485
+          },
+          "distanceAngstrom": 3.925845896109525,
+          "squaredMilliAngstrom": 15412266
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLN",
+            "number": 183,
+            "insertion": "",
+            "atom": "OE1",
+            "serial": 1423
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "O2",
+            "serial": 475
+          },
+          "distanceAngstrom": 4.717030103783523,
+          "squaredMilliAngstrom": 22250373
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "THR",
+            "number": 203,
+            "insertion": "",
+            "atom": "OG1",
+            "serial": 1574
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 487
+          },
+          "distanceAngstrom": 2.6658405803798546,
+          "squaredMilliAngstrom": 7106706
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "SER",
+            "number": 205,
+            "insertion": "",
+            "atom": "OG",
+            "serial": 1590
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CE1",
+            "serial": 484
+          },
+          "distanceAngstrom": 4.262362255838891,
+          "squaredMilliAngstrom": 18167732
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LEU",
+            "number": 220,
+            "insertion": "",
+            "atom": "CD2",
+            "serial": 1707
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "CG1",
+            "serial": 469
+          },
+          "distanceAngstrom": 3.7234553844513836,
+          "squaredMilliAngstrom": 13864120
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLU",
+            "number": 222,
+            "insertion": "",
+            "atom": "OE1",
+            "serial": 1723
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "CRO",
+            "number": 66,
+            "insertion": "",
+            "atom": "OG1",
+            "serial": 470
+          },
+          "distanceAngstrom": 2.813102557675422,
+          "squaredMilliAngstrom": 7913546
+        }
+      ],
+      "closestExcluded": {
+        "residueAtom": {
+          "chain": "A",
+          "name": "SER",
+          "number": 147,
+          "insertion": "",
+          "atom": "C",
+          "serial": 1140
+        },
+        "targetAtom": {
+          "chain": "A",
+          "name": "CRO",
+          "number": 66,
+          "insertion": "",
+          "atom": "OH",
+          "serial": 487
+        },
+        "distanceAngstrom": 5.034924627042594,
+        "squaredMilliAngstrom": 25350466
+      }
+    },
+    "1BRS": {
+      "preparedSha256": "7b017d00f13bf50da5acad57c1aadfa069e71bb53de81d24da23f3fa7e07416a",
+      "candidateResidues": 195,
+      "contacts": [
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LYS",
+            "number": 27,
+            "insertion": "",
+            "atom": "NZ",
+            "serial": 207
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "THR",
+            "number": 42,
+            "insertion": "",
+            "atom": "OG1",
+            "serial": 2922
+          },
+          "distanceAngstrom": 2.948639347224411,
+          "squaredMilliAngstrom": 8694474
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "TRP",
+            "number": 35,
+            "insertion": "",
+            "atom": "CH2",
+            "serial": 267
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "GLY",
+            "number": 43,
+            "insertion": "",
+            "atom": "CA",
+            "serial": 2925
+          },
+          "distanceAngstrom": 3.910552262788467,
+          "squaredMilliAngstrom": 15292419
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ALA",
+            "number": 37,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 279
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "TRP",
+            "number": 44,
+            "insertion": "",
+            "atom": "N",
+            "serial": 2928
+          },
+          "distanceAngstrom": 3.4211088845577544,
+          "squaredMilliAngstrom": 11703986
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "SER",
+            "number": 38,
+            "insertion": "",
+            "atom": "CA",
+            "serial": 281
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "TRP",
+            "number": 44,
+            "insertion": "",
+            "atom": "O",
+            "serial": 2931
+          },
+          "distanceAngstrom": 3.4991870484442527,
+          "squaredMilliAngstrom": 12244310
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ILE",
+            "number": 55,
+            "insertion": "",
+            "atom": "O",
+            "serial": 393
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "TRP",
+            "number": 38,
+            "insertion": "",
+            "atom": "NE1",
+            "serial": 2890
+          },
+          "distanceAngstrom": 4.901936250095466,
+          "squaredMilliAngstrom": 24028979
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PHE",
+            "number": 56,
+            "insertion": "",
+            "atom": "CZ",
+            "serial": 408
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 35,
+            "insertion": "",
+            "atom": "CG",
+            "serial": 2866
+          },
+          "distanceAngstrom": 3.514054780449502,
+          "squaredMilliAngstrom": 12348581
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "SER",
+            "number": 57,
+            "insertion": "",
+            "atom": "C",
+            "serial": 411
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 35,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2867
+          },
+          "distanceAngstrom": 4.514876963993593,
+          "squaredMilliAngstrom": 20384114
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ASN",
+            "number": 58,
+            "insertion": "",
+            "atom": "N",
+            "serial": 415
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 35,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2867
+          },
+          "distanceAngstrom": 3.696788335839638,
+          "squaredMilliAngstrom": 13666244
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 59,
+            "insertion": "",
+            "atom": "N",
+            "serial": 423
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 35,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2867
+          },
+          "distanceAngstrom": 2.8772662372467375,
+          "squaredMilliAngstrom": 8278661
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLU",
+            "number": 60,
+            "insertion": "",
+            "atom": "OE2",
+            "serial": 442
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "LEU",
+            "number": 34,
+            "insertion": "",
+            "atom": "N",
+            "serial": 2853
+          },
+          "distanceAngstrom": 2.835825981967159,
+          "squaredMilliAngstrom": 8041909
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "LYS",
+            "number": 62,
+            "insertion": "",
+            "atom": "NZ",
+            "serial": 455
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASN",
+            "number": 33,
+            "insertion": "",
+            "atom": "CG",
+            "serial": 2850
+          },
+          "distanceAngstrom": 4.4872063692235065,
+          "squaredMilliAngstrom": 20135021
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLU",
+            "number": 73,
+            "insertion": "",
+            "atom": "OE1",
+            "serial": 544
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 39,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2902
+          },
+          "distanceAngstrom": 4.485765263586583,
+          "squaredMilliAngstrom": 20122090
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PHE",
+            "number": 82,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 608
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "TRP",
+            "number": 44,
+            "insertion": "",
+            "atom": "CZ3",
+            "serial": 2940
+          },
+          "distanceAngstrom": 3.6071642601910994,
+          "squaredMilliAngstrom": 13011634
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 83,
+            "insertion": "",
+            "atom": "NH2",
+            "serial": 625
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 39,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2902
+          },
+          "distanceAngstrom": 2.4972514891376076,
+          "squaredMilliAngstrom": 6236265
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ASN",
+            "number": 84,
+            "insertion": "",
+            "atom": "O",
+            "serial": 629
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "TYR",
+            "number": 29,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 2819
+          },
+          "distanceAngstrom": 3.1302277872384945,
+          "squaredMilliAngstrom": 9798326
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "SER",
+            "number": 85,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 638
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "TYR",
+            "number": 29,
+            "insertion": "",
+            "atom": "CD1",
+            "serial": 2814
+          },
+          "distanceAngstrom": 3.5500735203654585,
+          "squaredMilliAngstrom": 12603022
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 87,
+            "insertion": "",
+            "atom": "NH2",
+            "serial": 658
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 39,
+            "insertion": "",
+            "atom": "OD2",
+            "serial": 2903
+          },
+          "distanceAngstrom": 2.925515681038131,
+          "squaredMilliAngstrom": 8558642
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "ASP",
+            "number": 101,
+            "insertion": "",
+            "atom": "O",
+            "serial": 775
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "GLY",
+            "number": 31,
+            "insertion": "",
+            "atom": "CA",
+            "serial": 2833
+          },
+          "distanceAngstrom": 4.425912222355974,
+          "squaredMilliAngstrom": 19588699
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 102,
+            "insertion": "",
+            "atom": "NE2",
+            "serial": 789
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 39,
+            "insertion": "",
+            "atom": "OD2",
+            "serial": 2903
+          },
+          "distanceAngstrom": 2.8053967633830332,
+          "squaredMilliAngstrom": 7870251
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "TYR",
+            "number": 103,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 801
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 39,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2902
+          },
+          "distanceAngstrom": 3.357564146818345,
+          "squaredMilliAngstrom": 11273237
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "GLN",
+            "number": 104,
+            "insertion": "",
+            "atom": "CG",
+            "serial": 807
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "GLY",
+            "number": 31,
+            "insertion": "",
+            "atom": "O",
+            "serial": 2835
+          },
+          "distanceAngstrom": 3.2596266657394986,
+          "squaredMilliAngstrom": 10625166
+        },
+        {
+          "residueAtom": {
+            "chain": "A",
+            "name": "PHE",
+            "number": 106,
+            "insertion": "",
+            "atom": "CZ",
+            "serial": 828
+          },
+          "targetAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 35,
+            "insertion": "",
+            "atom": "OD2",
+            "serial": 2868
+          },
+          "distanceAngstrom": 4.97955951867231,
+          "squaredMilliAngstrom": 24796013
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "PRO",
+            "number": 27,
+            "insertion": "",
+            "atom": "CG",
+            "serial": 2797
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 102,
+            "insertion": "",
+            "atom": "CE1",
+            "serial": 788
+          },
+          "distanceAngstrom": 4.70553301975451,
+          "squaredMilliAngstrom": 22142041
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "TYR",
+            "number": 29,
+            "insertion": "",
+            "atom": "OH",
+            "serial": 2819
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 83,
+            "insertion": "",
+            "atom": "O",
+            "serial": 618
+          },
+          "distanceAngstrom": 2.6523779896538127,
+          "squaredMilliAngstrom": 7035109
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "TYR",
+            "number": 30,
+            "insertion": "",
+            "atom": "CA",
+            "serial": 2821
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 102,
+            "insertion": "",
+            "atom": "ND1",
+            "serial": 786
+          },
+          "distanceAngstrom": 3.7539809536011233,
+          "squaredMilliAngstrom": 14092373
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "GLY",
+            "number": 31,
+            "insertion": "",
+            "atom": "N",
+            "serial": 2832
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 102,
+            "insertion": "",
+            "atom": "ND1",
+            "serial": 786
+          },
+          "distanceAngstrom": 3.034626995200563,
+          "squaredMilliAngstrom": 9208961
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "ASN",
+            "number": 33,
+            "insertion": "",
+            "atom": "ND2",
+            "serial": 2852
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 102,
+            "insertion": "",
+            "atom": "O",
+            "serial": 783
+          },
+          "distanceAngstrom": 3.221018006779844,
+          "squaredMilliAngstrom": 10374957
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "LEU",
+            "number": 34,
+            "insertion": "",
+            "atom": "N",
+            "serial": 2853
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "GLU",
+            "number": 60,
+            "insertion": "",
+            "atom": "OE2",
+            "serial": 442
+          },
+          "distanceAngstrom": 2.835825981967159,
+          "squaredMilliAngstrom": 8041909
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 35,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2867
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 59,
+            "insertion": "",
+            "atom": "N",
+            "serial": 423
+          },
+          "distanceAngstrom": 2.8772662372467375,
+          "squaredMilliAngstrom": 8278661
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "ALA",
+            "number": 36,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 2873
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 102,
+            "insertion": "",
+            "atom": "ND1",
+            "serial": 786
+          },
+          "distanceAngstrom": 3.362953017810389,
+          "squaredMilliAngstrom": 11309453
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "TRP",
+            "number": 38,
+            "insertion": "",
+            "atom": "CD2",
+            "serial": 2889
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 59,
+            "insertion": "",
+            "atom": "NH2",
+            "serial": 433
+          },
+          "distanceAngstrom": 3.2633982288406056,
+          "squaredMilliAngstrom": 10649768
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "ASP",
+            "number": 39,
+            "insertion": "",
+            "atom": "OD1",
+            "serial": 2902
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 83,
+            "insertion": "",
+            "atom": "NH2",
+            "serial": 625
+          },
+          "distanceAngstrom": 2.4972514891376076,
+          "squaredMilliAngstrom": 6236265
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "ALA",
+            "number": 40,
+            "insertion": "",
+            "atom": "N",
+            "serial": 2904
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "HIS",
+            "number": 102,
+            "insertion": "",
+            "atom": "CE1",
+            "serial": 788
+          },
+          "distanceAngstrom": 4.94445416603289,
+          "squaredMilliAngstrom": 24447627
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "THR",
+            "number": 42,
+            "insertion": "",
+            "atom": "OG1",
+            "serial": 2922
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "LYS",
+            "number": 27,
+            "insertion": "",
+            "atom": "NZ",
+            "serial": 207
+          },
+          "distanceAngstrom": 2.948639347224411,
+          "squaredMilliAngstrom": 8694474
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "GLY",
+            "number": 43,
+            "insertion": "",
+            "atom": "O",
+            "serial": 2927
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 83,
+            "insertion": "",
+            "atom": "NH1",
+            "serial": 624
+          },
+          "distanceAngstrom": 3.065866435446919,
+          "squaredMilliAngstrom": 9399537
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "TRP",
+            "number": 44,
+            "insertion": "",
+            "atom": "CZ3",
+            "serial": 2940
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 83,
+            "insertion": "",
+            "atom": "O",
+            "serial": 618
+          },
+          "distanceAngstrom": 3.346226531482888,
+          "squaredMilliAngstrom": 11197232
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "VAL",
+            "number": 45,
+            "insertion": "",
+            "atom": "O",
+            "serial": 2945
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "SER",
+            "number": 38,
+            "insertion": "",
+            "atom": "N",
+            "serial": 280
+          },
+          "distanceAngstrom": 4.3136344305005725,
+          "squaredMilliAngstrom": 18607442
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "GLU",
+            "number": 46,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 2953
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "SER",
+            "number": 38,
+            "insertion": "",
+            "atom": "CB",
+            "serial": 284
+          },
+          "distanceAngstrom": 3.7223577205851672,
+          "squaredMilliAngstrom": 13855947
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "TYR",
+            "number": 47,
+            "insertion": "",
+            "atom": "N",
+            "serial": 2958
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "SER",
+            "number": 38,
+            "insertion": "",
+            "atom": "OG",
+            "serial": 285
+          },
+          "distanceAngstrom": 4.868257491135817,
+          "squaredMilliAngstrom": 23699931
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "VAL",
+            "number": 73,
+            "insertion": "",
+            "atom": "CG2",
+            "serial": 3158
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 59,
+            "insertion": "",
+            "atom": "NH1",
+            "serial": 432
+          },
+          "distanceAngstrom": 4.267850630001008,
+          "squaredMilliAngstrom": 18214549
+        },
+        {
+          "residueAtom": {
+            "chain": "D",
+            "name": "GLU",
+            "number": 76,
+            "insertion": "",
+            "atom": "OE1",
+            "serial": 3188
+          },
+          "targetAtom": {
+            "chain": "A",
+            "name": "ARG",
+            "number": 59,
+            "insertion": "",
+            "atom": "NH1",
+            "serial": 432
+          },
+          "distanceAngstrom": 2.9652266355204624,
+          "squaredMilliAngstrom": 8792569
+        }
+      ],
+      "closestExcluded": {
+        "residueAtom": {
+          "chain": "A",
+          "name": "GLY",
+          "number": 61,
+          "insertion": "",
+          "atom": "N",
+          "serial": 443
+        },
+        "targetAtom": {
+          "chain": "D",
+          "name": "ASP",
+          "number": 35,
+          "insertion": "",
+          "atom": "OD2",
+          "serial": 2868
+        },
+        "distanceAngstrom": 5.1620787479464125,
+        "squaredMilliAngstrom": 26647057
+      }
+    }
+  }
+}

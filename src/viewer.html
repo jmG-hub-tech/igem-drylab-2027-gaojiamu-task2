@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; font-src data:; connect-src 'none'">
+  <title>Binding Atlas · EGFR 与厄洛替尼</title>
+  <style>__CSS__</style>
+</head>
+<body>
+<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button></nav><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
+<main>
+  <section id="atlas" hidden><div class="heading"><div><p class="meta">STRUCTURE COLLECTION</p><h1>结构图录</h1></div></div><div id="cards"></div></section>
+  <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title"></h1></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
+  <section class="workbench" aria-label="分子工作区">
+    <div class="stage">
+      <div id="molecule" aria-label="可拖动旋转和滚轮缩放的 EGFR 三维模型"></div>
+      <svg id="annotation" width="100%" height="100%" aria-hidden="true">
+        <path id="leader"></path><line id="pair-line"></line>
+        <circle id="end-a" r="4"></circle><circle id="end-b" r="4"></circle>
+        <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text></g>
+      </svg>
+      <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div>
+      <div id="error" role="alert" hidden>三维视图未能初始化。请使用启用 WebGL 的桌面浏览器重新打开。</div>
+      <div class="zoom-pad"><button id="zoom-in" aria-label="放大模型">＋</button><button id="zoom-out" aria-label="缩小模型">−</button></div>
+      <div class="stage-foot"><div class="legend"><span><i class="key protein"></i><b id="host-name"></b></span><span><i class="key drug"></i><b id="guest-name"></b></span><span id="contact-key" hidden><i class="key contact"></i>接触残基</span></div><small id="gestures">拖动旋转 · 滚轮翻页 · Alt + 滚轮缩放</small><button id="touch-mode" aria-pressed="false">操作模型</button></div>
+    </div>
+    <aside aria-label="接触残基检查器">
+      <div class="inspector-top"><p class="meta">CONTACT INSPECTOR</p><h2 id="panel-title">接触分析</h2><p class="criterion" id="criterion"></p>
+      <button id="toggle" class="switch-row" role="switch" aria-checked="false"><span>显示接触残基</span><i class="switch-track" aria-hidden="true"></i></button></div>
+      <div id="detail" aria-live="polite" aria-atomic="true"></div>
+      <div class="list-head"><b>接触残基 <span id="total"></span></b><label><input type="checkbox" id="labels"> 三维标签</label></div>
+      <div class="filters"><input type="search" id="search" placeholder="查找名称或编号" aria-label="查找接触残基"><select id="chain-filter" aria-label="筛选链"><option value="">双侧</option><option>A</option><option>D</option></select></div>
+      <div id="residues" aria-label="可点选的接触残基，按最近距离排列"></div>
+      <p id="empty" hidden>没有匹配的接触残基。</p>
+    </aside>
+  </section>
+  <div class="action-bar"><button id="pick-mode" aria-pressed="false">双原子测距</button><button id="export-png">导出视图 PNG</button><small id="tool-status" role="status"></small><button id="show-settings">图层与测量 ↓</button></div>
+  <section class="layers" id="layer-panel" aria-label="显示样式组合"><div><p class="meta">REPRESENTATION</p><h2>显示图层</h2></div>
+    <label><span id="host-label"></span><select id="host-style"></select></label>
+    <label><span id="guest-label"></span><select id="guest-style"></select></label>
+    <label class="surface"><input type="checkbox" id="surface"> 叠加主体半透明表面</label><small id="surface-status" role="status"></small>
+    <label>配色<select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
+  </section>
+  <section class="analysis-grid">
+    <article><p class="meta">DISTANCE MEASUREMENT</p><h2>双原子测距</h2><p>在模型上依次点两颗原子，或在下方指定端点。距离取自当前结构的三维坐标。</p>
+      <div id="atom-inputs"></div><div class="reading"><output id="reading" aria-live="polite">请选择两个端点</output><button id="clear-pair">清除测量</button></div>
+    </article>
+    <article><p class="meta">CONTACT BOUNDARY</p><h2>5 Å 的边界在哪里？</h2><p>比较本结构中最靠近阈值的两个残基。标签使用三位小数，入选判断使用原始坐标精度。</p>
+      <div id="boundary"></div><p id="structure-note"></p></article>
+  </section></div>
+  <footer><span>结构来源 <b>RCSB PDB</b></span><span>渲染引擎 <b>3Dmol.js</b></span></footer>
+</main>
+<script type="application/json" id="dataset">__DATA__</script>
+<script type="text/plain" id="library-license">__LICENSE__</script>
+<script>__LIBRARY__</script>
+<script>__INSTRUMENTS__</script>
+<script>__APP__</script>
+</body></html>

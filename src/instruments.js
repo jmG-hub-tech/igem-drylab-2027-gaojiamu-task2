@@ -1,0 +1,182 @@
+let measuring = false;
+let endpoints = [null, null];
+let residueGroups = new Map();
+const groupKey = a => [a.chain, a.resn, a.resi, a.icode.trim()].join("|");
+const describeAtom = a => a.chain+" "+a.resn+" "+a.resi+a.icode.trim()+" · "+a.atom;
+
+function measuredRow() {
+  if (!measuring || !endpoints.every(Boolean)) return null;
+  const [a,b] = endpoints;
+  return {residueAtom:a,targetAtom:b,distanceAngstrom:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)};
+}
+
+function refreshMeasurement() {
+  const pair = measuredRow();
+  get("pick-mode").setAttribute("aria-pressed",String(measuring));
+  get("reading").textContent = pair ? distanceText(pair) : "请选择两个端点";
+  if (measuring) {
+    const message = pair ? "已测 "+distanceText(pair)+" · 再点可重新测量" :
+      endpoints.some(Boolean) ? "已选一颗，请点另一颗原子" : "测距中 · 请点第一颗原子";
+    get("tool-status").textContent = message;
+    get("detail").innerHTML = "<strong>双原子测距</strong><p>"+
+      endpoints.map((a,i)=>a ? describeAtom(a) : "端点 "+(i+1)).join(" ↔ ")+
+      (pair ? "　"+distanceText(pair) : "")+"</p>";
+  } else get("tool-status").textContent="";
+}
+
+function bindPickMode() {
+  viewer.setClickable({},false);
+  if (measuring) {
+    viewer.setClickable({},true,atom=>{
+      if(endpoints.every(Boolean)) endpoints=[null,null];
+      const slot=endpoints[0] ? 1 : 0;
+      chooseEndpoint(slot,atom);
+    });
+  } else viewer.setClickable(contactSelection,true,atom=>{
+    const row=contacts.find(r=>r.residueAtom.number===atom.resi && r.residueAtom.chain===atom.chain);
+    if(row) selectContact(row,true);
+  });
+}
+
+function resetMeasurement() {
+  measuring=false;endpoints=[null,null];
+  for(const i of [0,1]){get("res-"+i).value="";fillAtoms(i);}
+  bindPickMode();updatePanel();refreshMeasurement();
+}
+
+function fillAtoms(i) {
+  const select=get("atom-"+i);
+  select.replaceChildren(new Option("选择原子",""));
+  const atoms=residueGroups.get(get("res-"+i).value) || [];
+  for(const a of atoms) select.add(new Option(a.atom+" · #"+a.serial,a.serial));
+  select.disabled=atoms.length===0;
+}
+
+function chooseEndpoint(i,atom) {
+  if(!measuring){measuring=true;selection=null;bindPickMode();}
+  if(atom && endpoints[1-i]?.serial===atom.serial){
+    get("tool-status").textContent="两个端点相同，请选择另一颗原子";
+    get("atom-"+i).value=endpoints[i]?.serial ?? "";
+    return;
+  }
+  endpoints[i]=atom;
+  for(const slot of [0,1]){
+    if(endpoints[slot]){
+      get("res-"+slot).value=groupKey(endpoints[slot]);fillAtoms(slot);
+      get("atom-"+slot).value=endpoints[slot].serial;
+    } else if(slot!==i){get("res-"+slot).value="";fillAtoms(slot);}
+  }
+  updatePanel();refreshMeasurement();draw();
+}
+
+function prepareInstruments() {
+  measuring=false;endpoints=[null,null];residueGroups=new Map();
+  for(const a of atomMap.values()){
+    const key=groupKey(a);
+    if(!residueGroups.has(key)) residueGroups.set(key,[]);
+    residueGroups.get(key).push(a);
+  }
+  for(const i of [0,1]){
+    const select=get("res-"+i);
+    select.replaceChildren(new Option("选择链与残基",""));
+    for(const [key,atoms] of residueGroups){
+      const a=atoms[0];select.add(new Option(a.chain+" · "+a.resn+" "+a.resi+a.icode.trim(),key));
+    }
+    fillAtoms(i);
+  }
+  const edge=contacts[contacts.length-1];
+  get("boundary").replaceChildren();
+  for(const [state,row] of [["入选",edge],["未入选",config.closestExcluded]]){
+    const a=row.residueAtom, div=document.createElement("div");
+    div.className="bound-row";
+    div.innerHTML=`<span>${state}</span><b>${a.chain} · ${title(a)}</b><strong>${distanceText(row)}</strong>`;
+    get("boundary").append(div);
+  }
+  get("structure-note").textContent=config.description;
+  bindPickMode();refreshMeasurement();applyLegend();
+}
+
+function chosenColors() {
+  return get("palette").value==="contrast"
+    ? {host:"#67b9ec",guest:"#ffb140",contact:"#f2e98b",picked:"#ffffff"}
+    : {host:"#76aaa3",guest:config.targetColor,contact:"#a4c980",picked:"#d7f787"};
+}
+function applyLegend(){
+  const c=chosenColors();
+  for(const [key,color] of [["protein",c.host],["drug",c.guest],["contact",c.contact]])
+    document.querySelector(".key."+key).style.background=color;
+  get("end-a").style.stroke=c.picked;get("end-b").style.stroke=c.guest;
+}
+
+function snapshotAnnotation(width,height) {
+  const source=get("annotation"), clone=source.cloneNode(true);
+  clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  clone.setAttribute("width",width);clone.setAttribute("height",height);
+  const originals=[source,...source.querySelectorAll("*")];
+  const copies=[clone,...clone.querySelectorAll("*")];
+  const props=["visibility","fill","fill-opacity","stroke","stroke-width","stroke-dasharray","opacity","font-family","font-size","font-weight"];
+  originals.forEach((el,i)=>{
+    const style=getComputedStyle(el);
+    for(const property of props) copies[i].style.setProperty(property,style.getPropertyValue(property));
+  });
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(clone));
+}
+async function exportView() {
+  const button=get("export-png");button.disabled=true;
+  try{
+    viewer.render();
+    const box=get("molecule").getBoundingClientRect();
+    const sources=[viewer.pngURI(),snapshotAnnotation(box.width,box.height)];
+    const fileCode=code;
+    const images=await Promise.all(sources.map(async src=>{
+      const img=new Image();img.src=src;await img.decode();return img;
+    }));
+    const canvas=document.createElement("canvas");
+    canvas.width=images[0].naturalWidth;canvas.height=images[0].naturalHeight;
+    const ctx=canvas.getContext("2d");
+    for(const img of images) ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(done=>canvas.toBlob(done,"image/png"));
+    if(!blob) throw Error("PNG encoding failed");
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");link.href=url;link.download="Binding-Atlas-"+fileCode+".png";link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+    get("tool-status").textContent="已生成 "+fileCode+" 视图 PNG";
+  }catch(error){get("tool-status").textContent="导出失败，请重试";console.error(error);}
+  finally{button.disabled=false;}
+}
+
+function installInstruments() {
+  document.body.classList.toggle("touch-device",navigator.maxTouchPoints>0);
+  for(const i of [0,1]){
+    const div=document.createElement("div");div.className="endpoint";
+    const name="端点 "+(i+1);
+    div.innerHTML=`<b>${name}</b><select aria-label="${name}的残基" id="res-${i}"></select><select aria-label="${name}的原子" id="atom-${i}"></select>`;
+    get("atom-inputs").append(div);
+    get("res-"+i).onchange=()=>{fillAtoms(i);chooseEndpoint(i,null);};
+    get("atom-"+i).onchange=e=>chooseEndpoint(i,atomMap.get(Number(e.target.value)) ?? null);
+  }
+  get("pick-mode").onclick=()=>{
+    if(measuring) resetMeasurement();
+    else {selection=null;measuring=true;bindPickMode();updatePanel();refreshMeasurement();}
+    draw();
+  };
+  get("clear-pair").onclick=()=>{resetMeasurement();draw();};
+  get("export-png").onclick=exportView;
+  get("palette").onchange=()=>{applyLegend();draw();if(get("surface").checked) toggleSurface();};
+  get("show-settings").onclick=()=>get("layer-panel").scrollIntoView({block:"start"});
+  get("zoom-in").onclick=()=>viewer.zoom(1.2);
+  get("zoom-out").onclick=()=>viewer.zoom(1/1.2);
+  get("touch-mode").onclick=()=>{
+    const enabled=document.body.classList.toggle("touch-model");
+    get("touch-mode").setAttribute("aria-pressed",String(enabled));
+    get("touch-mode").textContent=enabled ? "恢复滑动" : "操作模型";
+  };
+  // Capture before the library consumes every wheel event. Plain wheel retains browser scrolling.
+  get("molecule").addEventListener("wheel",event=>{
+    event.stopImmediatePropagation();
+    if(event.altKey){
+      event.preventDefault();
+      viewer.zoom(Math.exp(-Math.max(-180,Math.min(180,event.deltaY))*.002));
+    }
+  },{capture:true,passive:false});
+}

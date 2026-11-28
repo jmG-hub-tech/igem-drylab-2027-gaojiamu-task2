@@ -1,0 +1,56 @@
+{
+  "1M17": {
+    "source_url": "https://files.rcsb.org/download/1M17.pdb",
+    "raw_sha256": "5b020cd186307d657de80611793554b074f6936a3443d33f81d9b1a58004962e",
+    "prepared_sha256": "bb007d472eb6aa979dfe7bfbf88d7cfe4c7a583bf0cc84fbf46bb2845540c9d2",
+    "raw_chains": [
+      "A"
+    ],
+    "atoms_by_prepared_chain": {
+      "A": 2526
+    },
+    "raw_coordinate_records": 2560,
+    "removed_other_chain": 0,
+    "removed_selected_chain_water": 20,
+    "removed_duplicate_conformer": 14,
+    "retained_atoms": 2526
+  },
+  "1EMA": {
+    "source_url": "https://files.rcsb.org/download/1EMA.pdb",
+    "raw_sha256": "f1b9fdc2b871cc41f21f645a21b4948ce12d79b29197256330b108c9b503b088",
+    "prepared_sha256": "f52ac61b1789cdfc16034a54a4f018bcc7166c983593cc5af1b2450b5567b25e",
+    "raw_chains": [
+      "A"
+    ],
+    "atoms_by_prepared_chain": {
+      "A": 1771
+    },
+    "raw_coordinate_records": 1866,
+    "removed_other_chain": 0,
+    "removed_selected_chain_water": 95,
+    "removed_duplicate_conformer": 0,
+    "retained_atoms": 1771
+  },
+  "1BRS": {
+    "source_url": "https://files.rcsb.org/download/1BRS.pdb",
+    "raw_sha256": "0076aae54252706a8c8c02f7b1e71ce2394b0e928b413590b4ac12aade9e8f6c",
+    "prepared_sha256": "7b017d00f13bf50da5acad57c1aadfa069e71bb53de81d24da23f3fa7e07416a",
+    "raw_chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "atoms_by_prepared_chain": {
+      "A": 864,
+      "D": 693
+    },
+    "raw_coordinate_records": 5153,
+    "removed_other_chain": 3372,
+    "removed_selected_chain_water": 222,
+    "removed_duplicate_conformer": 2,
+    "retained_atoms": 1557
+  }
+}

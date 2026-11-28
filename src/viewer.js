@@ -1,0 +1,268 @@
+const data = JSON.parse(document.querySelector("#dataset").textContent);
+const get = id => document.getElementById(id);
+let contacts = [], config, code, protein, ligand, contactSelection;
+const buttons = new Map();
+const title = atom => `${atom.name} ${atom.number}${atom.insertion}`;
+const distanceText = row => row.distanceAngstrom.toFixed(3) + " Å";
+const toPoint = atom => ({x:atom.x,y:atom.y,z:atom.z});
+let viewer, atomMap, highlighted = false, selection = null;
+
+function camera(mode) {
+  const pocket = mode === "pocket";
+  viewer.zoomTo(pocket ? (code==="1BRS" ? contactSelection : ligand) : {});
+  viewer.zoom(pocket ? config.zoom : 0.97);
+  const view = viewer.getView();
+  viewer.setView([...view.slice(0,4), ...config.rotation]);
+  get("pocket").setAttribute("aria-pressed", String(pocket));
+  get("whole").setAttribute("aria-pressed", String(!pocket));
+}
+
+function projectAnnotation() {
+  if (!config || !atomMap || get("lab").hidden) return;
+  const box = get("molecule").getBoundingClientRect();
+  const position = ref => {
+    const p = viewer.modelToScreen(atomMap.get(ref.serial));
+    return {x:p.x-box.left-window.scrollX,y:p.y-box.top-window.scrollY};
+  };
+  const measured=measuredRow();
+  const pair=measured ?? selection;
+  const first=endpoints.find(Boolean);
+  const b = position(pair?.targetAtom ?? first ?? contacts[0].targetAtom);
+  const a = pair ? position(pair.residueAtom) : b;
+  const x = (a.x+b.x)/2, y = (a.y+b.y)/2;
+  const visible = x>0 && x<box.width && y>0 && y<box.height;
+  get("annotation").style.visibility = visible ? "visible" : "hidden";
+  if (!visible) return;
+  let text=config.guestLabel;
+  if(measured) text="1 ↔ 2 · "+distanceText(measured);
+  else if(first) text=describeAtom(first);
+  else if(selection) text=selection.residueAtom.chain+" "+title(selection.residueAtom)+" · "+distanceText(selection);
+  const callout = get("callout"), name = callout.querySelector("text");
+  name.textContent = text;
+  const width = name.getComputedTextLength()+16;
+  const right = x+75+width<box.width-10;
+  const left = Math.max(8,Math.min(box.width-width-8,right ? x+70 : x-70-width));
+  const top = Math.max(55,Math.min(box.height-62,y-62));
+  const edge = right ? left : left+width;
+  callout.setAttribute("transform",`translate(${left},${top})`);
+  callout.querySelector("rect").setAttribute("width",width);
+  get("leader").setAttribute("d",`M${x},${y} L${edge+(right?-12:12)},${top+12} H${edge}`);
+  const line=get("pair-line");
+  for(const [attr,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y})) line.setAttribute(attr,value);
+  for(const [id,p] of [["end-a",a],["end-b",b]]) {
+    get(id).setAttribute("cx",p.x);get(id).setAttribute("cy",p.y);
+  }
+  get("end-a").style.visibility=pair ? "inherit" : "hidden";
+}
+
+function draw() {
+  viewer.removeAllLabels();
+  viewer.removeAllShapes();
+  viewer.setStyle(protein, representation(get("host-style").value, false));
+  viewer.setStyle(ligand, representation(get("guest-style").value, true));
+  const colors=chosenColors();
+  if (highlighted) viewer.addStyle(contactSelection, {stick:{radius:.095,color:colors.contact}});
+  if(measuring) viewer.addStyle({}, {line:{color:colors.host}});
+  for(const atom of endpoints.filter(Boolean))
+    viewer.addStyle({serial:atom.serial},{sphere:{radius:.40,color:colors.picked}});
+  if (highlighted && get("labels").checked) {
+    for (const row of visibleRows()) {
+      const a = row.residueAtom;
+      viewer.addLabel(a.chain+" "+title(a), {position:toPoint(atomMap.get(a.serial)),
+        fontSize:11,backgroundColor:"#163737",backgroundOpacity:.82,fontColor:"#e7f6cb",inFront:true});
+    }
+  }
+  const row = measuredRow() ?? selection;
+  if (row) {
+    const a = atomMap.get(row.residueAtom.serial), b = atomMap.get(row.targetAtom.serial);
+    viewer.addStyle({chain:a.chain,resi:a.resi}, {stick:{radius:.19,color:colors.picked}});
+    viewer.addStyle({serial:a.serial}, {sphere:{radius:.34,color:colors.picked}});
+    viewer.addStyle({serial:b.serial}, {sphere:{radius:.34,color:colors.guest}});
+    viewer.addCylinder({start:toPoint(a),end:toPoint(b),radius:.055,color:0xfff5d1,
+                        dashed:true,dashLength:.25,gapLength:.17,fromCap:2,toCap:2});
+  }
+  viewer.render();
+}
+
+function updatePanel() {
+  get("toggle").setAttribute("aria-checked",String(highlighted));
+  get("contact-key").hidden = !highlighted;
+  for (const [row,button] of buttons) button.setAttribute("aria-pressed",String(selection === row));
+  if (selection) {
+    const {residueAtom:a,targetAtom:b} = selection;
+    get("detail").innerHTML = `<div class="pair-head"><strong>${a.chain} · ${title(a)}</strong><span class="distance">${distanceText(selection)}</span></div>
+    <p>最近原子对　${a.chain} ${title(a)} <b>${a.atom}</b> ↔ ${b.chain} ${title(b)} <b>${b.atom}</b></p>`;
+  } else {
+    get("detail").innerHTML = `<strong>${config.guestLabel}</strong><p>${config.question} 点选残基查看最近原子对。</p>`;
+  }
+  if(measuring) refreshMeasurement();
+}
+
+function selectContact(row, fromModel=false) {
+  if(measuring) resetMeasurement();
+  if (fromModel && buttons.get(row).hidden) {get("search").value="";get("chain-filter").value="";filterList();}
+  highlighted = true;
+  selection = row;
+  updatePanel();
+  draw();
+  if (fromModel) {
+    const button = buttons.get(row), list = get("residues");
+    list.scrollTop += button.getBoundingClientRect().top - list.getBoundingClientRect().top
+                      - list.clientHeight / 2 + button.offsetHeight / 2;
+  }
+}
+
+function loadStructure(next) {
+  surfaceGeneration++;
+  atomMap=null;
+  viewer.removeAllSurfaces();
+  viewer.removeAllShapes();
+  viewer.removeAllLabels();
+  viewer.removeAllModels();
+  code=next;
+  config=data.structures[code];
+  ligand=config.target;
+  protein=code==="1BRS" ? {chain:"A"} : {not:ligand};
+  contacts=config.contacts.slice().sort((a,b)=>a.distanceAngstrom-b.distanceAngstrom);
+  const byChain=new Map();
+  for(const {residueAtom:a} of contacts){
+    if(!byChain.has(a.chain)) byChain.set(a.chain,[]);
+    byChain.get(a.chain).push(a.number);
+  }
+  contactSelection={or:Array.from(byChain,([chain,resi])=>({chain,resi}))};
+  highlighted=false; selection=null; buttons.clear();
+  get("residues").replaceChildren();get("residues").scrollTop=0;
+  get("search").value="";get("chain-filter").value="";get("chain-filter").hidden=code!=="1BRS";
+  get("labels").checked=false; get("surface").checked=false;get("surface-status").textContent="";
+  get("guest-style").querySelector('[value="cartoon"]').disabled=code!=="1BRS";
+  get("host-style").value=config.styles[0];get("guest-style").value=config.styles[1];
+  get("structure").value=code;
+  for(const [id,value] of Object.entries({"pdb-code":code,category:config.category,context:config.subtitle+" · "+config.context,
+    "host-name":config.host,"guest-name":config.guest,"host-label":config.host,"guest-label":config.guest,
+    pocket:config.focus,"panel-title":config.category+"分析",criterion:"残基与"+(code==="1BRS"?"对侧链":config.guest)+"的最近非氢原子距离 ≤ 5 Å"})){
+    get(id).textContent=value;
+  }
+  get("reset").title="回到"+config.focus+"，保留当前选择";
+  get("structure-title").innerHTML=config.name.replace("×","<i>×</i>");
+  document.title="Binding Atlas · "+config.name;
+  get("molecule").setAttribute("aria-label",config.subtitle+"三维结构");
+  document.querySelector(".drug").style.background=config.targetColor;
+  const model=viewer.addModel(config.pdb,"pdb");
+  atomMap=new Map(model.selectedAtoms({}).map(atom=>[atom.serial,atom]));
+  for (const row of contacts) {
+    for (const ref of [row.residueAtom,row.targetAtom]) {
+      const atom = atomMap.get(ref.serial);
+      if (!atom || atom.atom!==ref.atom || atom.resn!==ref.name || atom.resi!==ref.number || atom.chain!==ref.chain)
+        throw Error("Coordinate identity mismatch: "+ref.serial);
+    }
+    const button = document.createElement("button");
+    button.className = "residue";
+    button.innerHTML = `<span>${row.residueAtom.chain} · ${title(row.residueAtom)}</span><span class="bar" aria-hidden="true"><i style="width:${100*row.distanceAngstrom/data.cutoff}%"></i></span><span class="measure">${distanceText(row)}</span>`;
+    button.addEventListener("click",()=>selectContact(row));
+    buttons.set(row,button);
+    get("residues").append(button);
+  }
+  get("total").textContent=contacts.length;
+  prepareInstruments();
+  filterList();updatePanel();draw();camera("pocket");
+}
+
+function representation(style, guest) {
+  const colors=chosenColors();
+  const base = guest ? colors.guest : colors.host;
+  const colorfunc = atom => guest && code!=="1BRS" ? ({N:0xa2baff,O:0xff8367}[atom.elem] ?? base) : base;
+  switch(style) {
+    case "cartoon": return {cartoon:{color:base,opacity:Math.min(config.opacity,highlighted?.68:1),thickness:.36}};
+    case "stick": return {stick:{radius:guest?.18:.11,colorfunc}};
+    case "ball": return {stick:{radius:.18,colorfunc},sphere:{scale:.24,colorfunc}};
+    case "sphere": return {sphere:{scale:1,colorfunc}};
+    case "line": return {line:{linewidth:1.4,colorfunc}};
+    default: throw Error("Unknown representation: "+style);
+  }
+}
+
+function visibleRows() {
+  const search=get("search").value.trim().toUpperCase();
+  const chain=get("chain-filter").value;
+  return contacts.filter(({residueAtom:a})=>(!chain||a.chain===chain) && (a.chain+" "+title(a)).includes(search));
+}
+function filterList() {
+  const rows=new Set(visibleRows());
+  for(const [row,button] of buttons) button.hidden=!rows.has(row);
+  get("empty").hidden=rows.size!==0;
+  get("total").textContent=rows.size===contacts.length ? contacts.length : rows.size+" / "+contacts.length;
+}
+
+let surfaceGeneration=0;
+async function toggleSurface() {
+  const generation=++surfaceGeneration;
+  const structure=config;
+  viewer.removeAllSurfaces();
+  get("surface-status").textContent="";
+  if(!get("surface").checked) return;
+  get("surface-status").textContent="正在计算表面…";
+  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+  if(generation!==surfaceGeneration || structure!==config) return;
+  try {
+    await viewer.addSurface("VDW",{opacity:.25,color:chosenColors().host},protein);
+    if(generation===surfaceGeneration && structure===config) get("surface-status").textContent="";
+  } catch(error) {
+    if(generation!==surfaceGeneration || structure!==config) return;
+    get("surface").checked=false;
+    viewer.removeAllSurfaces();
+    get("surface-status").textContent="表面生成失败，可重新开启";
+    console.error(error);
+  }
+}
+
+function navigate(atlas) {
+  get("atlas").hidden=!atlas;get("lab").hidden=atlas;
+  get("atlas-nav").setAttribute("aria-pressed",String(atlas));
+  get("lab-nav").setAttribute("aria-pressed",String(!atlas));
+  if(!atlas){viewer.resize();viewer.render();}
+}
+
+function start() {
+  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#112d32",antialias:true});
+  for(const [id,s] of Object.entries(data.structures)){
+    get("structure").add(new Option(id+" · "+s.category,id));
+    const card=document.createElement("button");card.className="atlas-card";
+    const image=s.preview ? `<img src="${s.preview}" alt="${id} 三维结构全景">` : "";
+    card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${s.category}</span><strong>${s.name}</strong><span class="question">${s.question}</span><span class="desc">${s.description}</span></span><span class="card-bottom"><span>${s.contacts.length} 个接触残基</span><b>进入工作台</b></span>`;
+    card.onclick=()=>{navigate(false);loadStructure(id);};get("cards").append(card);
+  }
+  for(const [key,name] of Object.entries({cartoon:"卡通",stick:"棍状",ball:"球棍",sphere:"空间填充",line:"线框"})){
+    for(const id of ["host-style","guest-style"]) get(id).add(new Option(name,key));
+  }
+  get("atlas-nav").onclick=()=>navigate(true);get("lab-nav").onclick=()=>navigate(false);
+  get("structure").onchange=e=>loadStructure(e.target.value);
+  get("host-style").onchange=draw;get("guest-style").onchange=draw;
+  get("surface").onchange=toggleSurface;
+  get("labels").onchange=()=>{
+    if(get("labels").checked) highlighted=true;
+    updatePanel();draw();
+  };
+  const filterChanged=()=>{
+    filterList();
+    if(selection && buttons.get(selection).hidden){selection=null;updatePanel();draw();}
+    else if(get("labels").checked) draw();
+  };
+  get("search").oninput=filterChanged;get("chain-filter").onchange=filterChanged;
+  get("toggle").onclick=()=>{
+    highlighted=!highlighted;
+    if (!highlighted) {selection=null;get("labels").checked=false;}
+    updatePanel();draw();
+  };
+  get("reset").onclick=()=>camera("pocket");
+  get("pocket").onclick=()=>camera("pocket");
+  get("whole").onclick=()=>camera("whole");
+  viewer.setViewChangeCallback(projectAnnotation);
+  installInstruments();
+  loadStructure("1M17");
+  new ResizeObserver(()=>{if(!get("lab").hidden){viewer.resize();viewer.render()}}).observe(get("molecule"));
+}
+try { start(); } catch(error) {
+  console.error(error);
+  get("error").hidden=false;
+  document.querySelectorAll("button").forEach(button=>button.disabled=true);
+}

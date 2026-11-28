@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.pdb -text
+*.png binary
+*.webp binary
