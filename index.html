@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; font-src data:; connect-src 'none'">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23f4f6ef%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23307365%22%20stroke-width%3D%222.2%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%28-36%2016%2016%29%22%2F%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%2847%2016%2016%29%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.6%22%20fill%3D%22%23ae6038%22%2F%3E%3C%2Fsvg%3E">
   <title>Binding Atlas · EGFR 与厄洛替尼</title>
   <style>:root{--ink:#162d2b;--muted:#536c67;--line:#ced9d3;--paper:#f4f6ef;--accent:#ab572c;--mono:Consolas,"Courier New",monospace;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
@@ -39,7 +40,11 @@ h1 i{font:300 .72em Georgia;color:#a45b39;vertical-align:.06em;margin-inline:.04
 #pair-line{stroke:#fff5d1;stroke-width:2;stroke-dasharray:3 3}
 #annotation circle{stroke-width:1.6;fill:none}
 #end-a{stroke:#d7f787}#end-b{stroke:#ffd18c}
-#callout rect{fill:#112e32;fill-opacity:.95;stroke:#819d8d;stroke-width:1}
+#callout rect{fill:#0d2024;fill-opacity:.96;stroke:#a8c4b8;stroke-width:2}
+#residue-labels line{stroke:#c2d6b5;stroke-width:1}
+#residue-labels rect{fill:#173337;stroke:#819b85}
+#residue-labels text{fill:#e8f2cc;font:600 11px var(--mono)}
+#label-hint{margin:0;padding:3px 16px 8px;font-size:12px;color:var(--muted)}
 #callout text{fill:#fff1cc;font:600 13px var(--mono)}
 .stage-tools,.stage-foot{position:absolute;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .stage-tools{top:18px}.stage-tools button{pointer-events:auto}
@@ -73,10 +78,8 @@ h2{font-size:24px;line-height:1.4;margin:5px 0 4px;letter-spacing:-.035em}
 .list-head b{font-size:14px}.list-head small{font-size:12px;color:var(--muted)}
 #total{font:600 13px var(--mono);color:#406554}
 #residues{overflow:auto;flex:1;min-height:0;scrollbar-color:#aabdb0 transparent;scrollbar-width:thin}
-.residue{display:grid;grid-template-columns:1fr minmax(40px,.7fr) 65px;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid #e2e8df;background:transparent;padding:11px 22px;font:600 14px var(--mono)}
+.residue{display:grid;grid-template-columns:1fr max-content;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid #e2e8df;background:transparent;padding:11px 22px;font:600 14px var(--mono)}
 .residue:hover{background:#edf3e9}.residue[aria-pressed=true]{box-shadow:inset 3px 0 #316856;background:#deebdb}
-.bar{height:3px;background:#e2e8dd;border-radius:3px}.bar i{display:block;background:#8ca795;height:100%;border-radius:3px}
-.residue[aria-pressed=true] .bar i{background:#37735d}
 .measure{text-align:right;font-weight:400;color:#3e5a50}
 footer{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;padding:12px 1px 16px}footer b{font:500 12px var(--mono);color:#3c574a}
 @media(max-width:780px){.workbench{grid-template-columns:minmax(0,1fr) 255px}.inspector-top{padding-inline:14px}#detail{margin-inline:14px}.residue,.list-head{padding-inline:14px}.stage-tools,.stage-foot{left:10px;right:10px}}
@@ -153,9 +156,10 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
     <div class="stage">
       <div id="molecule" aria-label="可拖动旋转和滚轮缩放的 EGFR 三维模型"></div>
       <svg id="annotation" width="100%" height="100%" aria-hidden="true">
-        <path id="leader"></path><line id="pair-line"></line>
+        <g id="residue-labels"></g>
+        <g id="distance-overlay"><path id="leader"></path><line id="pair-line"></line>
         <circle id="end-a" r="4"></circle><circle id="end-b" r="4"></circle>
-        <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text></g>
+        <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text></g></g>
       </svg>
       <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div>
       <div id="error" role="alert" hidden>三维视图未能初始化。请使用启用 WebGL 的桌面浏览器重新打开。</div>
@@ -168,6 +172,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
       <div id="detail" aria-live="polite" aria-atomic="true"></div>
       <div class="list-head"><b>接触残基 <span id="total"></span></b><label><input type="checkbox" id="labels"> 三维标签</label></div>
       <div class="filters"><input type="search" id="search" placeholder="查找名称或编号" aria-label="查找接触残基"><select id="chain-filter" aria-label="筛选链"><option value="">双侧</option><option>A</option><option>D</option></select></div>
+      <p id="label-hint" hidden></p>
       <div id="residues" aria-label="可点选的接触残基，按最近距离排列"></div>
       <p id="empty" hidden>没有匹配的接触残基。</p>
     </aside>
@@ -383,7 +388,7 @@ function prepareInstruments() {
 function chosenColors() {
   return get("palette").value==="contrast"
     ? {host:"#67b9ec",guest:"#ffb140",contact:"#f2e98b",picked:"#ffffff"}
-    : {host:"#76aaa3",guest:config.targetColor,contact:"#a4c980",picked:"#d7f787"};
+    : {host:"#76aaa3",guest:config.targetColor,contact:"#c9e265",picked:"#d7f787"};
 }
 function applyLegend(){
   const c=chosenColors();
@@ -524,8 +529,8 @@ function projectAnnotation() {
   const a = pair ? position(pair.residueAtom) : b;
   const x = (a.x+b.x)/2, y = (a.y+b.y)/2;
   const visible = x>0 && x<box.width && y>0 && y<box.height;
-  get("annotation").style.visibility = visible ? "visible" : "hidden";
-  if (!visible) return;
+  get("distance-overlay").style.visibility = visible ? "visible" : "hidden";
+  if (!visible) { placeResidueLabels(box,position,null); return; }
   let text=config.guestLabel;
   if(measured) text="1 ↔ 2 · "+distanceText(measured);
   else if(first) text=describeAtom(first);
@@ -546,6 +551,59 @@ function projectAnnotation() {
     get(id).setAttribute("cx",p.x);get(id).setAttribute("cy",p.y);
   }
   get("end-a").style.visibility=pair ? "inherit" : "hidden";
+  placeResidueLabels(box,position,{x:left,y:top,w:width,h:25});
+}
+
+// Keep label elements between camera updates. Candidate order is the list's distance order.
+let residueLabels=[];
+function prepareResidueLabels() {
+  const layer=get("residue-labels");
+  layer.replaceChildren();
+  const enabled=highlighted && get("labels").checked;
+  get("label-hint").hidden=!enabled;
+  residueLabels=(enabled ? visibleRows() : []).map(row=>{
+    const group=document.createElementNS(layer.namespaceURI,"g");
+    group.innerHTML='<line/><rect height="18" rx="3"/><text x="5" y="13"></text>';
+    const [line,rect,text]=group.children;
+    text.textContent=row.residueAtom.chain+" "+title(row.residueAtom);
+    layer.append(group);
+    const width=Math.ceil(text.getComputedTextLength())+10;
+    rect.setAttribute("width",width);
+    return {row,group,line,width};
+  });
+}
+
+function placeResidueLabels(box,position,callout) {
+  if(get("label-hint").hidden) return;
+  const occupied=Array.from(document.querySelectorAll(".stage-tools,.stage-foot,.zoom-pad"),el=>{
+    const r=el.getBoundingClientRect();
+    return {x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height};
+  });
+  if(callout) occupied.push(callout);
+  const limit=box.width<480 ? 4 : 8;
+  let count=0;
+  for(const {row,group,line,width:w} of residueLabels) {
+    group.style.visibility="hidden";
+    if(count===limit || (callout && row===selection && !measuredRow())) continue;
+    const p=position(row.residueAtom);
+    if(p.x<0 || p.y<0 || p.x>box.width || p.y>box.height) continue;
+    const h=18;
+    for(const [dx,dy] of [[10,-23],[-w-10,-23],[10,6],[-w-10,6],[-w/2,-38],[-w/2,20]]) {
+      const x=Math.round(p.x+dx), y=Math.round(p.y+dy);
+      if(x<5 || y<5 || x+w>box.width-5 || y+h>box.height-5) continue;
+      if(occupied.some(r=>x<r.x+r.w+4 && x+w+4>r.x && y<r.y+r.h+4 && y+h+4>r.y)) continue;
+      group.setAttribute("transform",`translate(${x},${y})`);
+      const ax=p.x-x, ay=p.y-y;
+      line.setAttribute("x1",ax);line.setAttribute("y1",ay);
+      line.setAttribute("x2",Math.max(0,Math.min(w,ax)));
+      line.setAttribute("y2",Math.max(0,Math.min(h,ay)));
+      group.style.visibility="visible";
+      occupied.push({x,y,w,h});count++;
+      break;
+    }
+  }
+  const hint=`当前显示 ${count} 个辅助标签，可用搜索${code==="1BRS" ? "或链筛选" : ""}聚焦。`;
+  if(get("label-hint").textContent!==hint) get("label-hint").textContent=hint;
 }
 
 function draw() {
@@ -554,17 +612,11 @@ function draw() {
   viewer.setStyle(protein, representation(get("host-style").value, false));
   viewer.setStyle(ligand, representation(get("guest-style").value, true));
   const colors=chosenColors();
-  if (highlighted) viewer.addStyle(contactSelection, {stick:{radius:.095,color:colors.contact}});
+  if (highlighted) viewer.addStyle(contactSelection, {stick:{radius:.12,color:colors.contact}});
   get("molecule").classList.toggle("measuring",measuring);
   for(const atom of endpoints.filter(Boolean))
     viewer.addStyle({serial:atom.serial},{sphere:{radius:.40,color:colors.picked}});
-  if (highlighted && get("labels").checked) {
-    for (const row of visibleRows()) {
-      const a = row.residueAtom;
-      viewer.addLabel(a.chain+" "+title(a), {position:toPoint(atomMap.get(a.serial)),
-        fontSize:11,backgroundColor:"#163737",backgroundOpacity:.82,fontColor:"#e7f6cb",inFront:true});
-    }
-  }
+  prepareResidueLabels();
   const row = measuredRow() ?? selection;
   if (row) {
     const a = atomMap.get(row.residueAtom.serial), b = atomMap.get(row.targetAtom.serial);
@@ -651,7 +703,7 @@ function loadStructure(next) {
     }
     const button = document.createElement("button");
     button.className = "residue";
-    button.innerHTML = `<span>${row.residueAtom.chain} · ${title(row.residueAtom)}</span><span class="bar" aria-hidden="true"><i style="width:${100*row.distanceAngstrom/data.cutoff}%"></i></span><span class="measure">${distanceText(row)}</span>`;
+    button.innerHTML = `<span>${row.residueAtom.chain} · ${title(row.residueAtom)}</span><span class="measure">${distanceText(row)}</span>`;
     button.addEventListener("click",()=>selectContact(row));
     buttons.set(row,button);
     get("residues").append(button);
@@ -665,8 +717,10 @@ function representation(style, guest) {
   const colors=chosenColors();
   const base = guest ? colors.guest : colors.host;
   const colorfunc = atom => guest && code!=="1BRS" ? ({N:0xa2baff,O:0xff8367}[atom.elem] ?? base) : base;
+  const solidBackbone=code==="1BRS" && get("surface").checked && !measuring;
+  const opacity=solidBackbone ? 1 : Math.min(config.opacity,measuring ? .55 : (highlighted ? .68 : 1));
   switch(style) {
-    case "cartoon": return {cartoon:{color:base,opacity:Math.min(config.opacity,measuring ? .55 : (highlighted ? .68 : 1)),thickness:.36}};
+    case "cartoon": return {cartoon:{color:base,opacity,thickness:.36}};
     case "stick": return {stick:{radius:guest?.18:.11,colorfunc}};
     case "ball": return {stick:{radius:.18,colorfunc},sphere:{scale:.24,colorfunc}};
     case "sphere": return {sphere:{scale:1,colorfunc}};
@@ -702,7 +756,7 @@ async function toggleSurface() {
     const bothChains=code==="1BRS";
     const surfaceSelection=bothChains ? {chain:["A","D"]} : protein;
     const style=bothChains
-      ? {opacity:.25,colorfunc:a=>a.chain==="D" ? colors.guest : colors.host}
+      ? {opacity:.48,colorscheme:{prop:"chain",map:{A:colors.host,D:colors.guest}}}
       : {opacity:.25,color:colors.host};
     await viewer.addSurface("VDW",style,surfaceSelection);
     if(generation===surfaceGeneration && structure===config) get("surface-status").textContent="";
@@ -710,6 +764,7 @@ async function toggleSurface() {
     if(generation!==surfaceGeneration || structure!==config) return;
     get("surface").checked=false;
     viewer.removeAllSurfaces();
+    draw();
     get("surface-status").textContent="表面生成失败，可重新开启";
     console.error(error);
   }
@@ -737,7 +792,7 @@ function start() {
   get("atlas-nav").onclick=()=>navigate(true);get("lab-nav").onclick=()=>navigate(false);
   get("structure").onchange=e=>loadStructure(e.target.value);
   get("host-style").onchange=draw;get("guest-style").onchange=draw;
-  get("surface").onchange=toggleSurface;
+  get("surface").onchange=()=>{draw();toggleSurface();};
   get("labels").onchange=()=>{
     if(get("labels").checked) highlighted=true;
     updatePanel();draw();

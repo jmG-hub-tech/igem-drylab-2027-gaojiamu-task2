@@ -99,7 +99,7 @@ function prepareInstruments() {
 function chosenColors() {
   return get("palette").value==="contrast"
     ? {host:"#67b9ec",guest:"#ffb140",contact:"#f2e98b",picked:"#ffffff"}
-    : {host:"#76aaa3",guest:config.targetColor,contact:"#a4c980",picked:"#d7f787"};
+    : {host:"#76aaa3",guest:config.targetColor,contact:"#c9e265",picked:"#d7f787"};
 }
 function applyLegend(){
   const c=chosenColors();

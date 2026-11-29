@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; font-src data:; connect-src 'none'">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23f4f6ef%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23307365%22%20stroke-width%3D%222.2%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%28-36%2016%2016%29%22%2F%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%2847%2016%2016%29%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.6%22%20fill%3D%22%23ae6038%22%2F%3E%3C%2Fsvg%3E">
   <title>Binding Atlas · EGFR 与厄洛替尼</title>
   <style>__CSS__</style>
 </head>
@@ -17,9 +18,10 @@
     <div class="stage">
       <div id="molecule" aria-label="可拖动旋转和滚轮缩放的 EGFR 三维模型"></div>
       <svg id="annotation" width="100%" height="100%" aria-hidden="true">
-        <path id="leader"></path><line id="pair-line"></line>
+        <g id="residue-labels"></g>
+        <g id="distance-overlay"><path id="leader"></path><line id="pair-line"></line>
         <circle id="end-a" r="4"></circle><circle id="end-b" r="4"></circle>
-        <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text></g>
+        <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text></g></g>
       </svg>
       <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div>
       <div id="error" role="alert" hidden>三维视图未能初始化。请使用启用 WebGL 的桌面浏览器重新打开。</div>
@@ -32,6 +34,7 @@
       <div id="detail" aria-live="polite" aria-atomic="true"></div>
       <div class="list-head"><b>接触残基 <span id="total"></span></b><label><input type="checkbox" id="labels"> 三维标签</label></div>
       <div class="filters"><input type="search" id="search" placeholder="查找名称或编号" aria-label="查找接触残基"><select id="chain-filter" aria-label="筛选链"><option value="">双侧</option><option>A</option><option>D</option></select></div>
+      <p id="label-hint" hidden></p>
       <div id="residues" aria-label="可点选的接触残基，按最近距离排列"></div>
       <p id="empty" hidden>没有匹配的接触残基。</p>
     </aside>

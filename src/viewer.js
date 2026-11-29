@@ -57,8 +57,8 @@ function projectAnnotation() {
   const a = pair ? position(pair.residueAtom) : b;
   const x = (a.x+b.x)/2, y = (a.y+b.y)/2;
   const visible = x>0 && x<box.width && y>0 && y<box.height;
-  get("annotation").style.visibility = visible ? "visible" : "hidden";
-  if (!visible) return;
+  get("distance-overlay").style.visibility = visible ? "visible" : "hidden";
+  if (!visible) { placeResidueLabels(box,position,null); return; }
   let text=config.guestLabel;
   if(measured) text="1 ↔ 2 · "+distanceText(measured);
   else if(first) text=describeAtom(first);
@@ -79,6 +79,59 @@ function projectAnnotation() {
     get(id).setAttribute("cx",p.x);get(id).setAttribute("cy",p.y);
   }
   get("end-a").style.visibility=pair ? "inherit" : "hidden";
+  placeResidueLabels(box,position,{x:left,y:top,w:width,h:25});
+}
+
+// Keep label elements between camera updates. Candidate order is the list's distance order.
+let residueLabels=[];
+function prepareResidueLabels() {
+  const layer=get("residue-labels");
+  layer.replaceChildren();
+  const enabled=highlighted && get("labels").checked;
+  get("label-hint").hidden=!enabled;
+  residueLabels=(enabled ? visibleRows() : []).map(row=>{
+    const group=document.createElementNS(layer.namespaceURI,"g");
+    group.innerHTML='<line/><rect height="18" rx="3"/><text x="5" y="13"></text>';
+    const [line,rect,text]=group.children;
+    text.textContent=row.residueAtom.chain+" "+title(row.residueAtom);
+    layer.append(group);
+    const width=Math.ceil(text.getComputedTextLength())+10;
+    rect.setAttribute("width",width);
+    return {row,group,line,width};
+  });
+}
+
+function placeResidueLabels(box,position,callout) {
+  if(get("label-hint").hidden) return;
+  const occupied=Array.from(document.querySelectorAll(".stage-tools,.stage-foot,.zoom-pad"),el=>{
+    const r=el.getBoundingClientRect();
+    return {x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height};
+  });
+  if(callout) occupied.push(callout);
+  const limit=box.width<480 ? 4 : 8;
+  let count=0;
+  for(const {row,group,line,width:w} of residueLabels) {
+    group.style.visibility="hidden";
+    if(count===limit || (callout && row===selection && !measuredRow())) continue;
+    const p=position(row.residueAtom);
+    if(p.x<0 || p.y<0 || p.x>box.width || p.y>box.height) continue;
+    const h=18;
+    for(const [dx,dy] of [[10,-23],[-w-10,-23],[10,6],[-w-10,6],[-w/2,-38],[-w/2,20]]) {
+      const x=Math.round(p.x+dx), y=Math.round(p.y+dy);
+      if(x<5 || y<5 || x+w>box.width-5 || y+h>box.height-5) continue;
+      if(occupied.some(r=>x<r.x+r.w+4 && x+w+4>r.x && y<r.y+r.h+4 && y+h+4>r.y)) continue;
+      group.setAttribute("transform",`translate(${x},${y})`);
+      const ax=p.x-x, ay=p.y-y;
+      line.setAttribute("x1",ax);line.setAttribute("y1",ay);
+      line.setAttribute("x2",Math.max(0,Math.min(w,ax)));
+      line.setAttribute("y2",Math.max(0,Math.min(h,ay)));
+      group.style.visibility="visible";
+      occupied.push({x,y,w,h});count++;
+      break;
+    }
+  }
+  const hint=`当前显示 ${count} 个辅助标签，可用搜索${code==="1BRS" ? "或链筛选" : ""}聚焦。`;
+  if(get("label-hint").textContent!==hint) get("label-hint").textContent=hint;
 }
 
 function draw() {
@@ -87,17 +140,11 @@ function draw() {
   viewer.setStyle(protein, representation(get("host-style").value, false));
   viewer.setStyle(ligand, representation(get("guest-style").value, true));
   const colors=chosenColors();
-  if (highlighted) viewer.addStyle(contactSelection, {stick:{radius:.095,color:colors.contact}});
+  if (highlighted) viewer.addStyle(contactSelection, {stick:{radius:.12,color:colors.contact}});
   get("molecule").classList.toggle("measuring",measuring);
   for(const atom of endpoints.filter(Boolean))
     viewer.addStyle({serial:atom.serial},{sphere:{radius:.40,color:colors.picked}});
-  if (highlighted && get("labels").checked) {
-    for (const row of visibleRows()) {
-      const a = row.residueAtom;
-      viewer.addLabel(a.chain+" "+title(a), {position:toPoint(atomMap.get(a.serial)),
-        fontSize:11,backgroundColor:"#163737",backgroundOpacity:.82,fontColor:"#e7f6cb",inFront:true});
-    }
-  }
+  prepareResidueLabels();
   const row = measuredRow() ?? selection;
   if (row) {
     const a = atomMap.get(row.residueAtom.serial), b = atomMap.get(row.targetAtom.serial);
@@ -184,7 +231,7 @@ function loadStructure(next) {
     }
     const button = document.createElement("button");
     button.className = "residue";
-    button.innerHTML = `<span>${row.residueAtom.chain} · ${title(row.residueAtom)}</span><span class="bar" aria-hidden="true"><i style="width:${100*row.distanceAngstrom/data.cutoff}%"></i></span><span class="measure">${distanceText(row)}</span>`;
+    button.innerHTML = `<span>${row.residueAtom.chain} · ${title(row.residueAtom)}</span><span class="measure">${distanceText(row)}</span>`;
     button.addEventListener("click",()=>selectContact(row));
     buttons.set(row,button);
     get("residues").append(button);
@@ -198,8 +245,10 @@ function representation(style, guest) {
   const colors=chosenColors();
   const base = guest ? colors.guest : colors.host;
   const colorfunc = atom => guest && code!=="1BRS" ? ({N:0xa2baff,O:0xff8367}[atom.elem] ?? base) : base;
+  const solidBackbone=code==="1BRS" && get("surface").checked && !measuring;
+  const opacity=solidBackbone ? 1 : Math.min(config.opacity,measuring ? .55 : (highlighted ? .68 : 1));
   switch(style) {
-    case "cartoon": return {cartoon:{color:base,opacity:Math.min(config.opacity,measuring ? .55 : (highlighted ? .68 : 1)),thickness:.36}};
+    case "cartoon": return {cartoon:{color:base,opacity,thickness:.36}};
     case "stick": return {stick:{radius:guest?.18:.11,colorfunc}};
     case "ball": return {stick:{radius:.18,colorfunc},sphere:{scale:.24,colorfunc}};
     case "sphere": return {sphere:{scale:1,colorfunc}};
@@ -235,7 +284,7 @@ async function toggleSurface() {
     const bothChains=code==="1BRS";
     const surfaceSelection=bothChains ? {chain:["A","D"]} : protein;
     const style=bothChains
-      ? {opacity:.25,colorfunc:a=>a.chain==="D" ? colors.guest : colors.host}
+      ? {opacity:.48,colorscheme:{prop:"chain",map:{A:colors.host,D:colors.guest}}}
       : {opacity:.25,color:colors.host};
     await viewer.addSurface("VDW",style,surfaceSelection);
     if(generation===surfaceGeneration && structure===config) get("surface-status").textContent="";
@@ -243,6 +292,7 @@ async function toggleSurface() {
     if(generation!==surfaceGeneration || structure!==config) return;
     get("surface").checked=false;
     viewer.removeAllSurfaces();
+    draw();
     get("surface-status").textContent="表面生成失败，可重新开启";
     console.error(error);
   }
@@ -270,7 +320,7 @@ function start() {
   get("atlas-nav").onclick=()=>navigate(true);get("lab-nav").onclick=()=>navigate(false);
   get("structure").onchange=e=>loadStructure(e.target.value);
   get("host-style").onchange=draw;get("guest-style").onchange=draw;
-  get("surface").onchange=toggleSurface;
+  get("surface").onchange=()=>{draw();toggleSurface();};
   get("labels").onchange=()=>{
     if(get("labels").checked) highlighted=true;
     updatePanel();draw();

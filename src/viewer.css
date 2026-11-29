@@ -31,7 +31,11 @@ h1 i{font:300 .72em Georgia;color:#a45b39;vertical-align:.06em;margin-inline:.04
 #pair-line{stroke:#fff5d1;stroke-width:2;stroke-dasharray:3 3}
 #annotation circle{stroke-width:1.6;fill:none}
 #end-a{stroke:#d7f787}#end-b{stroke:#ffd18c}
-#callout rect{fill:#112e32;fill-opacity:.95;stroke:#819d8d;stroke-width:1}
+#callout rect{fill:#0d2024;fill-opacity:.96;stroke:#a8c4b8;stroke-width:2}
+#residue-labels line{stroke:#c2d6b5;stroke-width:1}
+#residue-labels rect{fill:#173337;stroke:#819b85}
+#residue-labels text{fill:#e8f2cc;font:600 11px var(--mono)}
+#label-hint{margin:0;padding:3px 16px 8px;font-size:12px;color:var(--muted)}
 #callout text{fill:#fff1cc;font:600 13px var(--mono)}
 .stage-tools,.stage-foot{position:absolute;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .stage-tools{top:18px}.stage-tools button{pointer-events:auto}
@@ -65,10 +69,8 @@ h2{font-size:24px;line-height:1.4;margin:5px 0 4px;letter-spacing:-.035em}
 .list-head b{font-size:14px}.list-head small{font-size:12px;color:var(--muted)}
 #total{font:600 13px var(--mono);color:#406554}
 #residues{overflow:auto;flex:1;min-height:0;scrollbar-color:#aabdb0 transparent;scrollbar-width:thin}
-.residue{display:grid;grid-template-columns:1fr minmax(40px,.7fr) 65px;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid #e2e8df;background:transparent;padding:11px 22px;font:600 14px var(--mono)}
+.residue{display:grid;grid-template-columns:1fr max-content;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid #e2e8df;background:transparent;padding:11px 22px;font:600 14px var(--mono)}
 .residue:hover{background:#edf3e9}.residue[aria-pressed=true]{box-shadow:inset 3px 0 #316856;background:#deebdb}
-.bar{height:3px;background:#e2e8dd;border-radius:3px}.bar i{display:block;background:#8ca795;height:100%;border-radius:3px}
-.residue[aria-pressed=true] .bar i{background:#37735d}
 .measure{text-align:right;font-weight:400;color:#3e5a50}
 footer{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;padding:12px 1px 16px}footer b{font:500 12px var(--mono);color:#3c574a}
 @media(max-width:780px){.workbench{grid-template-columns:minmax(0,1fr) 255px}.inspector-top{padding-inline:14px}#detail{margin-inline:14px}.residue,.list-head{padding-inline:14px}.stage-tools,.stage-foot{left:10px;right:10px}}
