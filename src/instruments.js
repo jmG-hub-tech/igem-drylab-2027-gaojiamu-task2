@@ -25,6 +25,9 @@ function refreshMeasurement() {
 }
 
 function bindPickMode() {
+  clearHover();
+  viewer.setHoverable({},false,showHover,clearHover);
+  viewer.setHoverable(measuring ? {} : contactSelection,true,showHover,clearHover);
   viewer.setClickable({},false);
   if (measuring) {
     viewer.setClickable({},true,atom=>{
@@ -164,8 +167,8 @@ function installInstruments() {
   get("export-png").onclick=exportView;
   get("palette").onchange=()=>{applyLegend();draw();if(get("surface").checked) toggleSurface();};
   get("show-settings").onclick=()=>get("layer-panel").scrollIntoView({block:"start"});
-  get("zoom-in").onclick=()=>viewer.zoom(1.2);
-  get("zoom-out").onclick=()=>viewer.zoom(1/1.2);
+  get("zoom-in").onclick=()=>{stopCamera();clearHover();viewer.zoom(1.2);};
+  get("zoom-out").onclick=()=>{stopCamera();clearHover();viewer.zoom(1/1.2);};
   get("touch-mode").onclick=()=>{
     const enabled=document.body.classList.toggle("touch-model");
     get("touch-mode").setAttribute("aria-pressed",String(enabled));
@@ -175,6 +178,7 @@ function installInstruments() {
   get("molecule").addEventListener("wheel",event=>{
     event.stopImmediatePropagation();
     if(event.altKey){
+      stopCamera();clearHover();
       event.preventDefault();
       viewer.zoom(Math.exp(-Math.max(-180,Math.min(180,event.deltaY))*.002));
     }

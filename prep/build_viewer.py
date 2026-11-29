@@ -31,6 +31,7 @@ for key, value in {
     "__LICENSE__": (lib / "LICENSE").read_text("utf-8"),
     "__LIBRARY__": (lib / "build/3Dmol-min.js").read_text("utf-8"),
     "__APP__": (src / "viewer.js").read_text("utf-8"),
+    "__INTERACTIONS__": (src / "interactions.js").read_text("utf-8"),
     "__INSTRUMENTS__": (src / "instruments.js").read_text("utf-8"),
 }.items():
     html = html.replace(key, value)

@@ -7,15 +7,24 @@ const distanceText = row => row.distanceAngstrom.toFixed(3) + " Å";
 const toPoint = atom => ({x:atom.x,y:atom.y,z:atom.z});
 let viewer, atomMap, highlighted = false, selection = null;
 
-function camera(mode) {
+function camera(mode,transition="move") {
+  stopCamera();clearHover();
+  let from=viewer.getView();
   const pocket = mode === "pocket";
   viewer.zoomTo(pocket ? (code==="1BRS" ? contactSelection : ligand) : {});
   viewer.zoom(pocket ? config.zoom : 0.97);
   const view = viewer.getView();
   viewer.setView([...view.slice(0,4), ...config.rotation]);
   if (pocket) frameContext();
+  const to=viewer.getView();
+  if(transition==="enter" && !reducedMotion.matches) {
+    // Approach each new structure in its own coordinate system.
+    viewer.zoom(.90);from=viewer.getView();
+  }
+  if(transition!=="instant") animateView(from,to);
   get("pocket").setAttribute("aria-pressed", String(pocket));
   get("whole").setAttribute("aria-pressed", String(!pocket));
+  syncAddress();
 }
 
 // Fit projected coordinates to the actual viewport; the limiting dimension sets the scale.
@@ -50,6 +59,7 @@ function projectAnnotation() {
     const p = viewer.modelToScreen(atomMap.get(ref.serial));
     return {x:p.x-box.left-window.scrollX,y:p.y-box.top-window.scrollY};
   };
+  positionHover();
   const measured=measuredRow();
   const pair=measured ?? selection;
   const first=endpoints.find(Boolean);
@@ -103,7 +113,7 @@ function prepareResidueLabels() {
 
 function placeResidueLabels(box,position,callout) {
   if(get("label-hint").hidden) return;
-  const occupied=Array.from(document.querySelectorAll(".stage-tools,.stage-foot,.zoom-pad"),el=>{
+  const occupied=Array.from(document.querySelectorAll(".stage-tools,.stage-foot,.zoom-pad,#surface-status:not(:empty)"),el=>{
     const r=el.getBoundingClientRect();
     return {x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height};
   });
@@ -169,6 +179,7 @@ function updatePanel() {
     get("detail").innerHTML = `<strong>${config.guestLabel}</strong><p>${config.question} 点选残基查看最近原子对。</p>`;
   }
   if(measuring) refreshMeasurement();
+  syncAddress();
 }
 
 function selectContact(row, fromModel=false) {
@@ -185,7 +196,10 @@ function selectContact(row, fromModel=false) {
   }
 }
 
-function loadStructure(next) {
+function loadStructure(next,options={}) {
+  const first=!config;
+  applyingAddress=true;
+  closeGuide();stopCamera();clearHover();
   surfaceGeneration++;
   atomMap=null;
   viewer.removeAllSurfaces();
@@ -238,7 +252,14 @@ function loadStructure(next) {
   }
   get("total").textContent=contacts.length;
   prepareInstruments();
-  filterList();updatePanel();draw();camera("pocket");
+  filterList();updatePanel();draw();
+  camera(options.view==="whole" ? "whole" : "pocket",first ? "instant" : "enter");
+  const row=contacts.find(r=>residueId(r.residueAtom)===options.residue);
+  if(row) selectContact(row);
+  if(options.surface) get("surface").click();
+  if(!first) reveal(document.querySelector(".stage"));
+  applyingAddress=false;
+  syncAddress(options.historyMode ?? (first ? "replace" : "push"));
 }
 
 function representation(style, guest) {
@@ -271,6 +292,7 @@ function filterList() {
 
 let surfaceGeneration=0;
 async function toggleSurface() {
+  syncAddress();
   const generation=++surfaceGeneration;
   const structure=config;
   viewer.removeAllSurfaces();
@@ -291,6 +313,7 @@ async function toggleSurface() {
   } catch(error) {
     if(generation!==surfaceGeneration || structure!==config) return;
     get("surface").checked=false;
+    syncAddress();
     viewer.removeAllSurfaces();
     draw();
     get("surface-status").textContent="表面生成失败，可重新开启";
@@ -299,10 +322,13 @@ async function toggleSurface() {
 }
 
 function navigate(atlas) {
+  if(get("lab").hidden===atlas) return;
+  closeGuide();clearHover();
   get("atlas").hidden=!atlas;get("lab").hidden=atlas;
   get("atlas-nav").setAttribute("aria-pressed",String(atlas));
   get("lab-nav").setAttribute("aria-pressed",String(!atlas));
   if(!atlas){viewer.resize();viewer.render();}
+  reveal(get(atlas ? "atlas" : "lab"));
 }
 
 function start() {
@@ -341,7 +367,10 @@ function start() {
   get("whole").onclick=()=>camera("whole");
   viewer.setViewChangeCallback(projectAnnotation);
   installInstruments();
-  loadStructure("1M17");
+  installInteractions();
+  const linked=Boolean(location.hash);
+  openAddress();
+  if(!linked && !guideSeen()) showGuide();
   new ResizeObserver(()=>{if(!get("lab").hidden){viewer.resize();viewer.render()}}).observe(get("molecule"));
 }
 try { start(); } catch(error) {

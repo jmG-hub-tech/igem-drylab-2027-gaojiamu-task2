@@ -10,7 +10,7 @@
   <style>__CSS__</style>
 </head>
 <body>
-<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button></nav><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
+<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
   <section id="atlas" hidden><div class="heading"><div><p class="meta">STRUCTURE COLLECTION</p><h1>结构图录</h1></div></div><div id="cards"></div></section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title"></h1></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
@@ -24,9 +24,11 @@
         <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text></g></g>
       </svg>
       <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div>
+      <div id="hover-probe" hidden aria-hidden="true"><span></span></div>
+      <div id="surface-status" role="status" aria-live="polite"></div>
       <div id="error" role="alert" hidden>三维视图未能初始化。请使用启用 WebGL 的桌面浏览器重新打开。</div>
       <div class="zoom-pad"><button id="zoom-in" aria-label="放大模型">＋</button><button id="zoom-out" aria-label="缩小模型">−</button></div>
-      <div class="stage-foot"><div class="legend"><span><i class="key protein"></i><b id="host-name"></b></span><span><i class="key drug"></i><b id="guest-name"></b></span><span id="contact-key" hidden><i class="key contact"></i>接触残基</span></div><small id="gestures">拖动旋转 · 滚轮翻页 · Alt + 滚轮缩放</small><button id="touch-mode" aria-pressed="false">操作模型</button></div>
+      <div class="stage-foot"><div class="legend"><span><i class="key protein"></i><b id="host-name"></b></span><span><i class="key drug"></i><b id="guest-name"></b></span><span id="contact-key" hidden><i class="key contact"></i>接触残基</span></div><small id="gestures">拖动旋转 · 滚轮翻页 · Alt + 滚轮缩放 <button id="keys-open" popovertarget="shortcut-help" aria-label="查看键盘快捷键">快捷键</button></small><button id="touch-mode" aria-pressed="false">操作模型</button></div>
     </div>
     <aside aria-label="接触残基检查器">
       <div class="inspector-top"><p class="meta">CONTACT INSPECTOR</p><h2 id="panel-title">接触分析</h2><p class="criterion" id="criterion"></p>
@@ -43,7 +45,7 @@
   <section class="layers" id="layer-panel" aria-label="显示样式组合"><div><p class="meta">REPRESENTATION</p><h2>显示图层</h2></div>
     <label><span id="host-label"></span><select id="host-style"></select></label>
     <label><span id="guest-label"></span><select id="guest-style"></select></label>
-    <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label><small id="surface-status" role="status"></small>
+    <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
     <label>配色<select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
   </section>
   <section class="analysis-grid">
@@ -55,9 +57,18 @@
   </section></div>
   <footer><span>结构来源 <b>RCSB PDB</b></span><span>渲染引擎 <b>3Dmol.js</b></span></footer>
 </main>
+<div id="guide" role="region" aria-labelledby="guide-title" hidden>
+  <div class="guide-head"><span>操作引导 <b id="guide-count"></b></span><button id="guide-skip">跳过</button></div>
+  <h2 id="guide-title"></h2><p id="guide-copy"></p><button id="guide-next" aria-describedby="guide-title guide-copy">下一步</button>
+</div>
+<section id="shortcut-help" popover aria-labelledby="shortcut-title"><h2 id="shortcut-title">键盘快捷键</h2>
+  <dl><dt>1 / 2 / 3</dt><dd>EGFR / GFP / 双链界面</dd><dt>R</dt><dd>视角复位</dd><dt>L</dt><dd>切换标签</dd><dt>S</dt><dd>切换表面</dd><dt>M</dt><dd>双原子测距</dd><dt>Esc</dt><dd>关闭提示或退出测距</dd></dl>
+  <button popovertarget="shortcut-help" popovertargetaction="hide">关闭</button>
+</section>
 <script type="application/json" id="dataset">__DATA__</script>
 <script type="text/plain" id="library-license">__LICENSE__</script>
 <script>__LIBRARY__</script>
 <script>__INSTRUMENTS__</script>
+<script>__INTERACTIONS__</script>
 <script>__APP__</script>
 </body></html>
