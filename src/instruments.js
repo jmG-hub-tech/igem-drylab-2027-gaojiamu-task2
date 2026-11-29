@@ -10,10 +10,23 @@ function measuredRow() {
   return {residueAtom:a,targetAtom:b,distanceAngstrom:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)};
 }
 
+// Distances are between heavy-atom centres. Chemical identity and geometry still matter.
+function chemistryNote(pair) {
+  const a=atomMap.get(pair.residueAtom.serial),b=atomMap.get(pair.targetAtom.serial);
+  const d=pair.distanceAngstrom;
+  if(a.bonds.includes(b.index) || d<1.8)
+    return "短程距离宜先核对共价连接，可查原始 PDB 的 LINK、CONECT 记录及残基拓扑。";
+  if(d>=2.5 && d<=3.5 && [a.elem,b.elem].every(el=>el==="N" || el==="O"))
+    return "这对 N/O 重原子处于常见氢键距离范围（2.5–3.5 Å）。还需核对供体、受体及供体–氢–受体夹角。";
+  return "这是两颗重原子中心的距离。解释相互作用还需结合原子类型、成键环境与空间取向。";
+}
 function refreshMeasurement() {
   const pair = measuredRow();
   get("pick-mode").setAttribute("aria-pressed",String(measuring));
   get("reading").textContent = pair ? distanceText(pair) : "请选择两个端点";
+  const note=get("chem-note");
+  note.textContent=pair ? chemistryNote(pair) : "";
+  note.hidden=!pair;
   if (measuring) {
     const message = pair ? "已测 "+distanceText(pair)+" · 再点可重新测量" :
       endpoints.some(Boolean) ? "已选一颗，请点另一颗原子" : "测距中 · 请点第一颗原子";
@@ -24,6 +37,9 @@ function refreshMeasurement() {
   } else get("tool-status").textContent="";
 }
 
+function contactForAtom(atom) {
+  return contacts.find(({residueAtom:a})=>a.chain===atom.chain && a.number===atom.resi && a.insertion===atom.icode.trim());
+}
 function bindPickMode() {
   clearHover();
   viewer.setHoverable({},false,showHover,clearHover);
@@ -36,7 +52,7 @@ function bindPickMode() {
       chooseEndpoint(slot,atom);
     });
   } else viewer.setClickable(contactSelection,true,atom=>{
-    const row=contacts.find(r=>r.residueAtom.number===atom.resi && r.residueAtom.chain===atom.chain);
+    const row=contactForAtom(atom);
     if(row) selectContact(row,true);
   });
 }

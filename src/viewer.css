@@ -154,3 +154,20 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 #guide-next,#shortcut-help button{background:#225744;color:white;border:0;border-radius:5px;padding:6px 12px;font-size:14px}
 .guide-target{outline:3px solid #e5b761!important;outline-offset:-2px}
 @media(max-width:650px){#surface-status{top:60px;left:10px}}
+#scene-fragment{max-width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:6px;font:12px var(--mono)}
+#theme-toggle{border:1px solid var(--line);border-radius:50%;width:32px;height:32px;background:transparent;font:21px/1 Georgia,serif;padding:0;margin-left:auto;flex:none}
+.team{margin-left:0}.facts{color:var(--muted);font-size:13px;line-height:1.5}.heading .facts{margin:6px 0 0}.card-copy .facts{font-size:12px}
+#detail .chem-note,.analysis-grid article #chem-note{color:var(--muted);font-size:12px;line-height:1.55;margin:6px 0}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--ink:#e3ece5;--muted:#adbfba;--line:#3b514b;--paper:#14201e;--accent:#f0aa78;--panel:#1c2b28;--control:#263b35;--active:#304b40;--edge:#526d62}
+[data-theme=dark] :is(.workbench,.layers,.atlas-card,#guide,#shortcut-help){background:var(--panel);border-color:var(--edge)}
+[data-theme=dark] :is(select,input[type=search],.action-bar button,.reading button,.switch-row){background:var(--control);color:var(--ink);border-color:var(--edge)}
+[data-theme=dark] :is(#detail,.list-head){background:#25352e}
+[data-theme=dark] :is(.meta,#detail p,.measure,footer b,.guide-head,#guide-skip,.card-bottom,#total,#show-settings,.bound-row span){color:var(--muted)}
+[data-theme=dark] :is(.residue,.bound-row,#residues){border-color:var(--line);scrollbar-color:#567367 var(--panel)}
+[data-theme=dark] :is(.switch-row:hover,.residue:hover,.residue.model-hover,.residue[aria-pressed=true],.action-bar [aria-pressed=true]){background:var(--active)}
+[data-theme=dark] :is(.distance,h1 i,.bound-row:last-child span){color:var(--accent)}
+[data-theme=dark] :is(.action-bar:has(#pick-mode[aria-pressed=true]) #tool-status,.card-bottom b){color:#b1d6bb}
+[data-theme=dark] :is(.brand-mark,nav button[aria-pressed=true]){border-color:#82bfa7}
+[data-theme=dark] .switch-row[aria-checked=true] .switch-track{background:#387d64}
+@media(max-width:410px){#theme-toggle{width:25px;height:25px;font-size:17px;margin-left:0}header{flex-wrap:wrap}.heading .facts{font-size:12px}}

@@ -12,6 +12,7 @@ lib = parser.parse_args().library
 if json.loads((lib / "package.json").read_text())["version"] != "2.5.5":
     raise ValueError("Expected 3dmol@2.5.5")
 dataset = json.loads((ROOT / "prep/contacts.json").read_text())
+manifest = json.loads((ROOT / "prep/manifest.json").read_text())
 src = ROOT / "src"
 structures = json.loads((src / "structures.json").read_text("utf-8"))
 for code, config in structures.items():
@@ -19,6 +20,7 @@ for code, config in structures.items():
     pdb = (ROOT / f"prep/structures/{code}.pdb").read_bytes()
     if hashlib.sha256(pdb).hexdigest() != entry["preparedSha256"]:
         raise ValueError(f"{code}: coordinates do not match contacts")
+    config["experiment"] = manifest[code]["experiment"]
     config.update(pdb=pdb.decode("ascii"), contacts=entry["contacts"], closestExcluded=entry["closestExcluded"])
     image = src / "previews" / f"{code}.webp"
     if image.exists():

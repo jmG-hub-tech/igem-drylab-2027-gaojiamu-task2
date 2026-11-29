@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; font-src data:; connect-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23f4f6ef%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23307365%22%20stroke-width%3D%222.2%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%28-36%2016%2016%29%22%2F%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%2847%2016%2016%29%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.6%22%20fill%3D%22%23ae6038%22%2F%3E%3C%2Fsvg%3E">
   <title>Binding Atlas · EGFR 与厄洛替尼</title>
   <style>__CSS__</style>
 </head>
 <body>
-<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
+<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
   <section id="atlas" hidden><div class="heading"><div><p class="meta">STRUCTURE COLLECTION</p><h1>结构图录</h1></div></div><div id="cards"></div></section>
-  <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title"></h1></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
+  <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
   <section class="workbench" aria-label="分子工作区">
     <div class="stage">
       <div id="molecule" aria-label="可拖动旋转和滚轮缩放的 EGFR 三维模型"></div>
@@ -41,7 +41,7 @@
       <p id="empty" hidden>没有匹配的接触残基。</p>
     </aside>
   </section>
-  <div class="action-bar"><button id="pick-mode" aria-pressed="false">双原子测距</button><button id="export-png">导出视图 PNG</button><small id="tool-status" role="status"></small><button id="show-settings">图层与测量 ↓</button></div>
+  <div class="action-bar"><button id="pick-mode" aria-pressed="false">双原子测距</button><button id="export-png">导出视图 PNG</button><button id="copy-scene">复制视图片段</button><input id="scene-fragment" type="text" readonly hidden aria-label="可复制的视图片段"><small id="tool-status" role="status"></small><button id="show-settings">图层与测量 ↓</button></div>
   <section class="layers" id="layer-panel" aria-label="显示样式组合"><div><p class="meta">REPRESENTATION</p><h2>显示图层</h2></div>
     <label><span id="host-label"></span><select id="host-style"></select></label>
     <label><span id="guest-label"></span><select id="guest-style"></select></label>
@@ -50,7 +50,7 @@
   </section>
   <section class="analysis-grid">
     <article><p class="meta">DISTANCE MEASUREMENT</p><h2>双原子测距</h2><p>在模型上依次点两颗原子，或在下方指定端点。距离取自当前结构的三维坐标。</p>
-      <div id="atom-inputs"></div><div class="reading"><output id="reading" aria-live="polite">请选择两个端点</output><button id="clear-pair">清除测量</button></div>
+      <div id="atom-inputs"></div><div class="reading"><output id="reading" aria-live="polite">请选择两个端点</output><button id="clear-pair">清除测量</button></div><p id="chem-note" class="chem-note" hidden></p>
     </article>
     <article><p class="meta">CONTACT BOUNDARY</p><h2>5 Å 的边界在哪里？</h2><p>比较本结构中最靠近阈值的两个残基。标签使用三位小数，入选判断使用原始坐标精度。</p>
       <div id="boundary"></div><p id="structure-note"></p></article>

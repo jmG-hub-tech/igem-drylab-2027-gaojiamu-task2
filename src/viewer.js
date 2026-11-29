@@ -7,6 +7,12 @@ const distanceText = row => row.distanceAngstrom.toFixed(3) + " Å";
 const toPoint = atom => ({x:atom.x,y:atom.y,z:atom.z});
 let viewer, atomMap, highlighted = false, selection = null;
 
+function experimentText(s) {
+  const e=s.experiment;
+  const method=e.method==="X-RAY DIFFRACTION" ? "X 射线衍射" : e.method;
+  return s.specimen+" · "+method+" · "+e.resolution_angstrom.toFixed(2)+" Å";
+}
+
 function camera(mode,transition="move") {
   stopCamera();clearHover();
   let from=viewer.getView();
@@ -17,6 +23,7 @@ function camera(mode,transition="move") {
   viewer.setView([...view.slice(0,4), ...config.rotation]);
   if (pocket) frameContext();
   const to=viewer.getView();
+  presetPose=encodeCamera();
   if(transition==="enter" && !reducedMotion.matches) {
     // Approach each new structure in its own coordinate system.
     viewer.zoom(.90);from=viewer.getView();
@@ -165,6 +172,7 @@ function draw() {
                         dashed:true,dashLength:.25,gapLength:.17,fromCap:2,toCap:2});
   }
   viewer.render();
+  syncAddress();
 }
 
 function updatePanel() {
@@ -174,7 +182,7 @@ function updatePanel() {
   if (selection) {
     const {residueAtom:a,targetAtom:b} = selection;
     get("detail").innerHTML = `<div class="pair-head"><strong>${a.chain} · ${title(a)}</strong><span class="distance">${distanceText(selection)}</span></div>
-    <p>最近原子对　${a.chain} ${title(a)} <b>${a.atom}</b> ↔ ${b.chain} ${title(b)} <b>${b.atom}</b></p>`;
+    <p>最近原子对　${a.chain} ${title(a)} <b>${a.atom}</b> ↔ ${b.chain} ${title(b)} <b>${b.atom}</b></p><p class="chem-note">${chemistryNote(selection)}</p>`;
   } else {
     get("detail").innerHTML = `<strong>${config.guestLabel}</strong><p>${config.question} 点选残基查看最近原子对。</p>`;
   }
@@ -198,10 +206,12 @@ function selectContact(row, fromModel=false) {
 
 function loadStructure(next,options={}) {
   const first=!config;
+  clearTimeout(addressTimer);
   applyingAddress=true;
   closeGuide();stopCamera();clearHover();
   surfaceGeneration++;
   atomMap=null;
+  residueLabels=[];
   viewer.removeAllSurfaces();
   viewer.removeAllShapes();
   viewer.removeAllLabels();
@@ -229,6 +239,8 @@ function loadStructure(next,options={}) {
     pocket:config.focus,"panel-title":config.category+"分析",criterion:"残基与"+(code==="1BRS"?"对侧链":config.guest)+"的最近非氢原子距离 ≤ 5 Å"})){
     get(id).textContent=value;
   }
+  get("structure-facts").textContent=experimentText(config);
+  get("structure-facts").title=config.experiment.organisms.join("、")+" · PDB EXPDTA / REMARK 2";
   get("surface-label").textContent=code==="1BRS" ? "叠加 A、D 双链半透明表面" : "叠加主体半透明表面";
   get("reset").title="回到"+config.focus+"，保留当前选择";
   get("structure-title").innerHTML=config.name.replace("×","<i>×</i>");
@@ -251,11 +263,21 @@ function loadStructure(next,options={}) {
     get("residues").append(button);
   }
   get("total").textContent=contacts.length;
+  if(options.params) {
+    get("palette").value="classic";
+    restoreLayers(options.params);
+  }
   prepareInstruments();
   filterList();updatePanel();draw();
-  camera(options.view==="whole" ? "whole" : "pocket",first ? "instant" : "enter");
+  const pose=decodeCamera(options.params?.get("cam"));
+  camera(options.view==="whole" ? "whole" : "pocket",first || pose ? "instant" : "enter");
+  if(pose) {
+    viewer.setSlab(pose[8],pose[9]);
+    viewer.setView(pose.slice(0,8));
+  }
   const row=contacts.find(r=>residueId(r.residueAtom)===options.residue);
-  if(row) selectContact(row);
+  if(row && !buttons.get(row).hidden) selectContact(row);
+  if(options.params) restoreMeasurement(options.params.get("pair"));
   if(options.surface) get("surface").click();
   if(!first) reveal(document.querySelector(".stage"));
   applyingAddress=false;
@@ -337,7 +359,7 @@ function start() {
     get("structure").add(new Option(id+" · "+s.category,id));
     const card=document.createElement("button");card.className="atlas-card";
     const image=s.preview ? `<img src="${s.preview}" alt="${id} 三维结构全景">` : "";
-    card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${s.category}</span><strong>${s.name}</strong><span class="question">${s.question}</span><span class="desc">${s.description}</span></span><span class="card-bottom"><span>${s.contacts.length} 个接触残基</span><b>进入工作台</b></span>`;
+    card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${s.category}</span><strong>${s.name}</strong><span class="facts" title="${s.experiment.organisms.join("、")}"> ${experimentText(s)}</span><span class="question">${s.question}</span><span class="desc">${s.description}</span></span><span class="card-bottom"><span>${s.contacts.length} 个接触残基</span><b>进入工作台</b></span>`;
     card.onclick=()=>{navigate(false);loadStructure(id);};get("cards").append(card);
   }
   for(const [key,name] of Object.entries({cartoon:"卡通",stick:"棍状",ball:"球棍",sphere:"空间填充",line:"线框"})){
@@ -355,6 +377,7 @@ function start() {
     filterList();
     if(selection && buttons.get(selection).hidden){selection=null;updatePanel();draw();}
     else if(get("labels").checked) draw();
+    syncAddress();
   };
   get("search").oninput=filterChanged;get("chain-filter").onchange=filterChanged;
   get("toggle").onclick=()=>{
@@ -365,7 +388,7 @@ function start() {
   get("reset").onclick=()=>camera("pocket");
   get("pocket").onclick=()=>camera("pocket");
   get("whole").onclick=()=>camera("whole");
-  viewer.setViewChangeCallback(projectAnnotation);
+  viewer.setViewChangeCallback(viewChanged);
   installInstruments();
   installInteractions();
   const linked=Boolean(location.hash);

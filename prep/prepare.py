@@ -1,6 +1,7 @@
 """Rebuild the three viewer-ready PDB files from the bundled RCSB snapshots."""
 import hashlib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -25,6 +26,13 @@ def prepare(entry, chains, expected_hash):
     if digest(source) != expected_hash:
         raise ValueError(f"{entry}: raw file differs from the verified RCSB snapshot")
     lines = source.decode("ascii").splitlines()
+    header = next(line for line in lines if line.startswith("HEADER"))
+    resolution = re.search(r"^REMARK   2 RESOLUTION\.\s+([\d.]+) ANGSTROMS\.", source.decode("ascii"), re.M)
+    if header[62:66] != entry or not resolution:
+        raise ValueError(f"{entry}: missing or inconsistent crystallographic metadata")
+    method = next(line[10:].strip() for line in lines if line.startswith("EXPDTA"))
+    organisms = [line.split("ORGANISM_SCIENTIFIC:", 1)[1].strip().rstrip(";").capitalize()
+                 for line in lines if line.startswith("SOURCE") and "ORGANISM_SCIENTIFIC:" in line]
     kept = {}
     counts = Counter()
     chain_counts = Counter()
@@ -69,6 +77,8 @@ def prepare(entry, chains, expected_hash):
     (ROOT / "structures" / f"{entry}.pdb").write_bytes(data)
     return {
         "source_url": f"https://files.rcsb.org/download/{entry}.pdb",
+        "experiment": {"method": method, "resolution_angstrom": float(resolution.group(1)),
+                       "organisms": list(dict.fromkeys(organisms))},
         "raw_sha256": expected_hash, "prepared_sha256": digest(data),
         "raw_chains": sorted(raw_chains), "atoms_by_prepared_chain": dict(chain_counts),
         "raw_coordinate_records": counts["input"], "removed_other_chain": counts["other_chain"],

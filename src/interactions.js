@@ -34,7 +34,27 @@ function reveal(el) {
   if(!reducedMotion.matches) el.animate([{opacity:.4},{opacity:1}],{duration:150,easing:"ease-out"});
 }
 
-let applyingAddress=false;
+let applyingAddress=false,presetPose="",addressTimer=0;
+function encodeCamera() {
+  const {near,far}=viewer.getSlab();
+  return [...viewer.getView(),near,far].map(v=>Number(v.toFixed(8))).join(",");
+}
+function decodeCamera(raw) {
+  if(!raw || raw.length>240) return null;
+  const fields=raw.split(",");
+  if(fields.length!==10 || fields.some(s=>!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(s))) return null;
+  const values=fields.map(Number);
+  const norm=Math.hypot(...values.slice(4,8));
+  if(values.some(n=>!Number.isFinite(n) || Math.abs(n)>1e7) ||
+     Math.abs(norm-1)>1e-5 || values[3]>=150 || values[8]>=values[9]) return null;
+  return values;
+}
+function viewChanged() {
+  projectAnnotation();
+  clearTimeout(addressTimer);
+  if(!applyingAddress && !cameraFrame && config && !get("lab").hidden)
+    addressTimer=setTimeout(syncAddress,120);
+}
 const residueId=a=>a.chain+"."+a.number+a.insertion;
 function syncAddress(method="replace") {
   if(applyingAddress || !code) return;
@@ -42,8 +62,21 @@ function syncAddress(method="replace") {
   if(get("whole").getAttribute("aria-pressed")==="true") params.set("view","whole");
   if(selection) params.set("res",residueId(selection.residueAtom));
   if(get("surface").checked) params.set("surface","1");
+  if(!cameraFrame) {
+    const pose=encodeCamera();
+    if(pose!==presetPose) params.set("cam",pose);
+  }
+  if(highlighted && !selection && !get("labels").checked) params.set("highlight","1");
+  if(get("labels").checked) params.set("labels","1");
+  if(get("host-style").value!==config.styles[0]) params.set("host",get("host-style").value);
+  if(get("guest-style").value!==config.styles[1]) params.set("guest",get("guest-style").value);
+  if(get("palette").value!=="classic") params.set("palette",get("palette").value);
+  if(get("chain-filter").value) params.set("chain",get("chain-filter").value);
+  if(get("search").value) params.set("q",get("search").value);
+  if(measuring) params.set("pair",endpoints.map(a=>a?.serial ?? "").join(","));
   const hash="#"+code+(params.size ? "?"+params : "");
   if(location.hash===hash) return;
+  get("scene-fragment").hidden=true;
   try {history[method+"State"](null,"",hash);}
   catch {if(method==="push") location.hash=hash;else location.replace(hash);}
 }
@@ -53,7 +86,24 @@ function openAddress() {
   const id=Object.hasOwn(data.structures,slug.toUpperCase()) ? slug.toUpperCase() : "1M17";
   const params=new URLSearchParams(query);
   if(get("lab").hidden) navigate(false);
-  loadStructure(id,{view:params.get("view"),residue:params.get("res"),surface:params.get("surface")==="1",historyMode:"replace"});
+  loadStructure(id,{view:params.get("view"),residue:params.get("res"),surface:params.get("surface")==="1",params,historyMode:"replace"});
+}
+
+function restoreLayers(params) {
+  for(const [id,key] of [["host-style","host"],["guest-style","guest"],["palette","palette"],["chain-filter","chain"]]) {
+    const select=get(id),value=params.get(key);
+    if([...select.options].some(o=>!o.disabled && o.value===value) && !select.hidden) select.value=value;
+  }
+  get("search").value=params.get("q") || "";
+  get("labels").checked=params.get("labels")==="1";
+  highlighted=get("labels").checked || params.get("highlight")==="1";
+}
+function restoreMeasurement(raw) {
+  if(raw===null || !/^\d*,\d*$/.test(raw)) return;
+  const atoms=raw.split(",").map(id=>id==="" ? null : atomMap.get(Number(id)));
+  if(atoms.includes(undefined) || (atoms[0] && atoms[0]===atoms[1])) return;
+  get("pick-mode").click();
+  atoms.forEach((atom,i)=>{if(atom) chooseEndpoint(i,atom);});
 }
 
 let hoverAtom=null, hoverButton=null;
@@ -69,13 +119,18 @@ function showHover(atom) {
   const box=get("molecule");
   if(!box.matches(":hover") || box.matches(":active") || cameraFrame || atomMap?.get(atom.serial)!==atom) return;
   hoverAtom=atom;
+  const probe=get("hover-probe"),label=probe.firstElementChild;
+  label.textContent=describeAtom(atom);
   if(!measuring) {
-    const row=contacts.find(r=>r.residueAtom.chain===atom.chain && r.residueAtom.number===atom.resi);
+    const row=contactForAtom(atom);
+    if(!row) {clearHover();return;}
+    const a=row.residueAtom,b=row.targetAtom;
+    const target=code==="1BRS" ? b.chain+" "+title(b) : b.name;
+    label.textContent=a.chain+" "+title(a)+" → "+target+" · 最近 "+distanceText(row);
     hoverButton=buttons.get(row);
     hoverButton?.classList.add("model-hover");
   }
-  const probe=get("hover-probe");
-  probe.firstElementChild.textContent=measuring ? describeAtom(atom) : atom.chain+" "+atom.resn+" "+atom.resi+atom.icode.trim();
+
   probe.hidden=false;
   box.classList.add("over-atom");
   positionHover();
@@ -87,7 +142,9 @@ function positionHover() {
   if(x<0 || y<0 || x>box.width || y>box.height) {clearHover();return;}
   const probe=get("hover-probe");
   probe.style.left=x+"px";probe.style.top=y+"px";
-  probe.classList.toggle("flip",x>box.width-150);
+  const label=probe.firstElementChild;
+  const width=label.offsetWidth;
+  label.style.left=(Math.max(4-x,Math.min(box.width-width-x-4,x+width+16<=box.width ? 12 : -width-10))+5)+"px";
   probe.classList.toggle("below",y<32);
 }
 
@@ -135,11 +192,46 @@ function showGuide(step=0) {
   placeGuide();get("guide-next").focus({preventScroll:true});
 }
 
+function installTheme() {
+  const system=matchMedia("(prefers-color-scheme: dark)");
+  let preference;
+  try {preference=localStorage.getItem("binding-atlas.theme");} catch {}
+  const apply=()=>{
+    const dark=preference ? preference==="dark" : system.matches;
+    document.documentElement.dataset.theme=dark ? "dark" : "light";
+    get("theme-toggle").setAttribute("aria-pressed",String(dark));
+  };
+  get("theme-toggle").onclick=()=>{
+    preference=document.documentElement.dataset.theme==="dark" ? "light" : "dark";
+    try {localStorage.setItem("binding-atlas.theme",preference);} catch {}
+    apply();
+  };
+  system.addEventListener("change",apply);
+  apply();
+}
+
 function installInteractions() {
+  installTheme();
+  get("copy-scene").onclick=async()=>{
+    syncAddress();
+    const fragment=location.hash;
+    const field=get("scene-fragment");
+    field.hidden=true;
+    try {
+      await navigator.clipboard.writeText(fragment);
+      get("tool-status").textContent="已复制视图片段，可接在本地 HTML 地址末尾";
+    } catch {
+      field.value=fragment;field.hidden=false;field.focus();field.select();
+      get("tool-status").textContent="已选中视图片段，可手动复制";
+    }
+  };
   viewer.setHoverDuration(90);
   const molecule=get("molecule");
   molecule.addEventListener("pointerleave",clearHover);
   molecule.addEventListener("pointerdown",()=>{stopCamera();clearHover();},{capture:true});
+  // A final pointer release records a drag even if the address is copied immediately.
+  window.addEventListener("pointerup",()=>{if(!cameraFrame && !get("lab").hidden) syncAddress();});
+  window.addEventListener("pagehide",()=>{if(addressTimer && !cameraFrame) syncAddress();});
   window.addEventListener("hashchange",()=>{closeGuide();openAddress();});
   window.addEventListener("scroll",placeGuide,true);
   window.addEventListener("resize",placeGuide);
