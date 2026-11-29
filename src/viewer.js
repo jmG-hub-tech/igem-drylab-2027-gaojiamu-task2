@@ -10,7 +10,7 @@ let viewer, atomMap, highlighted = false, selection = null;
 function experimentText(s) {
   const e=s.experiment;
   const method=e.method==="X-RAY DIFFRACTION" ? "X 射线衍射" : e.method;
-  return s.specimen+" · "+method+" · "+e.resolution_angstrom.toFixed(2)+" Å";
+  return t(s.specimen)+" · "+t(method)+" · "+e.resolution_angstrom.toFixed(2)+" Å";
 }
 
 function camera(mode,transition="move") {
@@ -76,7 +76,7 @@ function projectAnnotation() {
   const visible = x>0 && x<box.width && y>0 && y<box.height;
   get("distance-overlay").style.visibility = visible ? "visible" : "hidden";
   if (!visible) { placeResidueLabels(box,position,null); return; }
-  let text=config.guestLabel;
+  let text=t(config.guestLabel);
   if(measured) text="1 ↔ 2 · "+distanceText(measured);
   else if(first) text=describeAtom(first);
   else if(selection) text=selection.residueAtom.chain+" "+title(selection.residueAtom)+" · "+distanceText(selection);
@@ -147,7 +147,7 @@ function placeResidueLabels(box,position,callout) {
       break;
     }
   }
-  const hint=`当前显示 ${count} 个辅助标签，可用搜索${code==="1BRS" ? "或链筛选" : ""}聚焦。`;
+  const hint=t(code==="1BRS" ? "当前显示 {n} 个辅助标签，可用搜索或链筛选聚焦。" : "当前显示 {n} 个辅助标签，可用搜索聚焦。",{n:count});
   if(get("label-hint").textContent!==hint) get("label-hint").textContent=hint;
 }
 
@@ -182,9 +182,9 @@ function updatePanel() {
   if (selection) {
     const {residueAtom:a,targetAtom:b} = selection;
     get("detail").innerHTML = `<div class="pair-head"><strong>${a.chain} · ${title(a)}</strong><span class="distance">${distanceText(selection)}</span></div>
-    <p>最近原子对　${a.chain} ${title(a)} <b>${a.atom}</b> ↔ ${b.chain} ${title(b)} <b>${b.atom}</b></p><p class="chem-note">${chemistryNote(selection)}</p>`;
+    <p>${t("最近原子对")}　${a.chain} ${title(a)} <b>${a.atom}</b> ↔ ${b.chain} ${title(b)} <b>${b.atom}</b></p><p class="chem-note">${chemistryNote(selection)}</p>`;
   } else {
-    get("detail").innerHTML = `<strong>${config.guestLabel}</strong><p>${config.question} 点选残基查看最近原子对。</p>`;
+    get("detail").innerHTML = `<strong>${t(config.guestLabel)}</strong><p>${t(config.question)} ${t("点选残基查看最近原子对。")}</p>`;
   }
   if(measuring) refreshMeasurement();
   syncAddress();
@@ -230,22 +230,11 @@ function loadStructure(next,options={}) {
   highlighted=false; selection=null; buttons.clear();
   get("residues").replaceChildren();get("residues").scrollTop=0;
   get("search").value="";get("chain-filter").value="";get("chain-filter").hidden=code!=="1BRS";
-  get("labels").checked=false; get("surface").checked=false;get("surface-status").textContent="";
+  get("labels").checked=false; get("surface").checked=false;notifyText("surface-status","");
   get("guest-style").querySelector('[value="cartoon"]').disabled=code!=="1BRS";
   get("host-style").value=config.styles[0];get("guest-style").value=config.styles[1];
   get("structure").value=code;
-  for(const [id,value] of Object.entries({"pdb-code":code,category:config.category,context:config.subtitle+" · "+config.context,
-    "host-name":config.host,"guest-name":config.guest,"host-label":config.host,"guest-label":config.guest,
-    pocket:config.focus,"panel-title":config.category+"分析",criterion:"残基与"+(code==="1BRS"?"对侧链":config.guest)+"的最近非氢原子距离 ≤ 5 Å"})){
-    get(id).textContent=value;
-  }
-  get("structure-facts").textContent=experimentText(config);
-  get("structure-facts").title=config.experiment.organisms.join("、")+" · PDB EXPDTA / REMARK 2";
-  get("surface-label").textContent=code==="1BRS" ? "叠加 A、D 双链半透明表面" : "叠加主体半透明表面";
-  get("reset").title="回到"+config.focus+"，保留当前选择";
-  get("structure-title").innerHTML=config.name.replace("×","<i>×</i>");
-  document.title="Binding Atlas · "+config.name;
-  get("molecule").setAttribute("aria-label",config.subtitle+"三维结构");
+  renderStructureText();
   document.querySelector(".drug").style.background=config.targetColor;
   const model=viewer.addModel(config.pdb,"pdb");
   atomMap=new Map(model.selectedAtoms({}).map(atom=>[atom.serial,atom]));
@@ -318,9 +307,9 @@ async function toggleSurface() {
   const generation=++surfaceGeneration;
   const structure=config;
   viewer.removeAllSurfaces();
-  get("surface-status").textContent="";
+  notifyText("surface-status","");
   if(!get("surface").checked) return;
-  get("surface-status").textContent="正在计算表面…";
+  notifyText("surface-status","正在计算表面…");
   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
   if(generation!==surfaceGeneration || structure!==config) return;
   try {
@@ -331,14 +320,14 @@ async function toggleSurface() {
       ? {opacity:.48,colorscheme:{prop:"chain",map:{A:colors.host,D:colors.guest}}}
       : {opacity:.25,color:colors.host};
     await viewer.addSurface("VDW",style,surfaceSelection);
-    if(generation===surfaceGeneration && structure===config) get("surface-status").textContent="";
+    if(generation===surfaceGeneration && structure===config) notifyText("surface-status","");
   } catch(error) {
     if(generation!==surfaceGeneration || structure!==config) return;
     get("surface").checked=false;
     syncAddress();
     viewer.removeAllSurfaces();
     draw();
-    get("surface-status").textContent="表面生成失败，可重新开启";
+    notifyText("surface-status","表面生成失败，可重新开启");
     console.error(error);
   }
 }
@@ -353,17 +342,46 @@ function navigate(atlas) {
   reveal(get(atlas ? "atlas" : "lab"));
 }
 
-function start() {
-  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#112d32",antialias:true,orthographic:true});
+function renderStructureText() {
+  for(const [id,value] of Object.entries({"pdb-code":code,category:config.category,context:t(config.subtitle)+" · "+t(config.context),
+    "host-name":config.host,"guest-name":config.guest,"host-label":config.host,"guest-label":config.guest,
+    pocket:config.focus,"panel-title":t("{category}分析",{category:t(config.category)}),criterion:t("残基与{target}的最近非氢原子距离 ≤ 5 Å",{target:t(code==="1BRS"?"对侧链":config.guest)})})){
+    get(id).textContent=t(value);
+  }
+  get("structure-facts").textContent=experimentText(config);
+  get("structure-facts").title=config.experiment.organisms.join("、")+" · PDB EXPDTA / REMARK 2";
+  get("surface-label").textContent=t(code==="1BRS" ? "叠加 A、D 双链半透明表面" : "叠加主体半透明表面");
+  get("reset").title=t("回到{focus}，保留当前选择",{focus:t(config.focus)});
+  get("structure-title").innerHTML=config.name.replace("×","<i>×</i>");
+  document.title="Binding Atlas · "+config.name;
+  get("molecule").setAttribute("aria-label",t("{structure}三维结构",{structure:t(config.subtitle)}));
+}
+
+function renderCollection() {
+  get("cards").replaceChildren();get("structure").replaceChildren();
   for(const [id,s] of Object.entries(data.structures)){
-    get("structure").add(new Option(id+" · "+s.category,id));
+    get("structure").add(new Option(id+" · "+t(s.category),id));
     const card=document.createElement("button");card.className="atlas-card";
-    const image=s.preview ? `<img src="${s.preview}" alt="${id} 三维结构全景">` : "";
-    card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${s.category}</span><strong>${s.name}</strong><span class="facts" title="${s.experiment.organisms.join("、")}"> ${experimentText(s)}</span><span class="question">${s.question}</span><span class="desc">${s.description}</span></span><span class="card-bottom"><span>${s.contacts.length} 个接触残基</span><b>进入工作台</b></span>`;
+    const image=s.preview ? `<img src="${s.preview}" alt="${t("{id} 三维结构全景",{id})}">` : "";
+    card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${t(s.category)}</span><strong>${s.name}</strong><span class="facts" title="${s.experiment.organisms.join("、")}"> ${experimentText(s)}</span><span class="question">${t(s.question)}</span><span class="desc">${t(s.description)}</span></span><span class="card-bottom"><span>${t("{n} 个接触残基",{n:s.contacts.length})}</span><b>${t("进入工作台")}</b></span>`;
     card.onclick=()=>{navigate(false);loadStructure(id);};get("cards").append(card);
   }
-  for(const [key,name] of Object.entries({cartoon:"卡通",stick:"棍状",ball:"球棍",sphere:"空间填充",line:"线框"})){
-    for(const id of ["host-style","guest-style"]) get(id).add(new Option(name,key));
+  if(code) get("structure").value=code;
+}
+
+const styles={cartoon:"卡通",stick:"棍状",ball:"球棍",sphere:"空间填充",line:"线框"};
+function refreshLanguage() {
+  clearHover();renderCollection();renderStructureText();
+  for(const id of ["host-style","guest-style"]) for(const option of get(id).options) option.textContent=t(styles[option.value]);
+  renderInstrumentText();refreshMeasurement();updatePanel();projectAnnotation();
+  if(guideStep>=0) showGuide(guideStep);
+}
+
+function start() {
+  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#112d32",antialias:true,orthographic:true});
+  renderCollection();
+  for(const [key,name] of Object.entries(styles)){
+    for(const id of ["host-style","guest-style"]) get(id).add(new Option(t(name),key));
   }
   get("atlas-nav").onclick=()=>navigate(true);get("lab-nav").onclick=()=>navigate(false);
   get("structure").onchange=e=>loadStructure(e.target.value);
@@ -399,5 +417,5 @@ function start() {
 try { start(); } catch(error) {
   console.error(error);
   get("error").hidden=false;
-  document.querySelectorAll("button").forEach(button=>button.disabled=true);
+  document.querySelectorAll("button:not(#language)").forEach(button=>button.disabled=true);
 }

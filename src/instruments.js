@@ -15,26 +15,25 @@ function chemistryNote(pair) {
   const a=atomMap.get(pair.residueAtom.serial),b=atomMap.get(pair.targetAtom.serial);
   const d=pair.distanceAngstrom;
   if(a.bonds.includes(b.index) || d<1.8)
-    return "短程距离宜先核对共价连接，可查原始 PDB 的 LINK、CONECT 记录及残基拓扑。";
+    return t("短程距离宜先核对共价连接，可查原始 PDB 的 LINK、CONECT 记录及残基拓扑。");
   if(d>=2.5 && d<=3.5 && [a.elem,b.elem].every(el=>el==="N" || el==="O"))
-    return "这对 N/O 重原子处于常见氢键距离范围（2.5–3.5 Å）。还需核对供体、受体及供体–氢–受体夹角。";
-  return "这是两颗重原子中心的距离。解释相互作用还需结合原子类型、成键环境与空间取向。";
+    return t("这对 N/O 重原子处于常见氢键距离范围（2.5–3.5 Å）。还需核对供体、受体及供体–氢–受体夹角。");
+  return t("这是两颗重原子中心的距离。解释相互作用还需结合原子类型、成键环境与空间取向。");
 }
 function refreshMeasurement() {
   const pair = measuredRow();
   get("pick-mode").setAttribute("aria-pressed",String(measuring));
-  get("reading").textContent = pair ? distanceText(pair) : "请选择两个端点";
+  get("reading").textContent = pair ? distanceText(pair) : t("请选择两个端点");
   const note=get("chem-note");
   note.textContent=pair ? chemistryNote(pair) : "";
   note.hidden=!pair;
   if (measuring) {
-    const message = pair ? "已测 "+distanceText(pair)+" · 再点可重新测量" :
-      endpoints.some(Boolean) ? "已选一颗，请点另一颗原子" : "测距中 · 请点第一颗原子";
-    get("tool-status").textContent = message;
-    get("detail").innerHTML = "<strong>双原子测距</strong><p>"+
-      endpoints.map((a,i)=>a ? describeAtom(a) : "端点 "+(i+1)).join(" ↔ ")+
+    const message=pair ? "已测 {distance} · 再点可重新测量" : endpoints.some(Boolean) ? "已选一颗，请点另一颗原子" : "测距中 · 请点第一颗原子";
+    notifyText("tool-status",message,{distance:pair ? distanceText(pair) : ""});
+    get("detail").innerHTML = "<strong>"+t("双原子测距")+"</strong><p>"+
+      endpoints.map((a,i)=>a ? describeAtom(a) : t("端点 {n}",{n:i+1})).join(" ↔ ")+
       (pair ? "　"+distanceText(pair) : "")+"</p>";
-  } else get("tool-status").textContent="";
+  } else notifyText("tool-status","");
 }
 
 function contactForAtom(atom) {
@@ -65,7 +64,7 @@ function resetMeasurement() {
 
 function fillAtoms(i) {
   const select=get("atom-"+i);
-  select.replaceChildren(new Option("选择原子",""));
+  select.replaceChildren(new Option(t("选择原子"),""));
   const atoms=residueGroups.get(get("res-"+i).value) || [];
   for(const a of atoms) select.add(new Option(a.atom+" · #"+a.serial,a.serial));
   select.disabled=atoms.length===0;
@@ -74,7 +73,7 @@ function fillAtoms(i) {
 function chooseEndpoint(i,atom) {
   if(!measuring){measuring=true;selection=null;bindPickMode();}
   if(atom && endpoints[1-i]?.serial===atom.serial){
-    get("tool-status").textContent="两个端点相同，请选择另一颗原子";
+    notifyText("tool-status","两个端点相同，请选择另一颗原子");
     get("atom-"+i).value=endpoints[i]?.serial ?? "";
     return;
   }
@@ -97,22 +96,34 @@ function prepareInstruments() {
   }
   for(const i of [0,1]){
     const select=get("res-"+i);
-    select.replaceChildren(new Option("选择链与残基",""));
+    select.replaceChildren(new Option(t("选择链与残基"),""));
     for(const [key,atoms] of residueGroups){
       const a=atoms[0];select.add(new Option(a.chain+" · "+a.resn+" "+a.resi+a.icode.trim(),key));
     }
     fillAtoms(i);
   }
+  renderInstrumentText();
+  bindPickMode();refreshMeasurement();applyLegend();
+}
+
+function renderInstrumentText() {
+  for(const n of [0,1]) {
+    const res=get("res-"+n),atom=get("atom-"+n),values={n:n+1};
+    res.previousElementSibling.textContent=t("端点 {n}",values);
+    res.setAttribute("aria-label",t("端点 {n}的残基",values));
+    atom.setAttribute("aria-label",t("端点 {n}的原子",values));
+    res.options[0].textContent=t("选择链与残基");atom.options[0].textContent=t("选择原子");
+  }
+  get("touch-mode").textContent=t(document.body.classList.contains("touch-model") ? "恢复滑动" : "操作模型");
   const edge=contacts[contacts.length-1];
   get("boundary").replaceChildren();
   for(const [state,row] of [["入选",edge],["未入选",config.closestExcluded]]){
     const a=row.residueAtom, div=document.createElement("div");
     div.className="bound-row";
-    div.innerHTML=`<span>${state}</span><b>${a.chain} · ${title(a)}</b><strong>${distanceText(row)}</strong>`;
+    div.innerHTML=`<span>${t(state)}</span><b>${a.chain} · ${title(a)}</b><strong>${distanceText(row)}</strong>`;
     get("boundary").append(div);
   }
-  get("structure-note").textContent=config.description;
-  bindPickMode();refreshMeasurement();applyLegend();
+  get("structure-note").textContent=t(config.description);
 }
 
 function chosenColors() {
@@ -159,8 +170,8 @@ async function exportView() {
     const url=URL.createObjectURL(blob);
     const link=document.createElement("a");link.href=url;link.download="Binding-Atlas-"+fileCode+".png";link.click();
     setTimeout(()=>URL.revokeObjectURL(url),15000);
-    get("tool-status").textContent="已生成 "+fileCode+" 视图 PNG";
-  }catch(error){get("tool-status").textContent="导出失败，请重试";console.error(error);}
+    notifyText("tool-status","已生成 {code} 视图 PNG",{code:fileCode});
+  }catch(error){notifyText("tool-status","导出失败，请重试");console.error(error);}
   finally{button.disabled=false;}
 }
 
@@ -168,7 +179,7 @@ function installInstruments() {
   document.body.classList.toggle("touch-device",navigator.maxTouchPoints>0);
   for(const i of [0,1]){
     const div=document.createElement("div");div.className="endpoint";
-    const name="端点 "+(i+1);
+    const name=t("端点 {n}",{n:i+1});
     div.innerHTML=`<b>${name}</b><select aria-label="${name}的残基" id="res-${i}"></select><select aria-label="${name}的原子" id="atom-${i}"></select>`;
     get("atom-inputs").append(div);
     get("res-"+i).onchange=()=>{fillAtoms(i);chooseEndpoint(i,null);};
@@ -188,7 +199,7 @@ function installInstruments() {
   get("touch-mode").onclick=()=>{
     const enabled=document.body.classList.toggle("touch-model");
     get("touch-mode").setAttribute("aria-pressed",String(enabled));
-    get("touch-mode").textContent=enabled ? "恢复滑动" : "操作模型";
+    get("touch-mode").textContent=t(enabled ? "恢复滑动" : "操作模型");
   };
   // Capture before the library consumes every wheel event. Plain wheel retains browser scrolling.
   get("molecule").addEventListener("wheel",event=>{

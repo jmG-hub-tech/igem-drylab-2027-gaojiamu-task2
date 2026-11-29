@@ -28,6 +28,9 @@ for code, config in structures.items():
 payload = {"structures":structures,"cutoff":dataset["cutoffAngstrom"]}
 html = (src / "viewer.html").read_text("utf-8")
 for key, value in {
+    "__ENGLISH__": (src / "en.json").read_text("utf-8"),
+    "__LOCALE__": (src / "locale.js").read_text("utf-8"),
+    "__MIT_LICENSE__": (ROOT / "LICENSE").read_text("utf-8"),
     "__CSS__": (src / "viewer.css").read_text("utf-8"),
     "__DATA__": json.dumps(payload,separators=(",",":")),
     "__LICENSE__": (lib / "LICENSE").read_text("utf-8"),

@@ -171,3 +171,11 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 [data-theme=dark] :is(.brand-mark,nav button[aria-pressed=true]){border-color:#82bfa7}
 [data-theme=dark] .switch-row[aria-checked=true] .switch-track{background:#387d64}
 @media(max-width:410px){#theme-toggle{width:25px;height:25px;font-size:17px;margin-left:0}header{flex-wrap:wrap}.heading .facts{font-size:12px}}
+
+#language{margin-left:auto;min-height:32px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:600 13px var(--mono);padding:3px 7px}
+#theme-toggle{margin-left:0}
+@media(max-width:450px){
+  header{height:auto;min-height:60px;display:grid;grid-template-columns:1fr auto auto;gap:0 10px;padding-top:8px}
+  header nav{grid-column:1/-1;grid-row:2;gap:18px;height:33px}
+  .brand{grid-area:1/1}#language{grid-area:1/2}#theme-toggle{grid-area:1/3}
+}

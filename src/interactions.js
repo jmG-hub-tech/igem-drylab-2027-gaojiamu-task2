@@ -126,7 +126,7 @@ function showHover(atom) {
     if(!row) {clearHover();return;}
     const a=row.residueAtom,b=row.targetAtom;
     const target=code==="1BRS" ? b.chain+" "+title(b) : b.name;
-    label.textContent=a.chain+" "+title(a)+" → "+target+" · 最近 "+distanceText(row);
+    label.textContent=a.chain+" "+title(a)+" → "+target+" · "+t("最近 {distance}",{distance:distanceText(row)});
     hoverButton=buttons.get(row);
     hoverButton?.classList.add("model-hover");
   }
@@ -173,9 +173,9 @@ function showGuide(step=0) {
   const row=contacts.find(r=>residueId(r.residueAtom)===example[0]);
   const button=buttons.get(row),a=row.residueAtom,b=row.targetAtom;
   const steps=[
-    [get("pocket"),example[1],"点「"+config.focus+"」定位 "+config.guestLabel+"。切换到全结构，看看它位于哪里。"],
-    [button,"检查一条距离","点「"+a.chain+" · "+title(a)+"」，沿虚线查看最近原子对，读数为 "+distanceText(row)+"。"],
-    [get("pick-mode"),"亲手复测","进入测距后，分别选 "+a.chain+" "+title(a)+" "+a.atom+" 和 "+b.chain+" "+title(b)+" "+b.atom+"，再与刚才的距离比较。"]
+    [get("pocket"),example[1],t("点「{focus}」定位 {target}。切换到全结构，看看它位于哪里。",{focus:t(config.focus),target:t(config.guestLabel)})],
+    [button,"检查一条距离",t("点「{residue}」，沿虚线查看最近原子对，读数为 {distance}。",{residue:a.chain+" · "+title(a),distance:distanceText(row)})],
+    [get("pick-mode"),"亲手复测",t("进入测距后，分别选 {a} 和 {b}，再与刚才的距离比较。",{a:a.chain+" "+title(a)+" "+a.atom,b:b.chain+" "+title(b)+" "+b.atom})]
   ];
   guideTarget?.classList.remove("guide-target");
   guideStep=step;
@@ -185,8 +185,8 @@ function showGuide(step=0) {
   }
   guideTarget=target;target.classList.add("guide-target");
   get("guide-count").textContent=(step+1)+" / 3";
-  get("guide-title").textContent=heading;get("guide-copy").textContent=copy;
-  get("guide-next").textContent=step===2 ? "开始复测" : "下一步";
+  get("guide-title").textContent=t(heading);get("guide-copy").textContent=copy;
+  get("guide-next").textContent=t(step===2 ? "开始复测" : "下一步");
   get("guide").hidden=false;
   target.scrollIntoView({block:"nearest",inline:"nearest"});
   placeGuide();get("guide-next").focus({preventScroll:true});
@@ -219,10 +219,10 @@ function installInteractions() {
     field.hidden=true;
     try {
       await navigator.clipboard.writeText(fragment);
-      get("tool-status").textContent="已复制视图片段，可接在本地 HTML 地址末尾";
+      notifyText("tool-status","已复制视图片段，可接在本地 HTML 地址末尾");
     } catch {
       field.value=fragment;field.hidden=false;field.focus();field.select();
-      get("tool-status").textContent="已选中视图片段，可手动复制";
+      notifyText("tool-status","已选中视图片段，可手动复制");
     }
   };
   viewer.setHoverDuration(90);

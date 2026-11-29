@@ -2,9 +2,25 @@
 
 **JLU-CP iGEM 2027 干实验招新考核 · Task 2 · 离线三维观察器**
 
-在 EGFR 的药物口袋里，蛋氨酸 MET 769 离厄洛替尼有多近？打开 Binding Atlas，点选这个残基，模型会标出两颗原子和它们之间的 **2.699 Å**。同样的观察方法也适用于绿色荧光蛋白内部的发色团，以及两条蛋白质链相遇的界面。
+**[在线演示 · Live demo](https://jmg-hub-tech.github.io/binding-atlas-demo/) · [下载完整作品 ZIP](https://github.com/jmG-hub-tech/igem-drylab-2027-gaojiamu-task2/archive/refs/heads/main.zip)** · [查看单文件成品](index.html) · [数据处理说明](prep/README.md) · [AI 使用说明](AI_USAGE.md)
 
-**[下载完整作品 ZIP](https://github.com/jmG-hub-tech/igem-drylab-2027-gaojiamu-task2/archive/refs/heads/main.zip)** · [查看单文件成品](index.html) · [数据处理说明](prep/README.md) · [AI 使用说明](AI_USAGE.md)
+### TL;DR · 30 秒了解作品
+
+| | 中文 | English |
+| --- | --- | --- |
+| **作品 / What** | 用三维模型检查药物口袋、发色团和蛋白质界面中的 87 个接触残基。 | Explore 87 contact residues across a drug pocket, a chromophore and a protein interface. |
+| **打开 / Open** | 在线演示可直接打开。离线时双击 `index.html`，在页眉切换中文和 English。 | Open the live demo or double-click `index.html` offline. Switch between English and Chinese in the header. |
+| **实现 / Stack** | 3Dmol.js 2.5.5 在 WebGL 中渲染。Python 从三维坐标计算并复核最近原子对。 | 3Dmol.js 2.5.5 renders the models with WebGL. Python computes and independently checks the closest atom pairs. |
+| **数据 / Data** | RCSB PDB 条目 1M17、1EMA、1BRS。接触判据为最近重原子距离 ≤ 5 Å。 | RCSB PDB entries 1M17, 1EMA and 1BRS. A contact requires a minimum heavy-atom distance of 5 Å or less. |
+
+### 实拍图集 · Gallery
+
+| EGFR · 口袋测距 | Collection · 结构图录 | Barnase–barstar · 双链表面 |
+| --- | --- | --- |
+| [![EGFR pocket measurement](screenshots/1M17.png)](screenshots/1M17.png) | [![Three-structure collection](screenshots/atlas.png)](screenshots/atlas.png) | [![Interchain surface and contact](screenshots/1BRS.png)](screenshots/1BRS.png) |
+| MET 769 → AQ4 · 2.699 Å | 三个结构的实验信息与入口 | D ASP 39 → A ARG 83 · 2.497 Å |
+
+在 EGFR 的药物口袋里，蛋氨酸 MET 769 离厄洛替尼有多近？打开 Binding Atlas，点选这个残基，模型会标出两颗原子和它们之间的 **2.699 Å**。同样的观察方法也适用于绿色荧光蛋白内部的发色团，以及两条蛋白质链相遇的界面。
 
 下载 ZIP，解压，双击根目录的 `index.html`。使用支持 WebGL 的浏览器即可；3Dmol.js、结构坐标和距离数据均已内嵌。也可以在 GitHub 的 `index.html` 文件页选择 **Download raw file**，只带走这一个文件。
 
@@ -91,7 +107,12 @@ CRO 是这条蛋白质链的一部分。原始文件中有两条显式连接，�
 
 **高亮残基有什么生物学意义？** 在 1M17 中，高亮残基勾勒出厄洛替尼占据的 ATP 结合口袋，说明抑制剂如何与 ATP 竞争、抑制 EGFR 激酶活性；在 1EMA 中，它们围绕桶内的发色团，其局部环境有助于稳定发光构象并影响荧光性质。1BRS 的两组高亮残基标出 barstar 与 barnase 活性位点相接的界面，显示抑制蛋白如何遮挡底物结合区域。[1M17](https://www.rcsb.org/structure/1M17) · [1EMA](https://www.rcsb.org/structure/1EMA) · [1BRS](https://www.rcsb.org/structure/1BRS)
 
-**配色、布局与默认视角如何取舍？** 三个结构使用不同镜头：EGFR 的口袋开口朝向观察者，GFP 降低骨架不透明度以露出内部发色团，双链复合物则让两条链分居左右，并在标签中保留链名。选择残基时固定镜头，便于比较位置。滚动体验也改变了布局：最初工具都挤在一屏，鼠标停在模型上时滚轮又会被截走。最终首屏保留模型和读数，将精确测量和表示设置移到下方，滚轮交还给页面。
+**配色、布局与默认视角如何取舍？**
+
+- **配色。** 暖白底与深青舞台分开文档和模型，锈色强调选中读数，等宽数字方便逐行比较。经典配色之外提供高区分蓝橙方案，链名、残基名与引线同时帮助识别。
+- **布局。** 桌面左侧留给结构，右侧检查器紧邻测距标注。窄屏上下排列。图层和精确测距放在下方，普通滚轮翻页，Alt 加滚轮缩放。
+- **取景。** 1M17 的口袋开口朝向镜头，1EMA 降低桶状骨架的不透明度以露出发色团，1BRS 把 A、D 两条链分置界面两侧。
+- **表示。** 蛋白质骨架用 cartoon，药物和发色团用球棍。1BRS 两侧都用 cartoon。接触残基另用亮色棍状表示，选中后用虚线连接最近原子对。
 
 **哪一步最耗时，怎样解决？** 开发时没有逐项计时。迭代最多的是把数值、原子身份和屏幕标注三者对齐。第一版标签会盖住药物，于是把标签移到原子对旁边，用引线连接；同时按原子序号绑定端点，以独立算法复核名单与数值，再逐一点选 87 个残基。PNG 导出时还要把投影标注合入分子图像，才能让导出的图和屏幕上的读数一致。
 
@@ -156,4 +177,8 @@ python prep/build_viewer.py .build/node_modules/3dmol
 | 交互与导出 | 逐项点选、组合样式、标签筛选、任意两原子测距、相机复位和带标注 PNG 导出均经过浏览器测试。 |
 | 窄屏体验 | 390 像素宽触屏模拟验证了翻页与模型旋转；320 像素宽检查了横向溢出。覆盖范围为浏览器模拟，尚无手机真机测试记录。 |
 
-调整观察目标、默认镜头和配色，从 [结构配置](src/structures.json) 入手；修改点选与三维表示，见 [工作台源码](src/viewer.js)；测距、滚轮和 PNG 导出位于 [观察工具源码](src/instruments.js)。相机过渡、键盘操作、链接和引导位于 [交互源码](src/interactions.js)。三张应用原图存放在 [screenshots](screenshots/)。
+调整观察目标、默认镜头和配色，从 [结构配置](src/structures.json) 入手；修改点选与三维表示，见 [工作台源码](src/viewer.js)；测距、滚轮和 PNG 导出位于 [观察工具源码](src/instruments.js)。相机过渡、键盘操作、链接和引导位于 [交互源码](src/interactions.js)。中英文界面共用一套坐标与交互状态，译文集中在 [界面词表](src/en.json)。三张应用原图存放在 [screenshots](screenshots/)。
+
+## 许可 · License
+
+项目原创代码与随附文档采用 [MIT License](LICENSE)。3Dmol.js 2.5.5 的 BSD-3-Clause 许可和随库第三方声明已内嵌在 `index.html` 的 `library-license` 节点，单文件分发也会携带这些声明。结构坐标来自 RCSB PDB，条目与原始文件见 [数据清单](prep/manifest.json)。

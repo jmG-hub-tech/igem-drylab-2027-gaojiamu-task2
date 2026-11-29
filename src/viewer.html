@@ -10,7 +10,7 @@
   <style>__CSS__</style>
 </head>
 <body>
-<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
+<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
   <section id="atlas" hidden><div class="heading"><div><p class="meta">STRUCTURE COLLECTION</p><h1>结构图录</h1></div></div><div id="cards"></div></section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
@@ -66,8 +66,11 @@
   <button popovertarget="shortcut-help" popovertargetaction="hide">关闭</button>
 </section>
 <script type="application/json" id="dataset">__DATA__</script>
+<script type="text/plain" id="project-license">__MIT_LICENSE__</script>
 <script type="text/plain" id="library-license">__LICENSE__</script>
 <script>__LIBRARY__</script>
+<script type="application/json" id="english-messages">__ENGLISH__</script>
+<script>__LOCALE__</script>
 <script>__INSTRUMENTS__</script>
 <script>__INTERACTIONS__</script>
 <script>__APP__</script>
