@@ -1,11 +1,11 @@
 {
   "1M17": {
-    "name":"EGFR × Erlotinib","category":"药物结合口袋","subtitle":"表皮生长因子受体与厄洛替尼","context":"激酶结构域 · A 链","question":"厄洛替尼坐在 EGFR 的什么位置？","description":"沿着药物两端观察口袋，选择周围残基可以找到它与 AQ4 之间最近的一对原子。","focus":"结合口袋","host":"EGFR","guest":"AQ4","guestLabel":"AQ4 · Erlotinib","target":{"chain":"A","resi":999,"resn":"AQ4"},"rotation":[-0.12770648,0.90251005,0.38823248,-0.13580210],"zoom":0.61,"opacity":0.9,"styles":["cartoon","ball"],"targetColor":"#ffb653"
+    "name":"EGFR × Erlotinib","category":"药物结合口袋","subtitle":"表皮生长因子受体与厄洛替尼","context":"激酶结构域 · A 链","question":"厄洛替尼坐在 EGFR 的什么位置？","description":"沿着药物两端观察口袋，选择周围残基可以找到它与 AQ4 之间最近的一对原子。","focus":"结合口袋","host":"EGFR","guest":"AQ4","guestLabel":"AQ4 · Erlotinib","target":{"chain":"A","resi":999,"resn":"AQ4"},"rotation":[-0.12770648,0.90251005,0.38823248,-0.13580210],"zoom":0.49,"opacity":0.9,"styles":["cartoon","ball"],"targetColor":"#ffb653"
   },
   "1EMA": {
-    "name":"GFP × Chromophore","category":"链内发色团","subtitle":"绿色荧光蛋白与发色团","context":"桶状结构 · A 链","question":"被蛋白质包围的发色团在哪里？","description":"透过桶状骨架观察 CRO 66。它与相邻残基共价相连，接触名单排除了发色团自身。","focus":"发色团","host":"GFP","guest":"CRO","guestLabel":"CRO · A 66","target":{"chain":"A","resi":66,"resn":"CRO"},"rotation":[0.90552747,0.255076,0.04704547,-0.33577218],"zoom":0.37,"opacity":0.65,"styles":["cartoon","ball"],"targetColor":"#eec46e"
+    "name":"GFP × Chromophore","category":"链内发色团","subtitle":"绿色荧光蛋白与发色团","context":"桶状结构 · A 链","question":"被蛋白质包围的发色团在哪里？","description":"透过桶状骨架观察 CRO 66。它与相邻残基共价相连，接触名单排除了发色团自身。","focus":"发色团","host":"GFP","guest":"CRO","guestLabel":"CRO · A 66","target":{"chain":"A","resi":66,"resn":"CRO"},"rotation":[0.90552747,0.255076,0.04704547,-0.33577218],"zoom":0.30,"opacity":0.65,"styles":["cartoon","ball"],"targetColor":"#eec46e"
   },
   "1BRS": {
-    "name":"Barnase × Barstar","category":"双链接触面","subtitle":"Barnase 与 Barstar 蛋白质复合物","context":"双链复合物 · A / D 链","question":"两条蛋白质链在哪里接触？","description":"A、D 两条链分居界面两侧。按链筛选列表，点选任一残基，虚线会连接到另一条链的最近原子。","focus":"双链接触面","host":"A 链","guest":"D 链","guestLabel":"A / D · 界面","target":{"chain":"D"},"rotation":[0.83648382,-0.3032592,-0.11732841,0.44109265],"zoom":0.86,"opacity":0.9,"styles":["cartoon","cartoon"],"targetColor":"#d699b4"
+    "name":"Barnase × Barstar","category":"双链接触面","subtitle":"Barnase 与 Barstar 蛋白质复合物","context":"双链复合物 · A / D 链","question":"两条蛋白质链在哪里接触？","description":"A、D 两条链分居界面两侧。按链筛选列表，点选任一残基，虚线会连接到另一条链的最近原子。","focus":"双链接触面","host":"A 链","guest":"D 链","guestLabel":"A / D · 界面","target":{"chain":"D"},"rotation":[0.83648382,-0.3032592,-0.11732841,0.44109265],"zoom":0.69,"opacity":0.9,"styles":["cartoon","cartoon"],"targetColor":"#d699b4"
   }
 }

@@ -131,3 +131,6 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   .endpoint{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
   .endpoint b{grid-column:1/-1}.endpoint select{padding-inline:4px;min-height:39px}
 }
+
+#molecule.measuring, #molecule.measuring canvas{cursor:crosshair}
+.action-bar:has(#pick-mode[aria-pressed=true]) #tool-status{color:#26563f;border-left:3px solid #6e946a;padding-left:10px}

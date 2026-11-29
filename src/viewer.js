@@ -13,8 +13,34 @@ function camera(mode) {
   viewer.zoom(pocket ? config.zoom : 0.97);
   const view = viewer.getView();
   viewer.setView([...view.slice(0,4), ...config.rotation]);
+  if (pocket) frameContext();
   get("pocket").setAttribute("aria-pressed", String(pocket));
   get("whole").setAttribute("aria-pressed", String(!pocket));
+}
+
+// Fit projected coordinates to the actual viewport; the limiting dimension sets the scale.
+function frameContext() {
+  const box=get("molecule").getBoundingClientRect();
+  const atoms=viewer.selectedAtoms({});
+  const bounds=()=>{
+    const points=viewer.modelToScreen(atoms);
+    const xs=points.map(p=>p.x-box.left-window.scrollX);
+    const ys=points.map(p=>p.y-box.top-window.scrollY);
+    return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+  };
+  const [left,right,top,bottom]=bounds();
+  viewer.zoom(.76 / Math.max((right-left)/box.width,(bottom-top)/box.height));
+  const [x0,x1,y0,y1]=bounds();
+  const focus=viewer.modelToScreen(atomMap.get(contacts[0].targetAtom.serial));
+  const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const dx=limit(box.width*.50-(focus.x-box.left-window.scrollX),box.width*.08-x0,box.width*.92-x1);
+  const dy=limit(box.height*.60-(focus.y-box.top-window.scrollY),box.height*.08-y0,box.height*.92-y1);
+  // Orthographic projection is linear. Project the model axes to translate in screen pixels.
+  const [o,...axes]=viewer.modelToScreen([{x:0,y:0,z:0},{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}]);
+  const pixelsPerUnitSquared=axes.reduce((sum,p)=>sum+(p.x-o.x)**2,0);
+  const view=viewer.getView();
+  axes.forEach((p,i)=>{view[i]+=(dx*(p.x-o.x)+dy*(p.y-o.y))/pixelsPerUnitSquared;});
+  viewer.setView(view);
 }
 
 function projectAnnotation() {
@@ -62,7 +88,7 @@ function draw() {
   viewer.setStyle(ligand, representation(get("guest-style").value, true));
   const colors=chosenColors();
   if (highlighted) viewer.addStyle(contactSelection, {stick:{radius:.095,color:colors.contact}});
-  if(measuring) viewer.addStyle({}, {line:{color:colors.host}});
+  get("molecule").classList.toggle("measuring",measuring);
   for(const atom of endpoints.filter(Boolean))
     viewer.addStyle({serial:atom.serial},{sphere:{radius:.40,color:colors.picked}});
   if (highlighted && get("labels").checked) {
@@ -142,6 +168,7 @@ function loadStructure(next) {
     pocket:config.focus,"panel-title":config.category+"分析",criterion:"残基与"+(code==="1BRS"?"对侧链":config.guest)+"的最近非氢原子距离 ≤ 5 Å"})){
     get(id).textContent=value;
   }
+  get("surface-label").textContent=code==="1BRS" ? "叠加 A、D 双链半透明表面" : "叠加主体半透明表面";
   get("reset").title="回到"+config.focus+"，保留当前选择";
   get("structure-title").innerHTML=config.name.replace("×","<i>×</i>");
   document.title="Binding Atlas · "+config.name;
@@ -172,7 +199,7 @@ function representation(style, guest) {
   const base = guest ? colors.guest : colors.host;
   const colorfunc = atom => guest && code!=="1BRS" ? ({N:0xa2baff,O:0xff8367}[atom.elem] ?? base) : base;
   switch(style) {
-    case "cartoon": return {cartoon:{color:base,opacity:Math.min(config.opacity,highlighted?.68:1),thickness:.36}};
+    case "cartoon": return {cartoon:{color:base,opacity:Math.min(config.opacity,measuring ? .55 : (highlighted ? .68 : 1)),thickness:.36}};
     case "stick": return {stick:{radius:guest?.18:.11,colorfunc}};
     case "ball": return {stick:{radius:.18,colorfunc},sphere:{scale:.24,colorfunc}};
     case "sphere": return {sphere:{scale:1,colorfunc}};
@@ -204,7 +231,13 @@ async function toggleSurface() {
   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
   if(generation!==surfaceGeneration || structure!==config) return;
   try {
-    await viewer.addSurface("VDW",{opacity:.25,color:chosenColors().host},protein);
+    const colors=chosenColors();
+    const bothChains=code==="1BRS";
+    const surfaceSelection=bothChains ? {chain:["A","D"]} : protein;
+    const style=bothChains
+      ? {opacity:.25,colorfunc:a=>a.chain==="D" ? colors.guest : colors.host}
+      : {opacity:.25,color:colors.host};
+    await viewer.addSurface("VDW",style,surfaceSelection);
     if(generation===surfaceGeneration && structure===config) get("surface-status").textContent="";
   } catch(error) {
     if(generation!==surfaceGeneration || structure!==config) return;
@@ -223,7 +256,7 @@ function navigate(atlas) {
 }
 
 function start() {
-  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#112d32",antialias:true});
+  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#112d32",antialias:true,orthographic:true});
   for(const [id,s] of Object.entries(data.structures)){
     get("structure").add(new Option(id+" · "+s.category,id));
     const card=document.createElement("button");card.className="atlas-card";
