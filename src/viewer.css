@@ -37,6 +37,7 @@ h1 i{font:300 .72em Georgia;color:#a45b39;vertical-align:.06em;margin-inline:.04
 #residue-labels text{fill:#e8f2cc;font:600 11px var(--mono)}
 #label-hint{margin:0;padding:3px 16px 8px;font-size:12px;color:var(--muted)}
 #callout text{fill:#fff1cc;font:600 13px var(--mono)}
+#callout #contact-atoms{fill:#cadbd3;font:12px var(--mono)}
 .stage-tools,.stage-foot{position:absolute;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .stage-tools{top:18px}.stage-tools button{pointer-events:auto}
 .view-switch,.reset,.legend{border:1px solid #59818199;background:#103036e8;color:#e1eeea;border-radius:7px}

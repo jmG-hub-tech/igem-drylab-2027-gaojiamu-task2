@@ -145,10 +145,9 @@ python prep/contacts.py
 <details>
 <summary><strong>从原始快照独立复核距离</strong></summary>
 
-主算法从处理后的文件穷举距离。复核脚本重新读取原始 PDB，通过 SciPy 的 k-d 树查询最近邻，比较完整入选名单、两个端点、距离和最近排除例子。
+复核脚本从原始 PDB 重做筛选，默认使用 Python 标准库计算浮点欧氏距离。它核对完整名单、两端的原子身份、距离和最靠近阈值的排除项。机器上已有 SciPy 时，加上 `--scipy` 可用 k-d 树再独立查询一次。
 
 ```sh
-python -m pip install numpy scipy
 python prep/verify_contacts.py
 ```
 
@@ -175,7 +174,17 @@ python prep/build_viewer.py .build/node_modules/3dmol
 | 科学数据 | 87 个入选残基均通过独立算法复核；双链界面的 A 侧 22 个、D 侧 19 个。 |
 | 离线交付 | Windows Edge 158 在全新离线上下文中打开单独的 HTML，完成三结构切换与点选，无外部 HTTP 请求。 |
 | 交互与导出 | 逐项点选、组合样式、标签筛选、任意两原子测距、相机复位和带标注 PNG 导出均经过浏览器测试。 |
-| 窄屏体验 | 390 像素宽触屏模拟验证了翻页与模型旋转；320 像素宽检查了横向溢出。覆盖范围为浏览器模拟，尚无手机真机测试记录。 |
+| 手机真机 | 2026-11-30，项目作者在 iPhone 16 Pro 的 Safari 上手动验证。手指在模型上滑动可翻页，点「操作模型」后可拖动旋转，点「恢复滑动」后可继续翻页。三个动作均成功，操作中未观察到错误。系统和浏览器的具体版本未记录。 |
+| 窄屏回归 | 浏览器自动化在 390 px 触屏视口复测上述手势，在 320 px 视口检查页面横向溢出。 |
+| 蓝橙配色 | 在相同的 1BRS 视角用 Chromium 分别模拟红色盲、绿色盲和蓝色盲。两条骨架仍可按颜色和位置辨认。红绿色盲模拟下，接触残基和暖色链的色相接近，棍状表示和链名提供额外线索。[四种视图对照](docs/palette-simulation.jpg) |
+
+README 中的演示、下载和论文链接用于访问作品与追溯数据。双击单文件后，浏览器直接读取内嵌的渲染库、坐标和预览图。自动检查会记录网页发出的 HTTP(S) 请求，并检查页面中指向站外的超链接。
+
+### 复跑浏览器检查
+
+在项目根目录运行 `node tests/browser.cjs`。开发环境需提前备好 Node.js、`playwright-core@1.65.1` 和 Edge。首次准备可运行 `npm install --no-save --package-lock=false playwright-core@1.65.1`。使用其他 Chromium 浏览器时，将 `BROWSER_PATH` 指向其可执行文件。
+
+脚本把 HTML 单独复制到临时目录，在断网上下文中实际点击三个模型与全部 87 项名单，核对弹窗和检查器读数，检查 PNG 下载，再模拟“滑动翻页 → 操作模型 → 恢复滑动”。检查结束后自动清理临时副本。[浏览器检查源码](tests/browser.cjs)
 
 调整观察目标、默认镜头和配色，从 [结构配置](src/structures.json) 入手；修改点选与三维表示，见 [工作台源码](src/viewer.js)；测距、滚轮和 PNG 导出位于 [观察工具源码](src/instruments.js)。相机过渡、键盘操作、链接和引导位于 [交互源码](src/interactions.js)。中英文界面共用一套坐标与交互状态，译文集中在 [界面词表](src/en.json)。三张应用原图存放在 [screenshots](screenshots/)。
 

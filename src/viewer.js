@@ -45,7 +45,8 @@ function frameContext() {
     return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
   };
   const [left,right,top,bottom]=bounds();
-  viewer.zoom(.76 / Math.max((right-left)/box.width,(bottom-top)/box.height));
+  const fill=code==="1M17" ? .82 : .76;
+  viewer.zoom(fill / Math.max((right-left)/box.width,(bottom-top)/box.height));
   const [x0,x1,y0,y1]=bounds();
   const focus=viewer.modelToScreen(atomMap.get(contacts[0].targetAtom.serial));
   const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -79,13 +80,18 @@ function projectAnnotation() {
   let text=t(config.guestLabel);
   if(measured) text="1 ↔ 2 · "+distanceText(measured);
   else if(first) text=describeAtom(first);
-  else if(selection) text=selection.residueAtom.chain+" "+title(selection.residueAtom)+" · "+distanceText(selection);
+  else if(selection) text=selection.residueAtom.chain+" "+title(selection.residueAtom)+" · "+t("最近 {distance}",{distance:distanceText(selection)});
   const callout = get("callout"), name = callout.querySelector("text");
   name.textContent = text;
-  const width = name.getComputedTextLength()+16;
+  const atoms=get("contact-atoms");
+  const detail=selection && !measuring;
+  atoms.textContent=detail ? selection.residueAtom.atom+" ↔ "+selection.targetAtom.chain+" "+title(selection.targetAtom)+" "+selection.targetAtom.atom : "";
+  const height=detail ? 42 : 25;
+  callout.querySelector("rect").setAttribute("height",height);
+  const width = Math.max(name.getComputedTextLength(),atoms.getComputedTextLength())+16;
   const right = x+75+width<box.width-10;
   const left = Math.max(8,Math.min(box.width-width-8,right ? x+70 : x-70-width));
-  const top = Math.max(55,Math.min(box.height-62,y-62));
+  const top = Math.max(55,Math.min(box.height-height-37,y-height-37));
   const edge = right ? left : left+width;
   callout.setAttribute("transform",`translate(${left},${top})`);
   callout.querySelector("rect").setAttribute("width",width);
@@ -96,7 +102,7 @@ function projectAnnotation() {
     get(id).setAttribute("cx",p.x);get(id).setAttribute("cy",p.y);
   }
   get("end-a").style.visibility=pair ? "inherit" : "hidden";
-  placeResidueLabels(box,position,{x:left,y:top,w:width,h:25});
+  placeResidueLabels(box,position,{x:left,y:top,w:width,h:height});
 }
 
 // Keep label elements between camera updates. Candidate order is the list's distance order.

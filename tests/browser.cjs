@@ -1,0 +1,100 @@
+// Run with playwright-core and a locally installed Chromium browser.
+const assert = require('node:assert/strict');
+const {resolve, join} = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {mkdtemp, copyFile, rm} = require('node:fs/promises');
+const {tmpdir} = require('node:os');
+const {chromium} = require('playwright-core');
+
+async function desktop(page) {
+  assert.equal(await page.locator('a[href^="http"],link[href^="http"],script[src^="http"]').count(), 0);
+  await page.click('#guide-skip');
+  for (const [id,count] of [['1M17',20],['1EMA',26],['1BRS',41]]) {
+    await page.selectOption('#structure',id);
+    await page.click('#toggle');
+    const points = await page.evaluate(() => contacts.map(row =>
+      viewer.modelToScreen(atomMap.get(row.residueAtom.serial))));
+    for (const point of points) {
+      await page.mouse.click(point.x,point.y);
+      if (await page.locator('.residue[aria-pressed=true]').count()) break;
+    }
+    assert.equal(await page.locator('.residue[aria-pressed=true]').count(),1,id+' canvas pick');
+    await page.mouse.move(0,0);
+    assert.ok(await page.locator('#contact-atoms').isVisible());
+    const rows = await page.locator('.residue').all();
+    assert.equal(rows.length,count);
+    for (const row of rows) {
+      await row.click();
+      const value = await row.locator('.measure').innerText();
+      assert.ok((await page.locator('#callout').textContent()).includes(value));
+      assert.ok((await page.locator('#detail').innerText()).includes(value));
+      const partner = await page.evaluate(() => selection.targetAtom);
+      assert.ok((await page.locator('#contact-atoms').textContent()).includes(partner.name+' '+partner.number));
+    }
+    const [download] = await Promise.all([page.waitForEvent('download'),page.click('#export-png')]);
+    assert.equal(download.suggestedFilename(),'Binding-Atlas-'+id+'.png');
+    assert.equal(await download.failure(),null);
+  }
+}
+
+async function touch(browser,url) {
+  const ctx = await browser.newContext({offline:true,viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try {
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.tap('#guide-skip');
+    const cdp = await ctx.newCDPSession(page);
+    async function swipe() {
+      const box = await page.locator('#molecule').boundingBox();
+      const x = box.x+box.width*.5, y = box.y+box.height*.68;
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      for (let i=1;i<=8;i++) {
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+i*2,y:y-i*12}]});
+        await page.evaluate(()=>new Promise(requestAnimationFrame));
+      }
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }
+    const home = await page.evaluate(()=>viewer.getView());
+    await swipe();
+    await page.waitForFunction(()=>scrollY>20);
+    assert.deepEqual(await page.evaluate(()=>viewer.getView()),home);
+    await page.tap('#touch-mode');
+    const scroll = await page.evaluate(()=>scrollY);
+    await swipe();
+    await page.waitForFunction(q=>viewer.getView().slice(4).some((v,i)=>v!==q[i]),home.slice(4));
+    assert.equal(await page.evaluate(()=>scrollY),scroll);
+    await page.tap('#touch-mode');
+    await page.evaluate(()=>scrollTo(0,0));
+    await swipe();
+    await page.waitForFunction(()=>scrollY>20);
+    await page.setViewportSize({width:320,height:690});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  } finally { await ctx.close(); }
+}
+
+async function main() {
+  const folder = await mkdtemp(join(tmpdir(),'binding-atlas-test-'));
+  let browser;
+  try {
+    const single = join(folder,'index.html');
+    await copyFile(resolve(__dirname,'../index.html'),single);
+    const url = pathToFileURL(single).href;
+    browser = await chromium.launch({
+      ...(process.env.BROWSER_PATH ? {executablePath:process.env.BROWSER_PATH} : {channel:'msedge'}),
+      args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']
+    });
+    const page = await browser.newPage({offline:true,viewport:{width:1440,height:960},reducedMotion:'reduce'});
+    const errors=[], network=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('request',r=>{if(/^https?:/.test(r.url())) network.push(r.url());});
+    await page.goto(url);
+    await desktop(page);
+    assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+    await touch(browser,url);
+    console.log('PASS: standalone offline HTML, 87 contacts, canvas picks, distance popups, PNG, touch scroll/rotate/scroll and 320px layout.');
+  } finally {
+    if(browser) await browser.close();
+    await rm(folder,{recursive:true,force:true});
+  }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

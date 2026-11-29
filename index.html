@@ -46,6 +46,7 @@ h1 i{font:300 .72em Georgia;color:#a45b39;vertical-align:.06em;margin-inline:.04
 #residue-labels text{fill:#e8f2cc;font:600 11px var(--mono)}
 #label-hint{margin:0;padding:3px 16px 8px;font-size:12px;color:var(--muted)}
 #callout text{fill:#fff1cc;font:600 13px var(--mono)}
+#callout #contact-atoms{fill:#cadbd3;font:12px var(--mono)}
 .stage-tools,.stage-foot{position:absolute;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .stage-tools{top:18px}.stage-tools button{pointer-events:auto}
 .view-switch,.reset,.legend{border:1px solid #59818199;background:#103036e8;color:#e1eeea;border-radius:7px}
@@ -202,7 +203,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
         <g id="residue-labels"></g>
         <g id="distance-overlay"><path id="leader"></path><line id="pair-line"></line>
         <circle id="end-a" r="4"></circle><circle id="end-b" r="4"></circle>
-        <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text></g></g>
+        <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text><text id="contact-atoms" x="8" y="34"></text></g></g>
       </svg>
       <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div>
       <div id="hover-probe" hidden aria-hidden="true"><span></span></div>
@@ -1078,7 +1079,8 @@ function frameContext() {
     return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
   };
   const [left,right,top,bottom]=bounds();
-  viewer.zoom(.76 / Math.max((right-left)/box.width,(bottom-top)/box.height));
+  const fill=code==="1M17" ? .82 : .76;
+  viewer.zoom(fill / Math.max((right-left)/box.width,(bottom-top)/box.height));
   const [x0,x1,y0,y1]=bounds();
   const focus=viewer.modelToScreen(atomMap.get(contacts[0].targetAtom.serial));
   const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -1112,13 +1114,18 @@ function projectAnnotation() {
   let text=t(config.guestLabel);
   if(measured) text="1 ↔ 2 · "+distanceText(measured);
   else if(first) text=describeAtom(first);
-  else if(selection) text=selection.residueAtom.chain+" "+title(selection.residueAtom)+" · "+distanceText(selection);
+  else if(selection) text=selection.residueAtom.chain+" "+title(selection.residueAtom)+" · "+t("最近 {distance}",{distance:distanceText(selection)});
   const callout = get("callout"), name = callout.querySelector("text");
   name.textContent = text;
-  const width = name.getComputedTextLength()+16;
+  const atoms=get("contact-atoms");
+  const detail=selection && !measuring;
+  atoms.textContent=detail ? selection.residueAtom.atom+" ↔ "+selection.targetAtom.chain+" "+title(selection.targetAtom)+" "+selection.targetAtom.atom : "";
+  const height=detail ? 42 : 25;
+  callout.querySelector("rect").setAttribute("height",height);
+  const width = Math.max(name.getComputedTextLength(),atoms.getComputedTextLength())+16;
   const right = x+75+width<box.width-10;
   const left = Math.max(8,Math.min(box.width-width-8,right ? x+70 : x-70-width));
-  const top = Math.max(55,Math.min(box.height-62,y-62));
+  const top = Math.max(55,Math.min(box.height-height-37,y-height-37));
   const edge = right ? left : left+width;
   callout.setAttribute("transform",`translate(${left},${top})`);
   callout.querySelector("rect").setAttribute("width",width);
@@ -1129,7 +1136,7 @@ function projectAnnotation() {
     get(id).setAttribute("cx",p.x);get(id).setAttribute("cy",p.y);
   }
   get("end-a").style.visibility=pair ? "inherit" : "hidden";
-  placeResidueLabels(box,position,{x:left,y:top,w:width,h:25});
+  placeResidueLabels(box,position,{x:left,y:top,w:width,h:height});
 }
 
 // Keep label elements between camera updates. Candidate order is the list's distance order.
