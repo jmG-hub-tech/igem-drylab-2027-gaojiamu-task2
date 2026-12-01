@@ -86,6 +86,32 @@ async function touch(browser,url) {
   } finally { await ctx.close(); }
 }
 
+async function startupFallback(browser,url,javaScriptEnabled) {
+  const context = await browser.newContext({offline:true,javaScriptEnabled});
+  try {
+    if (javaScriptEnabled) {
+      await context.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type,...args) {
+          return type.includes('webgl') ? null : original.call(this,type,...args);
+        };
+      });
+    }
+    const page = await context.newPage();
+    await page.goto(url);
+    const preview = page.locator('#startup-preview');
+    assert.ok(await preview.isVisible());
+    if (javaScriptEnabled) assert.match(await page.locator('#preview-status-en').innerText(),/unavailable/);
+    const cards = await preview.locator('details').all();
+    assert.equal(cards.length,3);
+    for (const [i,card] of cards.entries()) {
+      await card.locator('summary').click();
+      assert.ok(await card.locator('li').first().isVisible());
+      assert.equal(await card.locator('li').count(),[20,26,41][i]);
+    }
+  } finally { await context.close(); }
+}
+
 async function main() {
   const folder = await mkdtemp(join(tmpdir(),'binding-atlas-test-'));
   let browser;
@@ -104,7 +130,10 @@ async function main() {
     await page.goto(url);
     await desktop(page);
     assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+    await page.close();
     await touch(browser,url);
+    await startupFallback(browser,url,false);
+    await startupFallback(browser,url,true);
     console.log('PASS: standalone offline HTML, 87 contacts, canvas picks, distance popups, PNG, touch scroll/rotate/scroll and 320px layout.');
   } finally {
     if(browser) await browser.close();

@@ -425,8 +425,18 @@ function start() {
   if(!linked && !guideSeen()) showGuide();
   new ResizeObserver(()=>{if(!get("lab").hidden){viewer.resize();viewer.render()}}).observe(get("molecule"));
 }
-try { start(); } catch(error) {
+function showStartupPreview() {
+  document.body.classList.add("starting");
+  get("preview-status").textContent="三维渲染不可用，可以继续查看下方结构和距离。";
+  get("preview-status-en").textContent="3D rendering is unavailable. The structures and contact distances below are available offline.";
+}
+
+// The workbench needs its real layout while the camera is initialized.
+try {
+  document.body.classList.remove("starting");
+  start();
+  get("molecule").addEventListener("webglcontextlost",showStartupPreview,true);
+} catch(error) {
+  showStartupPreview();
   console.error(error);
-  get("error").hidden=false;
-  document.querySelectorAll("button:not(#language)").forEach(button=>button.disabled=true);
 }

@@ -22,7 +22,7 @@
 
 在 EGFR 的药物口袋里，蛋氨酸 MET 769 离厄洛替尼有多近？打开 Binding Atlas，点选这个残基，模型会标出两颗原子和它们之间的 **2.699 Å**。同样的观察方法也适用于绿色荧光蛋白内部的发色团，以及两条蛋白质链相遇的界面。
 
-下载 ZIP，解压，双击根目录的 `index.html`。使用支持 WebGL 的浏览器即可；3Dmol.js、结构坐标和距离数据均已内嵌。也可以在 GitHub 的 `index.html` 文件页选择 **Download raw file**，只带走这一个文件。
+Windows 离线验收：下载 ZIP 并解压，先打开 Microsoft Edge，按 **Ctrl+O** 选择根目录的 `index.html`。双击会调用电脑默认关联的程序；如果该程序报启动错误，直接从 Edge 打开即可绕过文件关联。浏览器已打开但无法初始化三维渲染时，单文件仍提供三种结构的离线预览和全部 87 项接触距离。使用支持 WebGL 的浏览器即可；3Dmol.js、结构坐标和距离数据均已内嵌。也可以在 GitHub 的 `index.html` 文件页选择 **Download raw file**，只带走这一个文件。
 
 ![Binding Atlas 离线实拍。左上为结构图录，左下为两条蛋白质链的半透明表面，右侧为 390 像素宽的 GFP 工作台。](docs/gallery.webp)
 

@@ -9,9 +9,15 @@
   <title>Binding Atlas · EGFR 与厄洛替尼</title>
   <style>__CSS__</style>
 </head>
-<body>
+<body class="starting">
 <header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
+  <section id="startup-preview" aria-labelledby="startup-title">
+    <h1 id="startup-title">离线预览 · Offline preview</h1>
+    <p role="status"><span id="preview-status">正在启动三维视图。</span>若此预览持续显示，可展开下方结构查看最近距离。关闭闲置应用后，在 Edge 或 Chrome 中按 Ctrl+O 打开本文件，可重试三维视图。</p>
+    <p lang="en"><span id="preview-status-en">Starting the 3D viewer.</span> If this preview stays on screen, expand a structure to inspect its contact distances. Close unused apps and reopen this file in Edge or Chrome to retry.</p>
+    __STATIC_PREVIEWS__
+  </section>
   <section id="atlas" hidden><div class="heading"><div><p class="meta">STRUCTURE COLLECTION</p><h1>结构图录</h1></div></div><div id="cards"></div></section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
   <section class="workbench" aria-label="分子工作区">

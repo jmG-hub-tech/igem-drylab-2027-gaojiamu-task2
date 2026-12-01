@@ -1,6 +1,14 @@
 :root{--ink:#162d2b;--muted:#536c67;--line:#ced9d3;--paper:#f4f6ef;--accent:#ab572c;--mono:Consolas,"Courier New",monospace;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
 body{margin:0}
+body.starting :is(#lab,#atlas,header nav,#language,#theme-toggle,#guide,#shortcut-help){display:none!important}
+body:not(.starting) #startup-preview{display:none}
+#startup-preview{max-width:72ch;margin:2rem auto}
+#startup-preview h1{font-size:clamp(1.8rem,5vw,3rem)}
+#startup-preview details{padding:.85rem 0;border-top:1px solid var(--line)}
+#startup-preview summary{cursor:pointer;font-weight:600}
+#startup-preview img{display:block;max-width:100%;width:24rem;height:auto;margin:1rem 0}
+#startup-preview li{font-family:var(--mono);margin:.25rem 0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #ce804a;outline-offset:-3px}
 button:disabled{cursor:default}

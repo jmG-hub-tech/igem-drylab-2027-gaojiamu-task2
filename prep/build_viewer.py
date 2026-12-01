@@ -1,5 +1,6 @@
 """Build standalone index.html using the npm 3dmol@2.5.5 package directory."""
 import argparse
+from html import escape
 import hashlib
 import json
 import base64
@@ -25,12 +26,28 @@ for code, config in structures.items():
     image = src / "previews" / f"{code}.webp"
     if image.exists():
         config["preview"] = "data:image/webp;base64," + base64.b64encode(image.read_bytes()).decode()
+
+def atom_label(atom):
+    return escape(f"{atom['chain']} {atom['name']} {atom['number']}{atom['insertion']} {atom['atom']}")
+
+
+# Keep a readable offline view even when JavaScript or WebGL cannot start.
+preview_cards = []
+for code, config in structures.items():
+    rows = []
+    for contact in config["contacts"]:
+        a, b = (contact[key] for key in ("residueAtom", "targetAtom"))
+        rows.append(f"<li>{atom_label(a)} → {atom_label(b)} · {contact['distanceAngstrom']:.3f} Å</li>")
+    preview = f'<img src="{config["preview"]}" alt="{code}">' if "preview" in config else ""
+    preview_cards.append(f"<details><summary>{code} · {escape(config['name'])} ({len(rows)})</summary>"
+                         f"{preview}<ol>{''.join(rows)}</ol></details>")
 payload = {"structures":structures,"cutoff":dataset["cutoffAngstrom"]}
 html = (src / "viewer.html").read_text("utf-8")
 for key, value in {
     "__ENGLISH__": (src / "en.json").read_text("utf-8"),
     "__LOCALE__": (src / "locale.js").read_text("utf-8"),
     "__MIT_LICENSE__": (ROOT / "LICENSE").read_text("utf-8"),
+    "__STATIC_PREVIEWS__": "\n".join(preview_cards),
     "__CSS__": (src / "viewer.css").read_text("utf-8"),
     "__DATA__": json.dumps(payload,separators=(",",":")),
     "__LICENSE__": (lib / "LICENSE").read_text("utf-8"),
