@@ -30,6 +30,10 @@
         <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text><text id="contact-atoms" x="8" y="34"></text></g></g>
       </svg>
       <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div>
+      <dialog id="contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-title" aria-describedby="contact-pair">
+        <h2 id="contact-title"></h2><p id="contact-pair"></p>
+        <button id="close-contact" autofocus>关闭</button>
+      </dialog>
       <div id="hover-probe" hidden aria-hidden="true"><span></span></div>
       <div id="surface-status" role="status" aria-live="polite"></div>
       <div id="error" role="alert" hidden>三维视图未能初始化。请使用启用 WebGL 的桌面浏览器重新打开。</div>

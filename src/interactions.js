@@ -210,7 +210,41 @@ function installTheme() {
   apply();
 }
 
+let contactTimer,returnRow;
+function dismissContactDialog() {
+  clearTimeout(contactTimer);
+  const dialog=get("contact-dialog");
+  if(dialog.open) dialog.close();
+}
+
+function scheduleContactDialog(row) {
+  dismissContactDialog();
+  contactTimer=setTimeout(()=>{
+    const button=buttons.get(row);
+    if(selection!==row || !button || button.hidden || get("lab").hidden || measuring) return;
+    const stage=get("molecule");
+    stage.scrollIntoView({block:"nearest",behavior:"instant"});
+    const box=stage.getBoundingClientRect();
+    const dialog=get("contact-dialog");
+    dialog.style.setProperty("--card-x",(Math.max(0,box.left)+Math.min(innerWidth,box.right))/2+"px");
+    dialog.style.setProperty("--card-y",(Math.max(0,box.top)+Math.min(innerHeight,box.bottom))/2+"px");
+    const a=row.residueAtom,b=row.targetAtom;
+    get("contact-title").textContent=a.chain+" · "+title(a)+" · "+distanceText(row);
+    get("contact-pair").textContent=t("最近原子对")+" · "+a.atom+" ↔ "+b.chain+" "+title(b)+" "+b.atom;
+    returnRow=button;
+    dialog.showModal();
+    get("close-contact").focus({preventScroll:true});
+  },900);
+}
+
 function installInteractions() {
+  get("close-contact").onclick=dismissContactDialog;
+  get("contact-dialog").addEventListener("close",()=>{
+    if(returnRow?.isConnected && !returnRow.hidden) returnRow.focus();
+    returnRow=null;
+  });
+  document.addEventListener("pointerdown",()=>clearTimeout(contactTimer),true);
+  document.addEventListener("focusin",()=>clearTimeout(contactTimer),true);
   installTheme();
   get("copy-scene").onclick=async()=>{
     syncAddress();
@@ -246,6 +280,8 @@ function installInteractions() {
   const structures=["1M17","1EMA","1BRS"];
   const keys={r:"reset",l:"labels",s:"surface",m:"pick-mode"};
   document.addEventListener("keydown",event=>{
+    if(get("contact-dialog").open) return;
+    if(event.key==="Escape") clearTimeout(contactTimer);
     if(event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
     if(get("shortcut-help").matches(":popover-open")) return;
     if(event.key==="Escape") {

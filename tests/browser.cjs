@@ -30,13 +30,23 @@ async function desktop(page) {
       if (await page.locator('.residue[aria-pressed=true]').count()) break;
     }
     assert.equal(await page.locator('.residue[aria-pressed=true]').count(),1,id+' canvas pick');
+    const dialog=page.locator('#contact-dialog');
+    await dialog.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>document.activeElement.matches('.residue[aria-pressed=true]'));
     await page.mouse.move(0,0);
     assert.ok(await page.locator('#contact-atoms').isVisible());
     const rows = await page.locator('.residue').all();
     assert.equal(rows.length,count);
     for (const row of rows) {
       await row.click();
+      await dialog.waitFor({state:'visible'});
       const value = await row.locator('.measure').innerText();
+      assert.ok((await dialog.innerText()).includes(value));
+      assert.ok(await page.locator('#close-contact').evaluate(el=>el===document.activeElement));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>document.activeElement.matches('.residue[aria-pressed=true]'));
+      assert.ok(await row.evaluate(el=>el===document.activeElement));
       assert.ok((await page.locator('#callout').textContent()).includes(value));
       assert.ok((await page.locator('#detail').innerText()).includes(value));
       const partner = await page.evaluate(() => selection.targetAtom);
@@ -46,6 +56,36 @@ async function desktop(page) {
     assert.equal(download.suggestedFilename(),'Binding-Atlas-'+id+'.png');
     assert.equal(await download.failure(),null);
   }
+}
+
+async function resizeAndRecover(page) {
+  await page.goto(page.url().split('#')[0]+'#1BRS');
+  await page.click('#reset');
+  const initial=await page.evaluate(()=>presetPose);
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(prior=>presetPose!==prior && encodeCamera()===presetPose,initial);
+  const custom=await page.evaluate(()=>{
+    viewer.zoom(1.2);
+    return encodeCamera();
+  });
+  await page.setViewportSize({width:420,height:844});
+  // Observe past the resize debounce so a delayed refit cannot mask a regression.
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(()=>encodeCamera()),custom);
+  const recovered=await page.evaluate(async()=>{
+    const add=viewer.addSurface;
+    try {
+      viewer.addSurface=async()=>{throw Error('simulated surface failure')};
+      get('surface').checked=true;
+      await toggleSurface();
+      const actual=viewer.getView(),expected=decodeCamera(presetPose);
+      return !get('surface').checked && get('surface-status').textContent.length>0 &&
+        actual.every((value,i)=>Math.abs(value-expected[i])<1e-6);
+    } finally {viewer.addSurface=add;}
+  });
+  assert.ok(recovered,'failed surface returns to a usable preset');
+  await page.check('#surface');
+  await page.waitForFunction(()=>get('surface').checked && !get('surface-status').textContent && viewer.surfacesFinished());
 }
 
 async function touch(browser,url) {
@@ -91,10 +131,13 @@ async function startupFallback(browser,url,javaScriptEnabled) {
   try {
     if (javaScriptEnabled) {
       await context.addInitScript(() => {
-        const original = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function(type,...args) {
-          return type.includes('webgl') ? null : original.call(this,type,...args);
-        };
+        const canvases=[HTMLCanvasElement,globalThis.OffscreenCanvas].filter(Boolean);
+        for(const canvas of canvases) {
+          const original=canvas.prototype.getContext;
+          canvas.prototype.getContext=function(type,...args) {
+            return type.includes('webgl') ? null : original.call(this,type,...args);
+          };
+        }
       });
     }
     const page = await context.newPage();
@@ -130,6 +173,7 @@ async function main() {
     await page.goto(url);
     await desktop(page);
     assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+    await resizeAndRecover(page);
     await page.close();
     await touch(browser,url);
     await startupFallback(browser,url,false);

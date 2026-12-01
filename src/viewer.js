@@ -37,31 +37,37 @@ function camera(mode,transition="move") {
 // Fit projected coordinates to the actual viewport; the limiting dimension sets the scale.
 function frameContext() {
   const box=get("molecule").getBoundingClientRect();
-  const atoms=viewer.selectedAtoms({});
-  const bounds=()=>{
-    const points=viewer.modelToScreen(atoms);
-    const xs=points.map(p=>p.x-box.left-window.scrollX);
-    const ys=points.map(p=>p.y-box.top-window.scrollY);
-    return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
-  };
-  const [left,right,top,bottom]=bounds();
-  // Project a 2 Å shell on both sides so toggling the VDW surface needs no camera jump.
+  const atoms=viewer.selectedAtoms({}).filter(atom=>atom.elem!=="H" && atom.elem!=="D");
+  if(!atoms.length || box.width<2 || box.height<2) return;
+  const backbone=atoms.filter(atom=>atom.atom==="CA" && atom.elem==="C");
+  const core=backbone.length ? backbone : atoms;
   const basis=[{x:0,y:0,z:0},{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}];
+  const initial=viewer.getView();
   const [origin,...unitAxes]=viewer.modelToScreen(basis);
-  const pixelsPerAngstrom=Math.hypot(...unitAxes.map(p=>p.x-origin.x));
-  const diameter=4*pixelsPerAngstrom;
-  viewer.zoom(config.frameFill / Math.max((right-left+diameter)/box.width,(bottom-top+diameter)/box.height));
-  const [x0,x1,y0,y1]=bounds();
-  const focus=viewer.modelToScreen(atomMap.get(contacts[0].targetAtom.serial));
-  const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
-  // Orthographic projection is linear. Project the model axes to translate in screen pixels.
+  const shell=2*Math.hypot(...unitAxes.map(p=>p.x-origin.x));
+  const points=viewer.modelToScreen(atoms), centers=viewer.modelToScreen(core);
+  function axisFit(axis,size) {
+    const values=centers.map(p=>p[axis]).sort((a,b)=>a-b);
+    const last=values.length-1;
+    const span=values[Math.ceil(.95*last)]-values[Math.floor(.05*last)];
+    const mean=values.reduce((sum,v)=>sum+v,0)/values.length;
+    const radius=Math.max(...points.map(p=>Math.abs(p[axis]-mean)))+shell;
+    return Math.min(span>0 ? size*config.frameFill/span : Infinity,.42*size/radius);
+  }
+  const zoom=Math.min(axisFit("x",box.width),axisFit("y",box.height));
+  if(!Number.isFinite(zoom) || zoom<=0) return;
+  viewer.zoom(Math.max(.2,Math.min(3,zoom)));
+  const projected=viewer.modelToScreen(core);
+  const dx=box.left+scrollX+box.width/2-projected.reduce((sum,p)=>sum+p.x,0)/core.length;
+  const dy=box.top+scrollY+box.height/2-projected.reduce((sum,p)=>sum+p.y,0)/core.length;
   const [o,...axes]=viewer.modelToScreen(basis);
-  const pixelsPerUnitSquared=axes.reduce((sum,p)=>sum+(p.x-o.x)**2,0);
-  const shell=2*Math.sqrt(pixelsPerUnitSquared);
-  const dx=limit(box.width*.50-(focus.x-box.left-window.scrollX),box.width*.07+shell-x0,box.width*.93-shell-x1);
-  const dy=limit(box.height*.60-(focus.y-box.top-window.scrollY),box.height*.07+shell-y0,box.height*.93-shell-y1);
+  const scaleSquared=axes.reduce((sum,p)=>sum+(p.x-o.x)**2,0);
+  if(!Number.isFinite(scaleSquared) || scaleSquared<=0 || !Number.isFinite(dx+dy)) {
+    viewer.setView(initial);
+    return;
+  }
   const view=viewer.getView();
-  axes.forEach((p,i)=>{view[i]+=(dx*(p.x-o.x)+dy*(p.y-o.y))/pixelsPerUnitSquared;});
+  axes.forEach((p,i)=>{view[i]+=(dx*(p.x-o.x)+dy*(p.y-o.y))/scaleSquared;});
   viewer.setView(view);
 }
 
@@ -201,13 +207,14 @@ function updatePanel() {
   syncAddress();
 }
 
-function selectContact(row, fromModel=false) {
+function selectContact(row, fromModel=false, showCard=true) {
   if(measuring) resetMeasurement();
   if (fromModel && buttons.get(row).hidden) {get("search").value="";get("chain-filter").value="";filterList();}
   highlighted = true;
   selection = row;
   updatePanel();
   draw();
+  if(showCard) scheduleContactDialog(row);
   if (fromModel) {
     const button = buttons.get(row), list = get("residues");
     list.scrollTop += button.getBoundingClientRect().top - list.getBoundingClientRect().top
@@ -216,6 +223,7 @@ function selectContact(row, fromModel=false) {
 }
 
 function loadStructure(next,options={}) {
+  dismissContactDialog();
   const first=!config;
   clearTimeout(addressTimer);
   applyingAddress=true;
@@ -276,7 +284,7 @@ function loadStructure(next,options={}) {
     viewer.setView(pose.slice(0,8));
   }
   const row=contacts.find(r=>residueId(r.residueAtom)===options.residue);
-  if(row && !buttons.get(row).hidden) selectContact(row);
+  if(row && !buttons.get(row).hidden) selectContact(row,false,false);
   if(options.params) restoreMeasurement(options.params.get("pair"));
   if(options.surface) get("surface").click();
   if(!first) reveal(document.querySelector(".stage"));
@@ -335,6 +343,12 @@ async function toggleSurface() {
   } catch(error) {
     if(generation!==surfaceGeneration || structure!==config) return;
     get("surface").checked=false;
+    stopCamera();
+    const saved=decodeCamera(presetPose);
+    if(saved) {
+      viewer.setSlab(saved[8],saved[9]);
+      viewer.setView(saved.slice(0,8));
+    }
     syncAddress();
     viewer.removeAllSurfaces();
     draw();
@@ -423,7 +437,21 @@ function start() {
   const linked=Boolean(location.hash);
   openAddress();
   if(!linked && !guideSeen()) showGuide();
-  new ResizeObserver(()=>{if(!get("lab").hidden){viewer.resize();viewer.render()}}).observe(get("molecule"));
+  let fitTimer;
+  const viewport=get("molecule");
+  let width=viewport.clientWidth,height=viewport.clientHeight;
+  new ResizeObserver(()=>{
+    clearTimeout(fitTimer);
+    if(get("lab").hidden || viewport.clientWidth<2 || viewport.clientHeight<2) return;
+    if(width===viewport.clientWidth && height===viewport.clientHeight) return;
+    width=viewport.clientWidth;height=viewport.clientHeight;
+    viewer.resize();viewer.render();
+    fitTimer=setTimeout(()=>{
+      if(!get("lab").hidden && encodeCamera()===presetPose) {
+        camera(get("whole").getAttribute("aria-pressed")==="true" ? "whole" : "pocket","instant");
+      }
+    },120);
+  }).observe(viewport);
 }
 function showStartupPreview() {
   document.body.classList.add("starting");
