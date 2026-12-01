@@ -9,6 +9,17 @@ const {chromium} = require('playwright-core');
 async function desktop(page) {
   assert.equal(await page.locator('a[href^="http"],link[href^="http"],script[src^="http"]').count(), 0);
   await page.click('#guide-skip');
+  await page.locator('#atlas-nav').focus();
+  for (const id of ['lab-nav','guide-open','language','theme-toggle','structure','pocket','whole']) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),id,'forward Tab');
+  }
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#whole').getAttribute('aria-pressed'),'true');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'pocket');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#pocket').getAttribute('aria-pressed'),'true');
   for (const [id,count] of [['1M17',20],['1EMA',26],['1BRS',41]]) {
     await page.selectOption('#structure',id);
     await page.click('#toggle');
@@ -46,7 +57,10 @@ async function touch(browser,url) {
     const cdp = await ctx.newCDPSession(page);
     async function swipe() {
       const box = await page.locator('#molecule').boundingBox();
-      const x = box.x+box.width*.5, y = box.y+box.height*.68;
+      assert.ok(box, 'molecule has a layout box');
+      const top = Math.max(0, box.y), bottom = Math.min(page.viewportSize().height, box.y + box.height);
+      assert.ok(bottom - top > 140, 'swipe path fits in the visible stage');
+      const x = box.x + box.width / 2, y = top + 100 + (bottom - top - 100) / 2;
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
       for (let i=1;i<=8;i++) {
         await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+i*2,y:y-i*12}]});

@@ -45,16 +45,21 @@ function frameContext() {
     return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
   };
   const [left,right,top,bottom]=bounds();
-  const fill=code==="1M17" ? .82 : .76;
-  viewer.zoom(fill / Math.max((right-left)/box.width,(bottom-top)/box.height));
+  // Project a 2 Å shell on both sides so toggling the VDW surface needs no camera jump.
+  const basis=[{x:0,y:0,z:0},{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}];
+  const [origin,...unitAxes]=viewer.modelToScreen(basis);
+  const pixelsPerAngstrom=Math.hypot(...unitAxes.map(p=>p.x-origin.x));
+  const diameter=4*pixelsPerAngstrom;
+  viewer.zoom(config.frameFill / Math.max((right-left+diameter)/box.width,(bottom-top+diameter)/box.height));
   const [x0,x1,y0,y1]=bounds();
   const focus=viewer.modelToScreen(atomMap.get(contacts[0].targetAtom.serial));
   const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
-  const dx=limit(box.width*.50-(focus.x-box.left-window.scrollX),box.width*.08-x0,box.width*.92-x1);
-  const dy=limit(box.height*.60-(focus.y-box.top-window.scrollY),box.height*.08-y0,box.height*.92-y1);
   // Orthographic projection is linear. Project the model axes to translate in screen pixels.
-  const [o,...axes]=viewer.modelToScreen([{x:0,y:0,z:0},{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}]);
+  const [o,...axes]=viewer.modelToScreen(basis);
   const pixelsPerUnitSquared=axes.reduce((sum,p)=>sum+(p.x-o.x)**2,0);
+  const shell=2*Math.sqrt(pixelsPerUnitSquared);
+  const dx=limit(box.width*.50-(focus.x-box.left-window.scrollX),box.width*.07+shell-x0,box.width*.93-shell-x1);
+  const dy=limit(box.height*.60-(focus.y-box.top-window.scrollY),box.height*.07+shell-y0,box.height*.93-shell-y1);
   const view=viewer.getView();
   axes.forEach((p,i)=>{view[i]+=(dx*(p.x-o.x)+dy*(p.y-o.y))/pixelsPerUnitSquared;});
   viewer.setView(view);
@@ -283,7 +288,7 @@ function representation(style, guest) {
   const colors=chosenColors();
   const base = guest ? colors.guest : colors.host;
   const colorfunc = atom => guest && code!=="1BRS" ? ({N:0xa2baff,O:0xff8367}[atom.elem] ?? base) : base;
-  const solidBackbone=code==="1BRS" && get("surface").checked && !measuring;
+  const solidBackbone=get("surface").checked && !measuring;
   const opacity=solidBackbone ? 1 : Math.min(config.opacity,measuring ? .55 : (highlighted ? .68 : 1));
   switch(style) {
     case "cartoon": return {cartoon:{color:base,opacity,thickness:.36}};
@@ -324,7 +329,7 @@ async function toggleSurface() {
     const surfaceSelection=bothChains ? {chain:["A","D"]} : protein;
     const style=bothChains
       ? {opacity:.48,colorscheme:{prop:"chain",map:{A:colors.host,D:colors.guest}}}
-      : {opacity:.25,color:colors.host};
+      : {opacity:.36,color:colors.host};
     await viewer.addSurface("VDW",style,surfaceSelection);
     if(generation===surfaceGeneration && structure===config) notifyText("surface-status","");
   } catch(error) {
