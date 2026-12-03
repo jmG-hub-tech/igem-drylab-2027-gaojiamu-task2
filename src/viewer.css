@@ -194,3 +194,23 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 #contact-dialog h2{margin:0;font:600 1rem var(--mono)}
 #contact-dialog p{font:normal .9rem/1.5 var(--mono)}
 #close-contact{border:1px solid var(--line);border-radius:5px;background:transparent;padding:5px 10px}
+
+.study{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;margin:28px 0 32px;padding:clamp(22px,5vw,72px);background:#18244d;color:#f4f3ff;border-radius:14px}
+.study-meta{margin:0 0 20px;color:#c3cdff;font:600 .85rem var(--mono);letter-spacing:.08em}
+.study h1{font:700 clamp(2.5rem,6vw,6rem)/1.04 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:-.055em;max-width:12ch}
+.study-intro p:not(.study-meta){max-width:34rem;color:#e1e5fb;line-height:1.65;margin:12px 0}
+#study-workbench{background:transparent;border:1px solid #aebcff;color:inherit;border-radius:6px;padding:9px 14px;margin-top:12px}
+.study-data{background:#f5f3ff;color:#1a2449;border-radius:10px;padding:clamp(14px,3vw,36px)}
+.study-data h2,.collection-heading{margin:0;font:650 clamp(1.18rem,2vw,1.6rem)/1.25 "Segoe UI","Microsoft YaHei",sans-serif}
+.study-scale{display:grid;grid-template-columns:1fr 1fr 1fr;margin:25px 0 6px;padding-inline:11px;font:13px var(--mono)}
+.study-scale b{text-align:center}.study-scale span:last-child{text-align:right}
+.study-row{display:grid;gap:9px;width:100%;padding:10px;margin:7px 0;background:#fff;color:#1a2449;border:1px solid #c1c9e7;border-radius:6px;text-align:left}
+.study-row:hover{background:#ecefff;border-color:#535fbb}
+.study-record{display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 .82rem var(--mono)}
+.study-record strong{font-size:1.1rem;white-space:nowrap}
+.study-track{display:block;height:12px;position:relative;background:linear-gradient(90deg,#dce2fc 50%,#f5e2d4 50%);border-radius:3px}
+.study-track::before{content:"";position:absolute;left:50%;width:2px;height:100%;background:#1a2449}
+.study-track i{position:absolute;top:50%;width:10px;height:10px;border:2px solid white;border-radius:50%;background:#293e9b;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #293e9b}
+.study-row:last-child .study-track i{background:#913c1d;box-shadow:0 0 0 1px #913c1d}
+#pocket-layers{padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
+@media(max-width:770px){.study{grid-template-columns:1fr;gap:20px}.study h1{max-width:none}.study-meta{margin-bottom:12px}}

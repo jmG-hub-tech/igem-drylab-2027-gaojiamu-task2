@@ -289,6 +289,7 @@ function loadStructure(next,options={}) {
   if(options.surface) get("surface").click();
   if(!first) reveal(document.querySelector(".stage"));
   applyingAddress=false;
+  if(options.keepAddress) return;
   syncAddress(options.historyMode ?? (first ? "replace" : "push"));
 }
 
@@ -364,6 +365,7 @@ function navigate(atlas) {
   get("atlas-nav").setAttribute("aria-pressed",String(atlas));
   get("lab-nav").setAttribute("aria-pressed",String(!atlas));
   if(!atlas){viewer.resize();viewer.render();}
+  document.title=atlas ? "Binding Atlas · "+t("5 Å 的分界线") : "Binding Atlas · "+config.name;
   reveal(get(atlas ? "atlas" : "lab"));
 }
 
@@ -373,6 +375,7 @@ function renderStructureText() {
     pocket:config.focus,"panel-title":t("{category}分析",{category:t(config.category)}),criterion:t("残基与{target}的最近非氢原子距离 ≤ 5 Å",{target:t(code==="1BRS"?"对侧链":config.guest)})})){
     get(id).textContent=t(value);
   }
+  get("pocket-layers").hidden=code!=="1M17";
   get("structure-facts").textContent=experimentText(config);
   get("structure-facts").title=config.experiment.organisms.join("、")+" · PDB EXPDTA / REMARK 2";
   get("surface-label").textContent=t(code==="1BRS" ? "叠加 A、D 双链半透明表面" : "叠加主体半透明表面");
@@ -382,7 +385,30 @@ function renderStructureText() {
   get("molecule").setAttribute("aria-label",t("{structure}三维结构",{structure:t(config.subtitle)}));
 }
 
+function renderBoundaryStudy() {
+  const {contacts:rows,closestExcluded}=data.structures["1EMA"];
+  const included=rows.reduce((edge,row)=>row.distanceAngstrom>edge.distanceAngstrom ? row : edge);
+  const panel=get("study-rows");
+  panel.replaceChildren();
+  for(const [status,row] of [["入选",included],["未入选",closestExcluded]]) {
+    const button=document.createElement("button");
+    button.className="study-row";
+    const {residueAtom:a,targetAtom:b}=row;
+    const position=100*(row.distanceAngstrom-4.8)/.4;
+    button.innerHTML=`<span class="study-record"><b>${a.chain} · ${title(a)}</b><strong>${distanceText(row)}</strong></span>
+      <span class="study-track" aria-hidden="true"><i style="left:${position}%"></i></span>
+      <span class="study-record"><span>${t(status)}</span><span>${t("在结构中复测")} ↗</span></span>`;
+    button.onclick=()=>{
+      navigate(false);
+      loadStructure("1EMA",{params:new URLSearchParams({pair:[a.serial,b.serial].join(",")})});
+      get("structure-title").focus();
+    };
+    panel.append(button);
+  }
+}
+
 function renderCollection() {
+  renderBoundaryStudy();
   get("cards").replaceChildren();get("structure").replaceChildren();
   for(const [id,s] of Object.entries(data.structures)){
     get("structure").add(new Option(id+" · "+t(s.category),id));
@@ -399,6 +425,7 @@ function refreshLanguage() {
   clearHover();renderCollection();renderStructureText();
   for(const id of ["host-style","guest-style"]) for(const option of get(id).options) option.textContent=t(styles[option.value]);
   renderInstrumentText();refreshMeasurement();updatePanel();projectAnnotation();
+  if(get("lab").hidden) document.title="Binding Atlas · "+t("5 Å 的分界线");
   if(guideStep>=0) showGuide(guideStep);
 }
 
@@ -408,7 +435,26 @@ function start() {
   for(const [key,name] of Object.entries(styles)){
     for(const id of ["host-style","guest-style"]) get(id).add(new Option(t(name),key));
   }
-  get("atlas-nav").onclick=()=>navigate(true);get("lab-nav").onclick=()=>navigate(false);
+  get("atlas-nav").onclick=()=>{
+    navigate(true);
+    if(location.hash!=="#atlas") history.pushState(null,"","#atlas");
+  };
+  get("lab-nav").onclick=()=>{
+    const fromAtlas=get("lab").hidden;
+    navigate(false);
+    if(fromAtlas) syncAddress("push");
+  };
+  get("study-workbench").onclick=()=>{
+    get("lab-nav").click();
+    get("structure-title").focus();
+  };
+  get("pocket-layers").onclick=()=>{
+    get("host-style").value="cartoon";
+    get("guest-style").value="ball";
+    get("surface").checked=true;
+    draw();toggleSurface();
+    get("molecule").scrollIntoView({block:"start"});
+  };
   get("structure").onchange=e=>loadStructure(e.target.value);
   get("host-style").onchange=draw;get("guest-style").onchange=draw;
   get("surface").onchange=()=>{draw();toggleSurface();};
@@ -434,9 +480,10 @@ function start() {
   viewer.setViewChangeCallback(viewChanged);
   installInstruments();
   installInteractions();
-  const linked=Boolean(location.hash);
-  openAddress();
-  if(!linked && !guideSeen()) showGuide();
+  if(!location.hash || location.hash==="#atlas") {
+    loadStructure("1M17",{keepAddress:true});
+    navigate(true);
+  } else openAddress();
   let fitTimer;
   const viewport=get("molecule");
   let width=viewport.clientWidth,height=viewport.clientHeight;

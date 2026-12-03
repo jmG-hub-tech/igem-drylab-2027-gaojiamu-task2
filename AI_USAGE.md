@@ -2,7 +2,7 @@
 
 ## 1. 我使用的工具
 
-我在 2026 年 11 月使用 Windows 上的 **Codex 桌面应用（GPT-6）** 开发 Binding Atlas。项目用 Python 3.12 处理 RCSB PDB 坐标，用 3Dmol.js 2.5.5 渲染结构，用 Edge 和 Playwright 检查网页断网后的表现。
+我在 2026 年 11 月使用 Windows 上的 **Codex 桌面应用（GPT-6）** 开发 Binding Atlas。12 月的首页、复测入口和图层预设修订使用 Codex（gpt-6.2-sol），由 AI 实现并跑回归检查。项目用 Python 3.12 处理 RCSB PDB 坐标，用 3Dmol.js 2.5.5 渲染结构，用 Edge 和 Playwright 检查网页断网后的表现。
 
 ## 2. 我怎样与 AI 分工
 

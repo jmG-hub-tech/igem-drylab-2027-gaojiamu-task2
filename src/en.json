@@ -131,5 +131,12 @@
   "开始复测": "Start measuring",
   "已复制视图片段，可接在本地 HTML 地址末尾": "View fragment copied. Append it to the local HTML address.",
   "已选中视图片段，可手动复制": "View fragment selected. Copy it manually.",
+  "5 Å 的分界线": "The 5 Å boundary",
+  "LEU 60 和 SER 147 到发色团的最短距离仅差约 0.16 Å，却落在接触判据的两侧。": "LEU 60 and SER 147 differ by about 0.16 Å in their closest approach to the chromophore. They fall on opposite sides of the contact threshold.",
+  "任选一条记录，在三维结构中查看对应原子，并复测它们的距离。": "Open either record to locate the atom pair and remeasure it in 3D.",
+  "进入三维工作台": "Open the 3D workbench",
+  "距发色团最近的重原子": "Closest heavy atoms to the chromophore",
+  "在结构中复测": "Remeasure in 3D",
+  "表面 + 配体球棍": "Surface + ligand ball and stick",
   "显示样式组合": "Representation settings"
 }

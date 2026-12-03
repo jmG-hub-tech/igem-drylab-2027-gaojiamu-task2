@@ -8,6 +8,24 @@ const {chromium} = require('playwright-core');
 
 async function desktop(page) {
   assert.equal(await page.locator('a[href^="http"],link[href^="http"],script[src^="http"]').count(), 0);
+  assert.ok(await page.locator('#atlas').isVisible());
+  for(const [i,expected] of ['4.874','5.035'].entries()){
+    await page.locator('.study-row').nth(i).click();
+    assert.equal(await page.locator('#structure').inputValue(),'1EMA');
+    assert.ok((await page.locator('#reading').innerText()).includes(expected));
+    await page.reload();
+    assert.ok((await page.locator('#reading').innerText()).includes(expected));
+    await page.goBack();
+    assert.ok(await page.locator('#atlas').isVisible());
+  }
+  await page.click('#study-workbench');
+  await page.selectOption('#structure','1M17');
+  await page.click('#pocket-layers');
+  await page.waitForFunction(()=>get('surface').checked && !get('surface-status').textContent && viewer.surfacesFinished());
+  assert.equal(await page.locator('#guest-style').inputValue(),'ball');
+  await page.uncheck('#surface');
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.click('#guide-open');
   await page.click('#guide-skip');
   await page.locator('#atlas-nav').focus();
   for (const id of ['lab-nav','guide-open','language','theme-toggle','structure','pocket','whole']) {
@@ -93,9 +111,21 @@ async function touch(browser,url) {
   try {
     const page = await ctx.newPage();
     await page.goto(url);
-    await page.tap('#guide-skip');
+    await page.tap('#study-workbench');
+    await page.evaluate(()=>scrollTo(0,0));
     const cdp = await ctx.newCDPSession(page);
+    async function settleScroll() {
+      await page.evaluate(async()=>{
+        let previous=scrollY,stable=0;
+        while(stable<8){
+          await new Promise(requestAnimationFrame);
+          if(scrollY===previous) stable++;
+          else {stable=0;previous=scrollY;}
+        }
+      });
+    }
     async function swipe() {
+      await settleScroll();
       const box = await page.locator('#molecule').boundingBox();
       assert.ok(box, 'molecule has a layout box');
       const top = Math.max(0, box.y), bottom = Math.min(page.viewportSize().height, box.y + box.height);
@@ -112,7 +142,9 @@ async function touch(browser,url) {
     await swipe();
     await page.waitForFunction(()=>scrollY>20);
     assert.deepEqual(await page.evaluate(()=>viewer.getView()),home);
+    await settleScroll();
     await page.tap('#touch-mode');
+    assert.equal(await page.locator('#touch-mode').getAttribute('aria-pressed'),'true');
     const scroll = await page.evaluate(()=>scrollY);
     await swipe();
     await page.waitForFunction(q=>viewer.getView().slice(4).some((v,i)=>v!==q[i]),home.slice(4));

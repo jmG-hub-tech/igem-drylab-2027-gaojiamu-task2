@@ -57,7 +57,7 @@ function viewChanged() {
 }
 const residueId=a=>a.chain+"."+a.number+a.insertion;
 function syncAddress(method="replace") {
-  if(applyingAddress || !code) return;
+  if(applyingAddress || !code || get("lab").hidden) return;
   const params=new URLSearchParams();
   if(get("whole").getAttribute("aria-pressed")==="true") params.set("view","whole");
   if(selection) params.set("res",residueId(selection.residueAtom));
@@ -82,6 +82,7 @@ function syncAddress(method="replace") {
 }
 
 function openAddress() {
+  if(!location.hash || location.hash==="#atlas") {navigate(true);return;}
   const [slug,query]=location.hash.slice(1).split("?");
   const id=Object.hasOwn(data.structures,slug.toUpperCase()) ? slug.toUpperCase() : "1M17";
   const params=new URLSearchParams(query);
@@ -149,13 +150,10 @@ function positionHover() {
 }
 
 let guideStep=-1,guideTarget=null;
-const guideKey="binding-atlas.guide.v1";
-function guideSeen() {try{return localStorage.getItem(guideKey)==="seen";}catch{return false;}}
 function closeGuide(focus=false) {
   if(guideStep<0) return;
   guideTarget?.classList.remove("guide-target");
   guideTarget=null;guideStep=-1;get("guide").hidden=true;
-  try{localStorage.setItem(guideKey,"seen");}catch{}
   if(focus) get("guide-open").focus({preventScroll:true});
 }
 function placeGuide() {
@@ -168,7 +166,7 @@ function placeGuide() {
   card.style.left=Math.max(pad,Math.min(innerWidth-card.offsetWidth-pad,r.left))+"px";
 }
 function showGuide(step=0) {
-  if(get("lab").hidden) navigate(false);
+  if(get("lab").hidden) get("lab-nav").click();
   const example={ "1M17":["A.769","找到药物"], "1EMA":["A.203","找到发色团"], "1BRS":["D.39","找到双链接触面"] }[code];
   const row=contacts.find(r=>residueId(r.residueAtom)===example[0]);
   const button=buttons.get(row),a=row.residueAtom,b=row.targetAtom;

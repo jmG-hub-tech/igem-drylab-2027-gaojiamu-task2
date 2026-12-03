@@ -18,8 +18,26 @@
     <p lang="en"><span id="preview-status-en">Starting the 3D viewer.</span> If this preview stays on screen, expand a structure to inspect its contact distances. Close unused apps and reopen this file in Edge or Chrome to retry.</p>
     __STATIC_PREVIEWS__
   </section>
-  <section id="atlas" hidden><div class="heading"><div><p class="meta">STRUCTURE COLLECTION</p><h1>结构图录</h1></div></div><div id="cards"></div></section>
-  <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
+  <section id="atlas" hidden aria-labelledby="study-title">
+    <div class="study">
+      <div class="study-intro">
+        <p class="study-meta">1EMA / GFP · CRO 66</p>
+        <h1 id="study-title">5 Å 的分界线</h1>
+        <p>LEU 60 和 SER 147 到发色团的最短距离仅差约 0.16 Å，却落在接触判据的两侧。</p>
+        <p>任选一条记录，在三维结构中查看对应原子，并复测它们的距离。</p>
+        <button id="study-workbench">进入三维工作台</button>
+      </div>
+      <div class="study-data" aria-labelledby="study-axis-title">
+        <h2 id="study-axis-title">距发色团最近的重原子</h2>
+        <div class="study-scale" aria-hidden="true">
+          <span>4.80</span><b>5.000 Å</b><span>5.20</span>
+        </div>
+        <div id="study-rows"></div>
+      </div>
+    </div>
+    <h2 class="collection-heading">结构图录</h2><div id="cards"></div>
+  </section>
+  <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title" tabindex="-1"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
   <section class="workbench" aria-label="分子工作区">
     <div class="stage">
       <div id="molecule" aria-label="可拖动旋转和滚轮缩放的 EGFR 三维模型"></div>
@@ -55,6 +73,7 @@
   <section class="layers" id="layer-panel" aria-label="显示样式组合"><div><p class="meta">REPRESENTATION</p><h2>显示图层</h2></div>
     <label><span id="host-label"></span><select id="host-style"></select></label>
     <label><span id="guest-label"></span><select id="guest-style"></select></label>
+    <button id="pocket-layers" hidden>表面 + 配体球棍</button>
     <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
     <label>配色<select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
   </section>
