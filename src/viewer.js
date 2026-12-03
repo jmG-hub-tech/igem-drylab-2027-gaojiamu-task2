@@ -385,12 +385,15 @@ function renderStructureText() {
   get("molecule").setAttribute("aria-label",t("{structure}三维结构",{structure:t(config.subtitle)}));
 }
 
+function boundaryCases(structure) {
+  const included=structure.contacts.reduce((edge,row)=>row.distanceAngstrom>edge.distanceAngstrom ? row : edge);
+  return [["入选",included],["未入选",structure.closestExcluded]];
+}
+
 function renderBoundaryStudy() {
-  const {contacts:rows,closestExcluded}=data.structures["1EMA"];
-  const included=rows.reduce((edge,row)=>row.distanceAngstrom>edge.distanceAngstrom ? row : edge);
   const panel=get("study-rows");
   panel.replaceChildren();
-  for(const [status,row] of [["入选",included],["未入选",closestExcluded]]) {
+  for(const [status,row] of boundaryCases(data.structures["1EMA"])) {
     const button=document.createElement("button");
     button.className="study-row";
     const {residueAtom:a,targetAtom:b}=row;

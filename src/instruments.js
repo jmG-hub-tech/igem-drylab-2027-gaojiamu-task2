@@ -22,6 +22,7 @@ function chemistryNote(pair) {
 }
 function refreshMeasurement() {
   const pair = measuredRow();
+  updateBoundaryComparison(pair);
   get("pick-mode").setAttribute("aria-pressed",String(measuring));
   get("reading").textContent = pair ? distanceText(pair) : t("请选择两个端点");
   const note=get("chem-note");
@@ -71,18 +72,24 @@ function fillAtoms(i) {
 }
 
 function chooseEndpoint(i,atom) {
-  if(!measuring){measuring=true;selection=null;bindPickMode();}
   if(atom && endpoints[1-i]?.serial===atom.serial){
     notifyText("tool-status","两个端点相同，请选择另一颗原子");
     get("atom-"+i).value=endpoints[i]?.serial ?? "";
     return;
   }
-  endpoints[i]=atom;
+  const next=endpoints.slice();
+  next[i]=atom;
+  setMeasurement(next);
+}
+
+function setMeasurement(atoms) {
+  if(!measuring){measuring=true;selection=null;bindPickMode();}
+  endpoints=atoms;
   for(const slot of [0,1]){
     if(endpoints[slot]){
       get("res-"+slot).value=groupKey(endpoints[slot]);fillAtoms(slot);
       get("atom-"+slot).value=endpoints[slot].serial;
-    } else if(slot!==i){get("res-"+slot).value="";fillAtoms(slot);}
+    } else {get("atom-"+slot).value="";}
   }
   updatePanel();refreshMeasurement();draw();
 }
@@ -115,15 +122,50 @@ function renderInstrumentText() {
     res.options[0].textContent=t("选择链与残基");atom.options[0].textContent=t("选择原子");
   }
   get("touch-mode").textContent=t(document.body.classList.contains("touch-model") ? "恢复滑动" : "操作模型");
-  const edge=contacts[contacts.length-1];
+  renderBoundaryComparison();
   get("boundary").replaceChildren();
-  for(const [state,row] of [["入选",edge],["未入选",config.closestExcluded]]){
+  for(const [state,row] of boundaryCases(config)){
     const a=row.residueAtom, div=document.createElement("div");
     div.className="bound-row";
     div.innerHTML=`<span>${t(state)}</span><b>${a.chain} · ${title(a)}</b><strong>${distanceText(row)}</strong>`;
     get("boundary").append(div);
   }
   get("structure-note").textContent=t(config.description);
+}
+
+function renderBoundaryComparison() {
+  get("boundary-compare").hidden=code!=="1EMA";
+  const options=get("compare-options");
+  options.replaceChildren();
+  if(code!=="1EMA") return;
+  for(const [status,row] of boundaryCases(config)){
+    const button=document.createElement("button");
+    const {residueAtom:a,targetAtom:b}=row;
+    button.type="button";
+    button.textContent=title(a)+" · "+distanceText(row)+" · "+t(status);
+    button.onclick=()=>setMeasurement([atomMap.get(a.serial),atomMap.get(b.serial)]);
+    options.append(button);
+  }
+}
+function updateBoundaryComparison(pair) {
+  if(code!=="1EMA") return;
+  const cases=boundaryCases(config);
+  let result="";
+  [...get("compare-options").children].forEach((button,i)=>{
+    const [,row]=cases[i];
+    const a=row.residueAtom.serial,b=row.targetAtom.serial;
+    const first=pair?.residueAtom.serial,second=pair?.targetAtom.serial;
+    const active=(first===a && second===b) || (first===b && second===a);
+    button.setAttribute("aria-pressed",String(active));
+    if(!active) return;
+    const delta=Math.abs(row.distanceAngstrom-data.cutoff).toFixed(3)+" Å";
+    const comparison=t(i===0 ? "低于阈值 {delta}" : "高于阈值 {delta}",{delta});
+    const endpoint=atom=>atom.chain+" "+title(atom)+" "+atom.atom;
+    result=endpoint(row.residueAtom)+" ↔ "+endpoint(row.targetAtom)+" · "+comparison;
+  });
+  const reading=get("compare-result");
+  if(reading.textContent!==result) reading.textContent=result;
+  reading.hidden=!result;
 }
 
 function chosenColors() {

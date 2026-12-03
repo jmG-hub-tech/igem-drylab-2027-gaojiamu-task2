@@ -15,8 +15,15 @@ async function desktop(page) {
     assert.ok((await page.locator('#reading').innerText()).includes(expected));
     await page.reload();
     assert.ok((await page.locator('#reading').innerText()).includes(expected));
+    await page.click('#zoom-in');
+    const view = await page.evaluate(()=>viewer.getView());
+    await page.locator('#compare-options button').nth(1-i).click();
+    assert.deepEqual(await page.evaluate(()=>viewer.getView()),view);
+    const alternate=i===0 ? '5.035' : '4.874';
+    assert.ok((await page.locator('#reading').innerText()).includes(alternate));
+    assert.ok((await page.locator('#compare-result').innerText()).includes(i===0 ? '0.035' : '0.126'));
     await page.goBack();
-    assert.ok(await page.locator('#atlas').isVisible());
+    await page.locator('#atlas').waitFor({state:'visible'});
   }
   await page.click('#study-workbench');
   await page.selectOption('#structure','1M17');

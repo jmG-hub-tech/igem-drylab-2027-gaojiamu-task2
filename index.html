@@ -223,6 +223,15 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 .study-row:last-child .study-track i{background:#913c1d;box-shadow:0 0 0 1px #913c1d}
 #pocket-layers{padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
 @media(max-width:770px){.study{grid-template-columns:1fr;gap:20px}.study h1{max-width:none}.study-meta{margin-bottom:12px}}
+
+#boundary-compare{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+#compare-title{margin:0;font:600 .92rem "Segoe UI","Microsoft YaHei",sans-serif}
+#compare-options{display:flex;gap:6px;flex-wrap:wrap}
+#compare-options button{border:1px solid #737fad;border-radius:5px;background:transparent;padding:6px 8px;font:600 .77rem var(--mono)}
+#compare-options button[aria-pressed=true]{background:#253574;color:#fff;border-color:#253574}
+[data-theme=dark] #compare-options button[aria-pressed=true]{background:#cbd5ff;color:#172345;border-color:#cbd5ff}
+#compare-result{margin:0;color:var(--muted);font:.79rem/1.5 var(--mono)}
+@media(max-width:650px){#compare-options{width:100%}#compare-options button{flex:1 1 auto;min-height:38px}#compare-result{flex-basis:100%}}
 </style>
 </head>
 <body class="starting">
@@ -256,6 +265,11 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
     <h2 class="collection-heading">结构图录</h2><div id="cards"></div>
   </section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title" tabindex="-1"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
+  <section id="boundary-compare" aria-labelledby="compare-title" hidden>
+    <h2 id="compare-title">同一视角比较 5 Å 两侧</h2>
+    <div id="compare-options" role="group" aria-labelledby="compare-title"></div>
+    <p id="compare-result" role="status"></p>
+  </section>
   <section class="workbench" aria-label="分子工作区">
     <div class="stage">
       <div id="molecule" aria-label="可拖动旋转和滚轮缩放的 EGFR 三维模型"></div>
@@ -561,6 +575,9 @@ var root,factory;root=this,factory=()=>(()=>{var __webpack_modules__={3(e,t,i){v
   "开始复测": "Start measuring",
   "已复制视图片段，可接在本地 HTML 地址末尾": "View fragment copied. Append it to the local HTML address.",
   "已选中视图片段，可手动复制": "View fragment selected. Copy it manually.",
+  "同一视角比较 5 Å 两侧": "Compare across 5 Å in the same view",
+  "低于阈值 {delta}": "{delta} below the cutoff",
+  "高于阈值 {delta}": "{delta} above the cutoff",
   "5 Å 的分界线": "The 5 Å boundary",
   "LEU 60 和 SER 147 到发色团的最短距离仅差约 0.16 Å，却落在接触判据的两侧。": "LEU 60 and SER 147 differ by about 0.16 Å in their closest approach to the chromophore. They fall on opposite sides of the contact threshold.",
   "任选一条记录，在三维结构中查看对应原子，并复测它们的距离。": "Open either record to locate the atom pair and remeasure it in 3D.",
@@ -649,6 +666,7 @@ function chemistryNote(pair) {
 }
 function refreshMeasurement() {
   const pair = measuredRow();
+  updateBoundaryComparison(pair);
   get("pick-mode").setAttribute("aria-pressed",String(measuring));
   get("reading").textContent = pair ? distanceText(pair) : t("请选择两个端点");
   const note=get("chem-note");
@@ -698,18 +716,24 @@ function fillAtoms(i) {
 }
 
 function chooseEndpoint(i,atom) {
-  if(!measuring){measuring=true;selection=null;bindPickMode();}
   if(atom && endpoints[1-i]?.serial===atom.serial){
     notifyText("tool-status","两个端点相同，请选择另一颗原子");
     get("atom-"+i).value=endpoints[i]?.serial ?? "";
     return;
   }
-  endpoints[i]=atom;
+  const next=endpoints.slice();
+  next[i]=atom;
+  setMeasurement(next);
+}
+
+function setMeasurement(atoms) {
+  if(!measuring){measuring=true;selection=null;bindPickMode();}
+  endpoints=atoms;
   for(const slot of [0,1]){
     if(endpoints[slot]){
       get("res-"+slot).value=groupKey(endpoints[slot]);fillAtoms(slot);
       get("atom-"+slot).value=endpoints[slot].serial;
-    } else if(slot!==i){get("res-"+slot).value="";fillAtoms(slot);}
+    } else {get("atom-"+slot).value="";}
   }
   updatePanel();refreshMeasurement();draw();
 }
@@ -742,15 +766,50 @@ function renderInstrumentText() {
     res.options[0].textContent=t("选择链与残基");atom.options[0].textContent=t("选择原子");
   }
   get("touch-mode").textContent=t(document.body.classList.contains("touch-model") ? "恢复滑动" : "操作模型");
-  const edge=contacts[contacts.length-1];
+  renderBoundaryComparison();
   get("boundary").replaceChildren();
-  for(const [state,row] of [["入选",edge],["未入选",config.closestExcluded]]){
+  for(const [state,row] of boundaryCases(config)){
     const a=row.residueAtom, div=document.createElement("div");
     div.className="bound-row";
     div.innerHTML=`<span>${t(state)}</span><b>${a.chain} · ${title(a)}</b><strong>${distanceText(row)}</strong>`;
     get("boundary").append(div);
   }
   get("structure-note").textContent=t(config.description);
+}
+
+function renderBoundaryComparison() {
+  get("boundary-compare").hidden=code!=="1EMA";
+  const options=get("compare-options");
+  options.replaceChildren();
+  if(code!=="1EMA") return;
+  for(const [status,row] of boundaryCases(config)){
+    const button=document.createElement("button");
+    const {residueAtom:a,targetAtom:b}=row;
+    button.type="button";
+    button.textContent=title(a)+" · "+distanceText(row)+" · "+t(status);
+    button.onclick=()=>setMeasurement([atomMap.get(a.serial),atomMap.get(b.serial)]);
+    options.append(button);
+  }
+}
+function updateBoundaryComparison(pair) {
+  if(code!=="1EMA") return;
+  const cases=boundaryCases(config);
+  let result="";
+  [...get("compare-options").children].forEach((button,i)=>{
+    const [,row]=cases[i];
+    const a=row.residueAtom.serial,b=row.targetAtom.serial;
+    const first=pair?.residueAtom.serial,second=pair?.targetAtom.serial;
+    const active=(first===a && second===b) || (first===b && second===a);
+    button.setAttribute("aria-pressed",String(active));
+    if(!active) return;
+    const delta=Math.abs(row.distanceAngstrom-data.cutoff).toFixed(3)+" Å";
+    const comparison=t(i===0 ? "低于阈值 {delta}" : "高于阈值 {delta}",{delta});
+    const endpoint=atom=>atom.chain+" "+title(atom)+" "+atom.atom;
+    result=endpoint(row.residueAtom)+" ↔ "+endpoint(row.targetAtom)+" · "+comparison;
+  });
+  const reading=get("compare-result");
+  if(reading.textContent!==result) reading.textContent=result;
+  reading.hidden=!result;
 }
 
 function chosenColors() {
@@ -944,8 +1003,7 @@ function restoreMeasurement(raw) {
   if(raw===null || !/^\d*,\d*$/.test(raw)) return;
   const atoms=raw.split(",").map(id=>id==="" ? null : atomMap.get(Number(id)));
   if(atoms.includes(undefined) || (atoms[0] && atoms[0]===atoms[1])) return;
-  get("pick-mode").click();
-  atoms.forEach((atom,i)=>{if(atom) chooseEndpoint(i,atom);});
+  setMeasurement(atoms);
 }
 
 let hoverAtom=null, hoverButton=null;
@@ -1525,12 +1583,15 @@ function renderStructureText() {
   get("molecule").setAttribute("aria-label",t("{structure}三维结构",{structure:t(config.subtitle)}));
 }
 
+function boundaryCases(structure) {
+  const included=structure.contacts.reduce((edge,row)=>row.distanceAngstrom>edge.distanceAngstrom ? row : edge);
+  return [["入选",included],["未入选",structure.closestExcluded]];
+}
+
 function renderBoundaryStudy() {
-  const {contacts:rows,closestExcluded}=data.structures["1EMA"];
-  const included=rows.reduce((edge,row)=>row.distanceAngstrom>edge.distanceAngstrom ? row : edge);
   const panel=get("study-rows");
   panel.replaceChildren();
-  for(const [status,row] of [["入选",included],["未入选",closestExcluded]]) {
+  for(const [status,row] of boundaryCases(data.structures["1EMA"])) {
     const button=document.createElement("button");
     button.className="study-row";
     const {residueAtom:a,targetAtom:b}=row;

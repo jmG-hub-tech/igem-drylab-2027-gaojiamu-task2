@@ -103,8 +103,7 @@ function restoreMeasurement(raw) {
   if(raw===null || !/^\d*,\d*$/.test(raw)) return;
   const atoms=raw.split(",").map(id=>id==="" ? null : atomMap.get(Number(id)));
   if(atoms.includes(undefined) || (atoms[0] && atoms[0]===atoms[1])) return;
-  get("pick-mode").click();
-  atoms.forEach((atom,i)=>{if(atom) chooseEndpoint(i,atom);});
+  setMeasurement(atoms);
 }
 
 let hoverAtom=null, hoverButton=null;
