@@ -48,6 +48,7 @@ for key, value in {
     "__LOCALE__": (src / "locale.js").read_text("utf-8"),
     "__MIT_LICENSE__": (ROOT / "LICENSE").read_text("utf-8"),
     "__STATIC_PREVIEWS__": "\n".join(preview_cards),
+    "__GFP_COVER__": "data:image/webp;base64," + base64.b64encode((src / "previews/1EMA-cover.webp").read_bytes()).decode(),
     "__CSS__": (src / "viewer.css").read_text("utf-8"),
     "__DATA__": json.dumps(payload,separators=(",",":")),
     "__LICENSE__": (lib / "LICENSE").read_text("utf-8"),

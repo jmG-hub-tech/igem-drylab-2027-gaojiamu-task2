@@ -26,6 +26,7 @@ async function desktop(page) {
     await page.locator('#atlas').waitFor({state:'visible'});
   }
   await page.click('#study-workbench');
+  assert.equal(await page.locator('#structure').inputValue(),'1EMA');
   await page.selectOption('#structure','1M17');
   await page.click('#pocket-layers');
   await page.waitForFunction(()=>get('surface').checked && !get('surface-status').textContent && viewer.surfacesFinished());
@@ -119,6 +120,7 @@ async function touch(browser,url) {
     const page = await ctx.newPage();
     await page.goto(url);
     await page.tap('#study-workbench');
+    await page.selectOption('#structure','1M17');
     await page.evaluate(()=>scrollTo(0,0));
     const cdp = await ctx.newCDPSession(page);
     async function settleScroll() {

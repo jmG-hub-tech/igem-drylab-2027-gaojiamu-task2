@@ -418,7 +418,9 @@ function renderCollection() {
     const card=document.createElement("button");card.className="atlas-card";
     const image=s.preview ? `<img src="${s.preview}" alt="${t("{id} 三维结构全景",{id})}">` : "";
     card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${t(s.category)}</span><strong>${s.name}</strong><span class="facts" title="${s.experiment.organisms.join("、")}"> ${experimentText(s)}</span><span class="question">${t(s.question)}</span><span class="desc">${t(s.description)}</span></span><span class="card-bottom"><span>${t("{n} 个接触残基",{n:s.contacts.length})}</span><b>${t("进入工作台")}</b></span>`;
-    card.onclick=()=>{navigate(false);loadStructure(id);};get("cards").append(card);
+    card.dataset.structure=id;
+    card.onclick=()=>{navigate(false);loadStructure(id);get("structure-title").focus();};
+    get("cards").append(card);
   }
   if(code) get("structure").value=code;
 }
@@ -448,7 +450,8 @@ function start() {
     if(fromAtlas) syncAddress("push");
   };
   get("study-workbench").onclick=()=>{
-    get("lab-nav").click();
+    navigate(false);
+    loadStructure("1EMA");
     get("structure-title").focus();
   };
   get("pocket-layers").onclick=()=>{
