@@ -170,7 +170,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 .guide-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#406056}.guide-head b{margin-left:5px;font:600 12px var(--mono)}
 #guide-skip{border:0;background:none;color:#44655c;padding:3px 0 3px 7px}#guide p{font-size:14px;line-height:1.6;margin:4px 0 11px}
 #guide-next,#shortcut-help button{background:#225744;color:white;border:0;border-radius:5px;padding:6px 12px;font-size:14px}
-.guide-target{outline:3px solid #e5b761!important;outline-offset:-2px}
+.guide-target{outline:3px solid #ffce39!important;outline-offset:-2px}
 @media(max-width:650px){#surface-status{top:60px;left:10px}}
 #scene-fragment{max-width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:6px;font:12px var(--mono)}
 #theme-toggle{border:1px solid var(--line);border-radius:50%;width:32px;height:32px;background:transparent;font:21px/1 Georgia,serif;padding:0;margin-left:auto;flex:none}
@@ -517,22 +517,35 @@ body:has(> #guide:not([hidden])) > #page-scroll{
   min-height:0;overflow:auto;overscroll-behavior:contain;isolation:isolate
 }
 #guide{
-  padding:12px 16px;border-color:#849bc6;border-top:3px solid #587bd1;
-  background:var(--paper);box-shadow:none
+  --guide-yellow:#ffda43;--guide-gold:#825500;--guide-track:#e8d9a4;
+  padding:12px 16px;border:2px solid #bc820f;border-top:4px solid var(--guide-yellow);
+  background:#fff9e9;box-shadow:0 0 0 1px #e3a82046;
+  transform-origin:center
+}
+[data-theme=dark] #guide{
+  --guide-gold:#ffe375;--guide-track:#49402d;
+  border-color:var(--guide-yellow);background:#1d2536;box-shadow:0 0 0 1px #ffda4330
 }
 body > #guide{
   width:min(calc(100% - 32px),1552px);margin:8px auto max(8px,env(safe-area-inset-bottom));
   max-height:42dvh;overflow:auto;overscroll-behavior:contain
 }
-#guide h2{font-size:1.06rem;margin:8px 0 3px}
+#guide h2{font-size:1.06rem;margin:8px 0 3px;color:var(--guide-gold)}
+#guide-count{display:inline-block;border-radius:5px;padding:2px 5px;background:var(--guide-yellow);color:#2b200b}
 #guide p{color:var(--muted);font-size:.83rem}
-#guide-progress{display:block;width:100%;height:5px;accent-color:#587bd1;margin-top:5px}
+#guide-progress{display:block;width:100%;height:6px;accent-color:#edb805;margin-top:5px;appearance:none;border:0;border-radius:4px;background:var(--guide-track);overflow:hidden}
+#guide-progress::-webkit-progress-bar{background:var(--guide-track)}
+#guide-progress::-webkit-progress-value{background:#f2bc0e}
+#guide-progress::-moz-progress-bar{background:#f2bc0e}
 .guide-actions{display:flex;justify-content:space-between;gap:7px}
 #guide-back,#guide-next{min-height:38px;border:1px solid var(--line);border-radius:6px;font-size:.84rem;padding:5px 10px}
 #guide-back{background:transparent;color:var(--ink)}
 #guide-back:disabled{opacity:.5}
-#guide-next{background:#34529a;color:white}
-.guide-target{outline-color:#83a8ff!important}
+#guide-next{background:var(--guide-yellow);color:#2b200b;border-color:#a76e08;font-weight:650}
+#guide-next:hover{background:#ffe780}
+#guide button:focus-visible{outline-color:#9b650b}
+[data-theme=dark] #guide button:focus-visible{outline-color:#ffefae}
+#guide #guide-next:focus-visible{outline-color:#59400b}
 #guide-dock #guide{margin:0 0 14px}
 @media(min-width:760px){
   #guide:not([hidden]){display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:5px 18px;align-items:center;padding:10px 15px}
@@ -1762,9 +1775,23 @@ const guideSteps=[
   ["boundary", "理解 5 Å 的入选线", "入选卡片显示阈值内最靠近 5 Å 的残基，未入选卡片显示阈值外最近的残基。距离按原始精度判断，屏幕读数四舍五入到三位小数。"]
 ];
 
+let guidePulse;
+
+function pulseGuide(card) {
+  guidePulse?.cancel();
+  if(reducedMotion.matches) return;
+  guidePulse=card.animate([
+    {scale:".963 .925"},
+    {scale:"1",offset:.62},
+    {scale:".994 .987",offset:.82},
+    {scale:"1"}
+  ],{duration:480,easing:"cubic-bezier(.2,.7,.28,1)"});
+}
+
 function closeGuide(focus=false) {
   if(guideStep<0) return;
   cancelAnimationFrame(guideFrame);guideArrival=null;
+  guidePulse?.cancel();
   guideTarget?.classList.remove("guide-target");
   guideTarget=null;
   guideStep=-1;
@@ -1849,7 +1876,7 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   guideTarget?.classList.remove("guide-target");
   guideTarget=target;
   if(!move) target.classList.add("guide-target");
-  const entering=guideStep<0;
+  const entering=guideStep<0, changed=step!==guideStep;
   guideStep=step;
   const total=guideSteps.length;
   get("guide-count").textContent=(step+1)+" / "+total;
@@ -1862,7 +1889,15 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   });
   get("guide-back").disabled=step===0;
   get("guide-next").textContent=t(step===total-1 ? "完成引导" : "下一步");
-  get("guide").hidden=false;
+  card.hidden=false;
+  if(changed) {
+    // Start the pulse on the live card when a scene transition is using snapshots.
+    const transition=sceneAnimating ? sceneTransition : null;
+    if(transition) transition.finished.then(()=>{
+      if(guideStep===step && !card.hidden) pulseGuide(card);
+    },()=>{});
+    else pulseGuide(card);
+  }
   if(move) {
     if(enteringRail) get("page-scroll").scrollTo({top:previousScroll,behavior:"instant"});
     moveGuide(target);
@@ -1964,6 +1999,9 @@ function installInteractions() {
     cancelAnimationFrame(guideFrame);
     guideArrival?.();
   },{passive:true});
+  reducedMotion.addEventListener("change",()=>{
+    if(reducedMotion.matches) guidePulse?.cancel();
+  });
   window.addEventListener("resize",()=>{
     if(guideTarget && get("guide").parentElement===document.body) moveGuide(guideTarget);
   });
