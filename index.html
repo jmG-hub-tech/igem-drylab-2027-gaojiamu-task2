@@ -166,7 +166,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 #shortcut-help,#guide{background:#fcfdf8;color:var(--ink);border:1px solid #adc2b8;border-radius:9px;box-shadow:0 8px 26px #12352c30;padding:16px 18px}
 #shortcut-help{max-width:calc(100vw - 20px)}#shortcut-help::backdrop{background:#12352c38}
 #shortcut-help h2,#guide h2{font-size:18px}#shortcut-help dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}#shortcut-help dt{font:600 14px var(--mono)}#shortcut-help dd{margin:0}
-#guide{position:fixed;z-index:5;width:min(284px,calc(100vw - 20px));border-top:3px solid #337262}
+#guide{position:fixed;z-index:12;width:min(284px,calc(100vw - 20px));border-top:3px solid #337262}
 .guide-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#406056}.guide-head b{margin-left:5px;font:600 12px var(--mono)}
 #guide-skip{border:0;background:none;color:#44655c;padding:3px 0 3px 7px}#guide p{font-size:14px;line-height:1.6;margin:4px 0 11px}
 #guide-next,#shortcut-help button{background:#225744;color:white;border:0;border-radius:5px;padding:6px 12px;font-size:14px}
@@ -524,7 +524,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   #guide,#guide.guide-left{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));width:auto}
 }
 body:has(#guide:not([hidden])):not(:has(#guide-dock #guide:not([hidden]))) main{padding-bottom:230px}
-#guide-dock #guide{position:static;inset:auto;width:auto;box-shadow:none;margin:0 0 14px}
+#guide-dock #guide{position:relative;inset:auto;width:auto;box-shadow:none;margin:0 0 14px}
 @media(min-width:760px){
   #guide-dock #guide:not([hidden]){display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:5px 18px;align-items:center;padding:10px 15px}
   #guide-dock .guide-head{grid-area:1/1;flex-wrap:wrap;justify-content:flex-start;gap:3px}
@@ -1819,7 +1819,7 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   if(inline && !move && card.parentElement.id!=="guide-dock") get("guide-dock").append(card);
   else if(move && card.parentElement.id==="guide-dock") {
     const focused=card.contains(document.activeElement) ? document.activeElement : null;
-    get("shortcut-help").before(card);
+    document.body.append(card);
     focused?.focus({preventScroll:true});
   }
   const chosen={"1M17":"A.769","1EMA":"A.203","1BRS":"D.39"}[code];

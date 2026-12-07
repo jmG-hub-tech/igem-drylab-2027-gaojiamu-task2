@@ -87,6 +87,8 @@ async function desktop(page) {
   assert.ok(await page.locator('#measure-title').evaluate(el=>el===document.activeElement));
   await page.evaluate(()=>scrollTo(0,0));
   await page.click('#guide-open');
+  assert.ok(await page.locator('body > #guide').isVisible(),
+    'floating guide must escape the workbench stage’s clipping and stacking context');
   for(let step=1;step<=7;step++){
     assert.equal(await page.locator('#guide-count').textContent(),step+' / 7');
     assert.equal(await page.locator('.guide-target').count(),1);

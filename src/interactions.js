@@ -231,7 +231,7 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   if(inline && !move && card.parentElement.id!=="guide-dock") get("guide-dock").append(card);
   else if(move && card.parentElement.id==="guide-dock") {
     const focused=card.contains(document.activeElement) ? document.activeElement : null;
-    get("shortcut-help").before(card);
+    document.body.append(card);
     focused?.focus({preventScroll:true});
   }
   const chosen={"1M17":"A.769","1EMA":"A.203","1BRS":"D.39"}[code];
