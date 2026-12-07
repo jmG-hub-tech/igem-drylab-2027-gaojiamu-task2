@@ -227,7 +227,7 @@ function installPointerOptics() {
   }
   addEventListener("pointerup",release,{passive:true,capture:true});
   addEventListener("pointercancel",release);
-  addEventListener("scroll",()=>{press=null;impact.hidden=true;},{passive:true});
+  addEventListener("scroll",()=>{press=null;impact.hidden=true;},{passive:true,capture:true});
   document.documentElement.addEventListener("pointerleave",hide);
   addEventListener("blur",hide);
   document.addEventListener("visibilitychange",hide);

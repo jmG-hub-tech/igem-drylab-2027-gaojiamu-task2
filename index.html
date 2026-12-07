@@ -166,7 +166,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 #shortcut-help,#guide{background:#fcfdf8;color:var(--ink);border:1px solid #adc2b8;border-radius:9px;box-shadow:0 8px 26px #12352c30;padding:16px 18px}
 #shortcut-help{max-width:calc(100vw - 20px)}#shortcut-help::backdrop{background:#12352c38}
 #shortcut-help h2,#guide h2{font-size:18px}#shortcut-help dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}#shortcut-help dt{font:600 14px var(--mono)}#shortcut-help dd{margin:0}
-#guide{position:fixed;z-index:12;width:min(284px,calc(100vw - 20px));border-top:3px solid #337262}
+#guide{position:relative;z-index:12;min-width:0}
 .guide-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#406056}.guide-head b{margin-left:5px;font:600 12px var(--mono)}
 #guide-skip{border:0;background:none;color:#44655c;padding:3px 0 3px 7px}#guide p{font-size:14px;line-height:1.6;margin:4px 0 11px}
 #guide-next,#shortcut-help button{background:#225744;color:white;border:0;border-radius:5px;padding:6px 12px;font-size:14px}
@@ -509,8 +509,21 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   #lab .layers summary .layer-title{transition:translate .24s ease}
   #lab .layers summary:hover .layer-title{translate:3px 0}
 }
-#guide{inset:auto max(16px,calc((100vw - 1552px)/2)) 18px auto;width:min(344px,calc(100vw - 32px));padding:14px 16px;border-color:#849bc6;border-top:3px solid #587bd1;background:var(--paper);box-shadow:0 12px 45px #080e2890}
-#guide.guide-left{left:max(16px,calc((100vw - 1552px)/2));right:auto}
+/* The guided workbench scrolls in its own row above the guide. */
+body:has(> #guide:not([hidden])){
+  display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;overflow:hidden
+}
+body:has(> #guide:not([hidden])) > #page-scroll{
+  min-height:0;overflow:auto;overscroll-behavior:contain;isolation:isolate
+}
+#guide{
+  padding:12px 16px;border-color:#849bc6;border-top:3px solid #587bd1;
+  background:var(--paper);box-shadow:none
+}
+body > #guide{
+  width:min(calc(100% - 32px),1552px);margin:8px auto max(8px,env(safe-area-inset-bottom));
+  max-height:42dvh;overflow:auto;overscroll-behavior:contain
+}
 #guide h2{font-size:1.06rem;margin:8px 0 3px}
 #guide p{color:var(--muted);font-size:.83rem}
 #guide-progress{display:block;width:100%;height:5px;accent-color:#587bd1;margin-top:5px}
@@ -520,25 +533,22 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 #guide-back:disabled{opacity:.5}
 #guide-next{background:#34529a;color:white}
 .guide-target{outline-color:#83a8ff!important}
-@media(max-width:759px){
-  #guide,#guide.guide-left{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));width:auto}
-}
-body:has(#guide:not([hidden])):not(:has(#guide-dock #guide:not([hidden]))) main{padding-bottom:230px}
-#guide-dock #guide{position:relative;inset:auto;width:auto;box-shadow:none;margin:0 0 14px}
+#guide-dock #guide{margin:0 0 14px}
 @media(min-width:760px){
-  #guide-dock #guide:not([hidden]){display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:5px 18px;align-items:center;padding:10px 15px}
-  #guide-dock .guide-head{grid-area:1/1;flex-wrap:wrap;justify-content:flex-start;gap:3px}
-  #guide-dock #guide-progress{grid-area:2/1;align-self:start}
-  #guide-dock #guide-body{grid-area:1/2/3/3}
-  #guide-dock #guide h2{margin:0 0 2px}
-  #guide-dock #guide p{margin:0}
-  #guide-dock .guide-actions{grid-area:1/3/3/4}
+  #guide:not([hidden]){display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:5px 18px;align-items:center;padding:10px 15px}
+  #guide .guide-head{grid-area:1/1;flex-wrap:wrap;justify-content:flex-start;gap:3px}
+  #guide #guide-progress{grid-area:2/1;align-self:start}
+  #guide #guide-body{grid-area:1/2/3/3}
+  #guide h2{margin:0 0 2px}
+  #guide p{margin:0}
+  #guide .guide-actions{grid-area:1/3/3/4}
 }
 @media(max-width:759px){
-  #guide-dock #guide{padding:9px 12px}
-  #guide-dock #guide h2{margin:5px 0 2px}
-  #guide-dock #guide p{margin:0 0 6px}
-  #guide-dock #guide-back,#guide-dock #guide-next{min-height:34px}
+  body > #guide{width:calc(100% - 20px)}
+  #guide{padding:8px 12px}
+  #guide h2{margin:5px 0 2px}
+  #guide p{margin:0 0 6px}
+  #guide-back,#guide-next{min-height:34px}
 }
 #lab input[type=checkbox]{accent-color:#5275c7}
 /* The title keeps its accessible Å. Only the decorative ring moves. */
@@ -663,6 +673,7 @@ body.stage-expanded :is(#pointer-optic,#pointer-press){display:none}
 <canvas id="pointer-optic" hidden aria-hidden="true"></canvas>
 <canvas id="pointer-press" hidden aria-hidden="true"></canvas>
 <div id="page-progress" aria-hidden="true"></div>
+<div id="page-scroll">
 <header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false"><span>结构图录</span></button><button id="lab-nav" aria-pressed="true"><span>三维工作台</span></button><button id="guide-open" aria-controls="guide"><span>引导</span></button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
   <section id="startup-preview" aria-labelledby="startup-title">
@@ -824,6 +835,7 @@ body.stage-expanded :is(#pointer-optic,#pointer-press){display:none}
   </div></div>
   <footer><span>结构来源 <b>RCSB PDB</b></span><span>渲染引擎 <b>3Dmol.js</b></span></footer>
 </main>
+</div>
 <div id="guide" role="region" aria-labelledby="guide-title" hidden>
   <div class="guide-head"><span>操作引导 <b id="guide-count"></b></span><button id="guide-skip">关闭</button></div>
   <progress id="guide-progress" aria-label="引导进度"></progress>
@@ -1547,6 +1559,7 @@ function installStageTools() {
     if(stageIsFullscreen()){exitStageFullscreen();return;}
     if(fullscreenPending) return;
     fullscreenPending=true;
+    closeGuide();
     try {
       if(document.fullscreenEnabled && stage.requestFullscreen) {
         await stage.requestFullscreen();
@@ -1755,13 +1768,16 @@ function closeGuide(focus=false) {
   guideTarget?.classList.remove("guide-target");
   guideTarget=null;
   guideStep=-1;
-  get("guide").hidden=true;
+  const card=get("guide"),scrollport=get("page-scroll");
+  const offset=card.parentElement===document.body ? scrollport.scrollTop : null;
+  card.hidden=true;
+  if(offset!==null) scrollTo({top:offset,behavior:"instant"});
   if(focus) get(get("guide").parentElement.id==="guide-dock" ? "structure-title" : "guide-open").focus({preventScroll:true});
 }
 
 function moveGuide(target) {
   cancelAnimationFrame(guideFrame);
-  const card=get("guide"),body=get("guide-body"),list=get("residues");
+  const scrollport=get("page-scroll"),body=get("guide-body"),list=get("residues");
   const r=target.getBoundingClientRect(),listFrom=list.scrollTop;
   let listTo=listFrom;
   if(list.contains(target)){
@@ -1769,13 +1785,12 @@ function moveGuide(target) {
     const desired=listFrom+r.top-box.top-Math.max(0,(box.height-r.height)/2);
     listTo=Math.max(0,Math.min(list.scrollHeight-list.clientHeight,desired));
   }
-  const narrow=innerWidth<760;
-  card.classList.toggle("guide-left",!narrow && r.left>innerWidth*.45);
-  const sharesRow=!narrow && r.width<innerWidth*.46;
-  const clearHeight=sharesRow ? innerHeight : Math.max(120,innerHeight-card.offsetHeight-25);
-  const topInView=Math.max(26,(clearHeight-Math.min(r.height,clearHeight-52))/2);
-  const from=scrollY;
-  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,from+r.top-(listTo-listFrom)-topInView));
+  const viewport=scrollport.getBoundingClientRect(),height=scrollport.clientHeight;
+  const padding=Math.min(26,height*.1);
+  const topInView=Math.max(padding,(height-r.height)/2);
+  const from=scrollport.scrollTop;
+  const to=Math.max(0,Math.min(scrollport.scrollHeight-height,
+    from+r.top-viewport.top-(listTo-listFrom)-topInView));
   function reveal(progress) {
     const amount=Math.max(0,Math.min(1,(progress-.18)/.64));
     body.style.opacity=.5+amount*.5;
@@ -1792,7 +1807,7 @@ function moveGuide(target) {
   const length=Math.max(Math.abs(to-from),Math.abs(listTo-listFrom));
   if(reducedMotion.matches || length<3) {
     list.scrollTop=listTo;
-    scrollTo({top:to,behavior:"instant"});
+    scrollport.scrollTo({top:to,behavior:"instant"});
     arrive();
     return;
   }
@@ -1802,7 +1817,7 @@ function moveGuide(target) {
     const progress=reducedMotion.matches ? 1 : Math.min(1,(now-start)/duration);
     const eased=progress*progress*(3-2*progress);
     if(listFrom!==listTo) list.scrollTop=listFrom+(listTo-listFrom)*eased;
-    scrollTo({top:from+(to-from)*eased,behavior:"instant"});
+    scrollport.scrollTo({top:from+(to-from)*eased,behavior:"instant"});
     reveal(eased);
     if(progress<1) guideFrame=requestAnimationFrame(tick);
     else arrive();
@@ -1816,6 +1831,8 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
     return;
   }
   const card=get("guide");
+  const enteringRail=move && (card.hidden || card.parentElement.id==="guide-dock");
+  const previousScroll=enteringRail ? scrollY : 0;
   if(inline && !move && card.parentElement.id!=="guide-dock") get("guide-dock").append(card);
   else if(move && card.parentElement.id==="guide-dock") {
     const focused=card.contains(document.activeElement) ? document.activeElement : null;
@@ -1847,6 +1864,7 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   get("guide-next").textContent=t(step===total-1 ? "完成引导" : "下一步");
   get("guide").hidden=false;
   if(move) {
+    if(enteringRail) get("page-scroll").scrollTo({top:previousScroll,behavior:"instant"});
     moveGuide(target);
     if(entering) get("guide-next").focus({preventScroll:true});
 
@@ -1946,6 +1964,9 @@ function installInteractions() {
     cancelAnimationFrame(guideFrame);
     guideArrival?.();
   },{passive:true});
+  window.addEventListener("resize",()=>{
+    if(guideTarget && get("guide").parentElement===document.body) moveGuide(guideTarget);
+  });
   get("guide-open").onclick=()=>showGuide(0,true,false);
   get("guide-skip").onclick=()=>closeGuide(true);
   get("guide-back").onclick=()=>{if(guideStep>0) showGuide(guideStep-1);};
@@ -2204,7 +2225,7 @@ function installPointerOptics() {
   }
   addEventListener("pointerup",release,{passive:true,capture:true});
   addEventListener("pointercancel",release);
-  addEventListener("scroll",()=>{press=null;impact.hidden=true;},{passive:true});
+  addEventListener("scroll",()=>{press=null;impact.hidden=true;},{passive:true,capture:true});
   document.documentElement.addEventListener("pointerleave",hide);
   addEventListener("blur",hide);
   document.addEventListener("visibilitychange",hide);
@@ -2387,7 +2408,9 @@ function installPageMotion() {
   let tick=0;
   function syncProgress() {
     tick=0;
-    const remaining=document.documentElement.scrollHeight-innerHeight;
+    const pane=get("page-scroll"),paneScrolling=get("guide").parentElement===document.body && !get("guide").hidden;
+    const remaining=paneScrolling ? pane.scrollHeight-pane.clientHeight : document.documentElement.scrollHeight-innerHeight;
+    const offset=paneScrolling ? pane.scrollTop : scrollY;
     if(desktop.matches && !reducedMotion.matches && !get("atlas").hidden) {
       const box=cover.getBoundingClientRect();
       if(box.bottom>0 && box.top<innerHeight) {
@@ -2396,10 +2419,11 @@ function installPageMotion() {
         cover.style.setProperty("--front-depth",phase*motionSettings.modelTravel+"px");
       }
     }
-    progress.style.transform="scaleX("+(remaining>0 ? Math.max(0,Math.min(1,scrollY/remaining)) : 0)+")";
+    progress.style.transform="scaleX("+(remaining>0 ? Math.max(0,Math.min(1,offset/remaining)) : 0)+")";
   }
   function schedule(){if(!tick) tick=requestAnimationFrame(syncProgress);}
   addEventListener("scroll",schedule,{passive:true});
+  get("page-scroll").addEventListener("scroll",schedule,{passive:true});
   addEventListener("resize",schedule);
   new ResizeObserver(schedule).observe(document.querySelector("main"));
   syncProgress();

@@ -172,7 +172,9 @@ function installPageMotion() {
   let tick=0;
   function syncProgress() {
     tick=0;
-    const remaining=document.documentElement.scrollHeight-innerHeight;
+    const pane=get("page-scroll"),paneScrolling=get("guide").parentElement===document.body && !get("guide").hidden;
+    const remaining=paneScrolling ? pane.scrollHeight-pane.clientHeight : document.documentElement.scrollHeight-innerHeight;
+    const offset=paneScrolling ? pane.scrollTop : scrollY;
     if(desktop.matches && !reducedMotion.matches && !get("atlas").hidden) {
       const box=cover.getBoundingClientRect();
       if(box.bottom>0 && box.top<innerHeight) {
@@ -181,10 +183,11 @@ function installPageMotion() {
         cover.style.setProperty("--front-depth",phase*motionSettings.modelTravel+"px");
       }
     }
-    progress.style.transform="scaleX("+(remaining>0 ? Math.max(0,Math.min(1,scrollY/remaining)) : 0)+")";
+    progress.style.transform="scaleX("+(remaining>0 ? Math.max(0,Math.min(1,offset/remaining)) : 0)+")";
   }
   function schedule(){if(!tick) tick=requestAnimationFrame(syncProgress);}
   addEventListener("scroll",schedule,{passive:true});
+  get("page-scroll").addEventListener("scroll",schedule,{passive:true});
   addEventListener("resize",schedule);
   new ResizeObserver(schedule).observe(document.querySelector("main"));
   syncProgress();

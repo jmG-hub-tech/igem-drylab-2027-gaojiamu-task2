@@ -167,13 +167,16 @@ function closeGuide(focus=false) {
   guideTarget?.classList.remove("guide-target");
   guideTarget=null;
   guideStep=-1;
-  get("guide").hidden=true;
+  const card=get("guide"),scrollport=get("page-scroll");
+  const offset=card.parentElement===document.body ? scrollport.scrollTop : null;
+  card.hidden=true;
+  if(offset!==null) scrollTo({top:offset,behavior:"instant"});
   if(focus) get(get("guide").parentElement.id==="guide-dock" ? "structure-title" : "guide-open").focus({preventScroll:true});
 }
 
 function moveGuide(target) {
   cancelAnimationFrame(guideFrame);
-  const card=get("guide"),body=get("guide-body"),list=get("residues");
+  const scrollport=get("page-scroll"),body=get("guide-body"),list=get("residues");
   const r=target.getBoundingClientRect(),listFrom=list.scrollTop;
   let listTo=listFrom;
   if(list.contains(target)){
@@ -181,13 +184,12 @@ function moveGuide(target) {
     const desired=listFrom+r.top-box.top-Math.max(0,(box.height-r.height)/2);
     listTo=Math.max(0,Math.min(list.scrollHeight-list.clientHeight,desired));
   }
-  const narrow=innerWidth<760;
-  card.classList.toggle("guide-left",!narrow && r.left>innerWidth*.45);
-  const sharesRow=!narrow && r.width<innerWidth*.46;
-  const clearHeight=sharesRow ? innerHeight : Math.max(120,innerHeight-card.offsetHeight-25);
-  const topInView=Math.max(26,(clearHeight-Math.min(r.height,clearHeight-52))/2);
-  const from=scrollY;
-  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,from+r.top-(listTo-listFrom)-topInView));
+  const viewport=scrollport.getBoundingClientRect(),height=scrollport.clientHeight;
+  const padding=Math.min(26,height*.1);
+  const topInView=Math.max(padding,(height-r.height)/2);
+  const from=scrollport.scrollTop;
+  const to=Math.max(0,Math.min(scrollport.scrollHeight-height,
+    from+r.top-viewport.top-(listTo-listFrom)-topInView));
   function reveal(progress) {
     const amount=Math.max(0,Math.min(1,(progress-.18)/.64));
     body.style.opacity=.5+amount*.5;
@@ -204,7 +206,7 @@ function moveGuide(target) {
   const length=Math.max(Math.abs(to-from),Math.abs(listTo-listFrom));
   if(reducedMotion.matches || length<3) {
     list.scrollTop=listTo;
-    scrollTo({top:to,behavior:"instant"});
+    scrollport.scrollTo({top:to,behavior:"instant"});
     arrive();
     return;
   }
@@ -214,7 +216,7 @@ function moveGuide(target) {
     const progress=reducedMotion.matches ? 1 : Math.min(1,(now-start)/duration);
     const eased=progress*progress*(3-2*progress);
     if(listFrom!==listTo) list.scrollTop=listFrom+(listTo-listFrom)*eased;
-    scrollTo({top:from+(to-from)*eased,behavior:"instant"});
+    scrollport.scrollTo({top:from+(to-from)*eased,behavior:"instant"});
     reveal(eased);
     if(progress<1) guideFrame=requestAnimationFrame(tick);
     else arrive();
@@ -228,6 +230,8 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
     return;
   }
   const card=get("guide");
+  const enteringRail=move && (card.hidden || card.parentElement.id==="guide-dock");
+  const previousScroll=enteringRail ? scrollY : 0;
   if(inline && !move && card.parentElement.id!=="guide-dock") get("guide-dock").append(card);
   else if(move && card.parentElement.id==="guide-dock") {
     const focused=card.contains(document.activeElement) ? document.activeElement : null;
@@ -259,6 +263,7 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   get("guide-next").textContent=t(step===total-1 ? "完成引导" : "下一步");
   get("guide").hidden=false;
   if(move) {
+    if(enteringRail) get("page-scroll").scrollTo({top:previousScroll,behavior:"instant"});
     moveGuide(target);
     if(entering) get("guide-next").focus({preventScroll:true});
 
@@ -358,6 +363,9 @@ function installInteractions() {
     cancelAnimationFrame(guideFrame);
     guideArrival?.();
   },{passive:true});
+  window.addEventListener("resize",()=>{
+    if(guideTarget && get("guide").parentElement===document.body) moveGuide(guideTarget);
+  });
   get("guide-open").onclick=()=>showGuide(0,true,false);
   get("guide-skip").onclick=()=>closeGuide(true);
   get("guide-back").onclick=()=>{if(guideStep>0) showGuide(guideStep-1);};

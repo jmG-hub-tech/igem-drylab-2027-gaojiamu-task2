@@ -87,10 +87,15 @@ async function desktop(page) {
   assert.ok(await page.locator('#measure-title').evaluate(el=>el===document.activeElement));
   await page.evaluate(()=>scrollTo(0,0));
   await page.click('#guide-open');
-  assert.ok(await page.locator('body > #guide').isVisible(),
-    'floating guide must escape the workbench stage’s clipping and stacking context');
+  assert.ok(await page.locator('body > #guide').isVisible());
   for(let step=1;step<=7;step++){
     assert.equal(await page.locator('#guide-count').textContent(),step+' / 7');
+    assert.ok(await page.evaluate(()=>{
+      const pane=get('page-scroll').getBoundingClientRect(),guide=get('guide').getBoundingClientRect();
+      const next=get('guide-next'),button=next.getBoundingClientRect();
+      return pane.bottom<=guide.top && document.elementFromPoint(
+        (button.left+button.right)/2,(button.top+button.bottom)/2)===next;
+    }), 'guide remains separate and clickable at step '+step);
     assert.equal(await page.locator('.guide-target').count(),1);
     if(step<7) await page.click('#guide-next');
   }

@@ -81,6 +81,7 @@ function installStageTools() {
     if(stageIsFullscreen()){exitStageFullscreen();return;}
     if(fullscreenPending) return;
     fullscreenPending=true;
+    closeGuide();
     try {
       if(document.fullscreenEnabled && stage.requestFullscreen) {
         await stage.requestFullscreen();
