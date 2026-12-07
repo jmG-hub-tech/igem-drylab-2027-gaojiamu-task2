@@ -35,6 +35,19 @@ async function render(){
         return scene.getView();
       };
       const poses=[pose({},1.12,-20),pose(focus,1.28,-28),pose(focus,1.52,-52)];
+      // Keep the same chromophore oxygen in one screen position throughout the shot.
+      const anchor={x:660*.615,y:440*.465};
+      const basis=[{x:0,y:0,z:0},{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}];
+      function pinAnchor(view) {
+        scene.setView(view);
+        const rect=stage.getBoundingClientRect();
+        const p=scene.modelToScreen(b);
+        const [o,...axes]=scene.modelToScreen(basis);
+        const scale=axes.reduce((sum,axis)=>sum+(axis.x-o.x)**2,0);
+        const dx=rect.left+scrollX+anchor.x-p.x,dy=rect.top+scrollY+anchor.y-p.y;
+        axes.forEach((axis,i)=>{view[i]+=(dx*(axis.x-o.x)+dy*(axis.y-o.y))/scale;});
+        scene.setView(view);
+      }
       window.drawFrame=async i=>{
         const half=i<15?0:1;
         let u=(i-half*15)/15;
@@ -55,7 +68,7 @@ async function render(){
           scene.addCylinder({start,end:finish,radius:.044,color:0xfff6e6,dashed:true,dashLength:.17,gapLength:.14});
           for(const atom of [a,b]) scene.addSphere({center:toPoint(atom),radius:.29,color:0xfff6e6});
         }
-        scene.setView(v);
+        pinAnchor(v);
         scene.render();
         const rect=stage.getBoundingClientRect();
         return {

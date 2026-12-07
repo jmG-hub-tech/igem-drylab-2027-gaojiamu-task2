@@ -6,7 +6,7 @@ function refreshStoryCaption() {
 
 function installCoverMotion() {
   const stage=get("cover-turn"), button=get("cover-motion"), still=stage.previousElementSibling;
-  let cover, base, visible=false, paused=false, animation=0, last=0, time=0;
+  let cover, base, visible=false, paused=false, animation=0, last=0, time=0, arrival=-motionSettings.coverArrivalDelayMs, appliedDolly=0;
   let targetX=0,targetY=0,x=0,y=0;
   const figure=stage.closest(".study-figure");
   let magnification=1;
@@ -18,13 +18,17 @@ function installCoverMotion() {
     magnification=next;
     base=cover.getView().slice(0,4);
     // Remove the current dolly offset so resizes never accumulate a zoom change.
-    base[3]-=dolly(time);
+    base[3]-=appliedDolly;
     cover.render();
   }
   const size=new ResizeObserver(fitCover);
   const compactCover=matchMedia("(max-width: 740px), (pointer:coarse)");
   const orbit=2*Math.PI/motionSettings.orbitSeconds;
-  const dolly=elapsed=>motionSettings.dollyDepth*(1-Math.cos(elapsed*orbit));
+  function dolly(elapsed) {
+    const progress=Math.max(0,Math.min(1,arrival/motionSettings.coverArrivalMs));
+    const approach=-motionSettings.coverTravel*(1-progress)**3;
+    return approach+motionSettings.dollyDepth*(1-Math.cos(elapsed*orbit));
+  }
   function step(now) {
     if(last && compactCover.matches && now-last<motionSettings.mobileFrameMs) {
       animation=requestAnimationFrame(step);
@@ -32,7 +36,8 @@ function installCoverMotion() {
     }
     const dt=last ? Math.min((now-last)/1000,.065) : 0;
     last=now;
-    time+=dt;
+    arrival+=dt*1000;
+    if(arrival>motionSettings.coverArrivalMs) time+=dt;
     if(pointer) {
       const box=figure.getBoundingClientRect();
       targetX=Math.max(-1,Math.min(1,2*(pointer[0]-box.left)/box.width-1));
@@ -51,7 +56,7 @@ function installCoverMotion() {
       .multiply(new $3Dmol.Quaternion(Math.sin(pitch),0,0,Math.cos(pitch)))
       .multiply(new $3Dmol.Quaternion(0,0,Math.sin(bank),Math.cos(bank)))
       .multiply(homeRotation).normalize();
-    cover.setView([base[0],base[1],base[2],base[3]+dolly(time),q.x,q.y,q.z,q.w]);
+    cover.setView([base[0],base[1],base[2],base[3]+(appliedDolly=dolly(time)),q.x,q.y,q.z,q.w]);
     animation=requestAnimationFrame(step);
   }
   let homeRotation;
@@ -81,6 +86,7 @@ function installCoverMotion() {
         homeRotation=new $3Dmol.Quaternion(...gfp.rotation);
         cover.setView([...cover.getView().slice(0,4),...gfp.rotation]);
         fitCover();
+        cover.setView([...base.slice(0,3),base[3]+(appliedDolly=dolly(0)),...gfp.rotation]);
       } catch {
         stage.hidden=true;
         observer.disconnect();
@@ -162,7 +168,7 @@ function installStory() {
       notes.forEach((note,i)=>note.classList.toggle("current",i===chapter));
       refreshStoryCaption();
     }
-    const phase=reducedMotion.matches ? chapter*15 : position*15;
+    const phase=reducedMotion.matches ? chapter*15 : Math.min(30,15*(segment===0 ? progress : 1+progress/.84));
     const lower=Math.floor(phase), upper=Math.min(30,lower+1), blend=phase-lower;
     paintLayer(layers[0],lower);
     if(blend) paintLayer(layers[1],upper);
@@ -187,6 +193,14 @@ function installStory() {
   const resize=new ResizeObserver(refreshLayout);
   resize.observe(story);
   notes.forEach(note=>resize.observe(note));
+  let preloaded=false;
+  const prepareFrames=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting || preloaded) return;
+    preloaded=true;
+    media.sheets.forEach(src=>{const preload=new Image();preload.src=src;});
+    prepareFrames.disconnect();
+  },{rootMargin:"180px"});
+  prepareFrames.observe(story);
   const observer=new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
     centers=null;

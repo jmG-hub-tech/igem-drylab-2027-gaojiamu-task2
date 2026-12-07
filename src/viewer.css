@@ -354,18 +354,16 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   :is(.collection .atlas-card,.study-row){transition:transform .36s cubic-bezier(.2,.75,.25,1),box-shadow .36s,border-color .24s}
   .atlas-card .card-bottom b{transition:transform .3s cubic-bezier(.2,.75,.25,1)}
   :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button){transition:transform .28s cubic-bezier(.22,.8,.25,1),box-shadow .28s,background-color .2s,border-color .2s}
-  :is(.atlas-card,.study-row,#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button):active{transform:translateY(1px) scale(.98)}
+  :is(.study-row,#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button):active{transform:translateY(1px) scale(.98)}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   :is(.atlas-card,.study-row){position:relative}
-  :is(.atlas-card,.study-row)::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;background:radial-gradient(ellipse at var(--spot-x,50%) var(--spot-y,35%),#829efa38 0%,transparent 58%);transition:opacity .3s}
-  :is(.atlas-card,.study-row):hover::after{opacity:1}
-  .collection .atlas-card:hover{z-index:1;transform:perspective(850px) translateY(var(--card-lift)) scale(var(--card-hover-scale)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));box-shadow:0 17px 36px #12264b34}
-  .atlas-card:hover .card-bottom b{transform:translateX(4px)}
+  .study-row::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;background:radial-gradient(ellipse at var(--spot-x,50%) var(--spot-y,35%),#829efa38 0%,transparent 58%);transition:opacity .3s}
+  .study-row:hover::after{opacity:1}
   .study-row:hover{transform:translateY(-2px) scale(1.012);box-shadow:0 10px 28px #35487829}
   :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button):hover{transform:translateY(-2px) scale(1.035);box-shadow:0 5px 13px #11253c29}
 }
-:root{--scene-enter-ms:560ms;--scene-exit-ms:420ms;--card-hover-scale:1.025;--card-lift:-5px}
+:root{--scene-enter-ms:560ms;--scene-exit-ms:420ms;}
 .study{--back-depth:0px;--front-depth:0px}
 .cover-grid{position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle,#d5ddff40 1px,transparent 1.5px) 0 0/24px 24px;mask-image:radial-gradient(ellipse at 75% 28%,#000 0%,transparent 67%);transform:translateY(var(--back-depth))}
 .cover-orbit{position:absolute;width:min(77%,365px);aspect-ratio:1;left:50%;top:45%;translate:-50% -50%;border:1px solid #ced8ff36;border-radius:50%;pointer-events:none;transform:translateY(calc(var(--back-depth) * .72))}
@@ -569,3 +567,16 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
 [data-theme=dark] #lab #pair-line,[data-theme=dark] #lab #end-b{stroke:var(--focus-amber)}
 [data-theme=dark] #lab #callout rect{stroke:var(--focus-edge)}
 [data-theme=dark] #lab #callout text:first-of-type{fill:var(--focus-amber)}
+/* Move the picture inside a fixed hit area, with enough overscan for the spring. */
+.card-media{display:block;position:relative;overflow:hidden;aspect-ratio:1.6;background:#112d32}
+.card-media img{width:calc(100% + 16px);height:calc(100% + 14px);max-width:none;aspect-ratio:auto;position:absolute;inset:-7px auto auto -8px;object-fit:cover;transform:translate(var(--media-x,0px),var(--media-y,0px)) scale(var(--media-scale,1))}
+.card-arrow{display:inline-block;margin-inline-start:3px;color:var(--structure-accent);transition:opacity .2s,translate .24s}
+.atlas-card:active{background:color-mix(in srgb,var(--structure-accent) 13%,var(--paper));border-color:var(--structure-accent)}
+@media(max-width:850px){.atlas-card .card-media{grid-row:span 2;height:100%;aspect-ratio:auto}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .atlas-card .card-arrow{opacity:.38;translate:-4px 0}
+  .atlas-card:is(:hover,:focus-visible) .card-arrow{opacity:1;translate:0 0}
+}
+.story-notes article:last-child{min-height:64svh}
+.story-notes article.current .story-code{color:#546cad}
+[data-theme=dark] .story-notes article.current .story-code{color:#bacaff}

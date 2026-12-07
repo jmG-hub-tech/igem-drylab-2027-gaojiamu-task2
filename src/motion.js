@@ -3,6 +3,7 @@ const motionSettings=Object.freeze({
   revealMs:620, staggerMs:70, glyphDelayMs:48, revealRise:16, countMs:760,
   backdropTravel:22, modelTravel:48, tiltDegrees:4,
   orbitSeconds:19, coverSweep:0.45, pointerYaw:0.19, dollyDepth:2.2,
+  coverArrivalDelayMs:155, coverArrivalMs:950, coverTravel:17,
   mobileFrameMs:31, fallbackOutMs:145, fallbackInMs:310
 });
 
@@ -37,7 +38,12 @@ function changeScene(atlas, apply=()=>{}, force=false) {
   sceneAnimating=true;
   root.dataset.scene=switching ? (atlas ? "back" : "forward") : "structure";
   if(document.startViewTransition) {
-    sceneTransition=document.startViewTransition(commit);
+    sceneTransition=document.startViewTransition(()=>{
+      commit();
+      // The live canvas already has its new geometry. Let the browser finish the
+      // layout before the native transition captures the incoming snapshot.
+      if(version===sceneVersion) void document.querySelector("main").offsetHeight;
+    });
     sceneTransition.ready.catch(()=>{});
     sceneTransition.finished.then(finish,finish);
     return;
@@ -61,6 +67,7 @@ function installPageMotion() {
   const intro=".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench,.study-figure,.study-data-heading,.study-row";
   const story=".story-heading .meta,.title-line,.story-plate,.story-notes article,.collection-lede,.atlas-card";
   const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
+  installCardMotion();
   const progress=get("page-progress");
   const played=new WeakSet();
   const active=new Map();
@@ -73,13 +80,15 @@ function installPageMotion() {
       if(!isIntersecting || played.has(target)) continue;
       played.add(target);
       observer.unobserve(target);
-      if(reducedMotion.matches || target.contains(document.activeElement)) continue;
+      if(reducedMotion.matches || target.contains(document.activeElement) || target.closest(":focus")) continue;
       const stable=target.matches(".story-plate,.story-notes article,"+bench);
       const siblings=target.parentElement.children;
       const order=target.matches(".atlas-card,.study-row")
         ? Array.prototype.indexOf.call(siblings,target)
         : [...target.closest(".study")?.querySelectorAll(".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench") ?? []].indexOf(target);
-      const stagger=Math.max(0,order)*motionSettings.staggerMs;
+      const stagger=target.matches(".study-figure") ? motionSettings.coverArrivalDelayMs
+        : target.matches(".study-data-heading,.study-row") ? 440+Math.max(0,order)*motionSettings.staggerMs
+        : Math.max(0,order)*motionSettings.staggerMs;
       const start={opacity:.24};
       const end={opacity:1};
       if(!stable) {
@@ -115,14 +124,12 @@ function installPageMotion() {
     if(!pendingPointer) pendingPointer=requestAnimationFrame(()=>{
       pendingPointer=0;
       const {target,clientX,clientY}=pointerEvent;
-      const tile=target.closest(".atlas-card,.study-row");
+      const tile=target.closest(".study-row");
       if(!tile?.isConnected || !tile.matches(":hover")) return;
       const box=tile.getBoundingClientRect();
       const x=(clientX-box.left)/box.width,y=(clientY-box.top)/box.height;
       tile.style.setProperty("--spot-x",x*100+"%");
       tile.style.setProperty("--spot-y",y*100+"%");
-      tile.style.setProperty("--tilt-x",(0.5-y)*motionSettings.tiltDegrees+"deg");
-      tile.style.setProperty("--tilt-y",(x-0.5)*motionSettings.tiltDegrees+"deg");
     });
   },{passive:true});
   const countText=get("collection-total").firstElementChild;
@@ -175,4 +182,76 @@ function installPageMotion() {
   addEventListener("resize",schedule);
   new ResizeObserver(schedule).observe(document.querySelector("main"));
   syncProgress();
+}
+
+// The frame is also the click target. Only its clipped picture follows the pointer.
+function installCardMotion() {
+  const grid=get("cards");
+  const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
+  const tracks=new Map();
+  let hovered=null,input=null,frame=0,previous=0;
+  const active=()=>finePointer.matches && !reducedMotion.matches && !document.hidden && !get("atlas").hidden;
+  function reset() {
+    cancelAnimationFrame(frame);
+    for(const tile of tracks.keys()) for(const prop of ["--media-x","--media-y","--media-scale"]) tile.style.removeProperty(prop);
+    tracks.clear();hovered=input=null;frame=previous=0;
+  }
+  function tick(now) {
+    frame=0;
+    if(!active()){reset();return;}
+    const dt=previous ? Math.min(.04,(now-previous)/1000) : 1/60;
+    previous=now;
+    if(input) {
+      const tile=input.target.closest(".atlas-card");
+      hovered=tile?.isConnected && tile.matches(":hover") ? tile : null;
+      if(hovered){
+        const box=hovered.getBoundingClientRect();
+        const clamp=v=>Math.max(-1,Math.min(1,v));
+        const state=tracks.get(hovered) ?? {position:[0,0,0],velocity:[0,0,0],goal:[0,0,0]};
+        const x=clamp((input.clientX-box.left)/box.width*2-1);
+        const y=clamp((input.clientY-box.top)/box.height*2-1);
+        state.goal=[6*x,5*y,2.5];
+        tracks.set(hovered,state);
+      }
+      input=null;
+    }
+    let moving=false;
+    for(const [tile,{position,velocity,goal}] of tracks) {
+      const target=tile===hovered ? goal : [0,0,0];
+      let unsettled=false;
+      // Small integration steps keep the damped spring stable when a frame arrives late.
+      const steps=Math.ceil(dt/.008),h=dt/steps;
+      for(let i=0;i<3;i++){
+        for(let step=0;step<steps;step++){
+          velocity[i]+=((target[i]-position[i])*435-33*velocity[i])*h;
+          position[i]+=velocity[i]*h;
+        }
+        if(Math.abs(position[i]-target[i])<.025 && Math.abs(velocity[i])<.12) {
+          position[i]=target[i];velocity[i]=0;
+        } else unsettled=true;
+      }
+      tile.style.setProperty("--media-x",position[0].toFixed(2)+"px");
+      tile.style.setProperty("--media-y",position[1].toFixed(2)+"px");
+      tile.style.setProperty("--media-scale",(1+position[2]/100).toFixed(4));
+      if(unsettled) moving=true;
+      else if(tile!==hovered) tracks.delete(tile);
+    }
+    if(moving) frame=requestAnimationFrame(tick);
+    else previous=0;
+  }
+  function schedule(){if(!frame) frame=requestAnimationFrame(tick);}
+  grid.addEventListener("pointermove",event=>{
+    if(event.pointerType==="mouse" && active()){input=event;schedule();}
+  },{passive:true});
+  grid.addEventListener("pointerleave",()=>{hovered=input=null;schedule();});
+  grid.addEventListener("pointerout",event=>{
+    const tile=event.target.closest(".atlas-card");
+    if(tile===hovered && !tile?.contains(event.relatedTarget)){hovered=input=null;schedule();}
+  });
+  // A wheel gesture can move a tile away even while the pointer is stationary.
+  addEventListener("scroll",()=>{if(hovered && !hovered.matches(":hover")){hovered=input=null;schedule();}},{passive:true});
+  reducedMotion.addEventListener("change",reset);
+  finePointer.addEventListener("change",reset);
+  document.addEventListener("visibilitychange",reset);
+  new MutationObserver(reset).observe(grid,{childList:true});
 }

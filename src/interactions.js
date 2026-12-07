@@ -150,7 +150,7 @@ function positionHover() {
   probe.classList.toggle("below",y<32);
 }
 
-let guideStep=-1,guideTarget=null,guideFrame=0;
+let guideStep=-1,guideTarget=null,guideFrame=0,guideArrival=null;
 const guideSteps=[
   ["stage-tools", "切换视角", "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。"],
   ["search", "找残基、看标签", "在搜索框输入残基名或编号。双链结构还可以按链筛选；打开三维标签后，图中会标出当前可见的残基。"],
@@ -163,7 +163,7 @@ const guideSteps=[
 
 function closeGuide(focus=false) {
   if(guideStep<0) return;
-  cancelAnimationFrame(guideFrame);
+  cancelAnimationFrame(guideFrame);guideArrival=null;
   guideTarget?.classList.remove("guide-target");
   guideTarget=null;
   guideStep=-1;
@@ -173,30 +173,51 @@ function closeGuide(focus=false) {
 
 function moveGuide(target) {
   cancelAnimationFrame(guideFrame);
-  const card=get("guide");
-  const list=get("residues");
+  const card=get("guide"),body=get("guide-body"),list=get("residues");
+  const r=target.getBoundingClientRect(),listFrom=list.scrollTop;
+  let listTo=listFrom;
   if(list.contains(target)){
-    const item=target.getBoundingClientRect(), box=list.getBoundingClientRect();
-    list.scrollTop+=item.top-box.top-Math.max(0,(box.height-item.height)/2);
+    const box=list.getBoundingClientRect();
+    const desired=listFrom+r.top-box.top-Math.max(0,(box.height-r.height)/2);
+    listTo=Math.max(0,Math.min(list.scrollHeight-list.clientHeight,desired));
   }
-  const r=target.getBoundingClientRect();
   const narrow=innerWidth<760;
   card.classList.toggle("guide-left",!narrow && r.left>innerWidth*.45);
   const sharesRow=!narrow && r.width<innerWidth*.46;
   const clearHeight=sharesRow ? innerHeight : Math.max(120,innerHeight-card.offsetHeight-25);
   const topInView=Math.max(26,(clearHeight-Math.min(r.height,clearHeight-52))/2);
   const from=scrollY;
-  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,from+r.top-topInView));
-  if(reducedMotion.matches || Math.abs(to-from)<3) {
+  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,from+r.top-(listTo-listFrom)-topInView));
+  function reveal(progress) {
+    const amount=Math.max(0,Math.min(1,(progress-.18)/.64));
+    body.style.opacity=.5+amount*.5;
+    body.style.translate="0 "+6*(1-amount)+"px";
+    if(progress>=.54) target.classList.add("guide-target");
+  }
+  function arrive() {
+    body.style.removeProperty("opacity");
+    body.style.removeProperty("translate");
+    target.classList.add("guide-target");
+    guideArrival=null;
+  }
+  guideArrival=arrive;
+  const length=Math.max(Math.abs(to-from),Math.abs(listTo-listFrom));
+  if(reducedMotion.matches || length<3) {
+    list.scrollTop=listTo;
     scrollTo({top:to,behavior:"instant"});
+    arrive();
     return;
   }
-  const start=performance.now(),duration=Math.min(640,Math.max(330,Math.abs(to-from)*.44));
+  reveal(0);
+  const start=performance.now(),duration=Math.min(640,Math.max(330,length*.44));
   function tick(now) {
-    const p=reducedMotion.matches ? 1 : Math.min(1,(now-start)/duration);
-    const ease=p*p*(3-2*p);
-    scrollTo({top:from+(to-from)*ease,behavior:"instant"});
-    if(p<1) guideFrame=requestAnimationFrame(tick);
+    const progress=reducedMotion.matches ? 1 : Math.min(1,(now-start)/duration);
+    const eased=progress*progress*(3-2*progress);
+    if(listFrom!==listTo) list.scrollTop=listFrom+(listTo-listFrom)*eased;
+    scrollTo({top:from+(to-from)*eased,behavior:"instant"});
+    reveal(eased);
+    if(progress<1) guideFrame=requestAnimationFrame(tick);
+    else arrive();
   }
   guideFrame=requestAnimationFrame(tick);
 }
@@ -215,7 +236,7 @@ function showGuide(step=0,move=true) {
   if(id==="layer-panel") target.open=true;
   guideTarget?.classList.remove("guide-target");
   guideTarget=target;
-  target.classList.add("guide-target");
+  if(!move) target.classList.add("guide-target");
   const entering=guideStep<0;
   guideStep=step;
   const total=guideSteps.length;
@@ -233,10 +254,7 @@ function showGuide(step=0,move=true) {
   if(move) {
     moveGuide(target);
     if(entering) get("guide-next").focus({preventScroll:true});
-    const body=get("guide-body");
-    for(const animation of body.getAnimations()) animation.cancel();
-    if(!reducedMotion.matches) body.animate([{opacity:.32,translate:"0 6px"},{opacity:1,translate:"0 0"}],
-        {duration:270,easing:"ease-out"});
+
   }
 }
 
@@ -316,7 +334,10 @@ function installInteractions() {
   window.addEventListener("pointerup",()=>{if(!cameraFrame && !get("lab").hidden) syncAddress();});
   window.addEventListener("pagehide",()=>{if(addressTimer && !cameraFrame) syncAddress();});
   window.addEventListener("hashchange",()=>{closeGuide();openAddress();});
-  for(const input of ["wheel","touchstart"]) window.addEventListener(input,()=>cancelAnimationFrame(guideFrame),{passive:true});
+  for(const input of ["wheel","touchstart"]) window.addEventListener(input,()=>{
+    cancelAnimationFrame(guideFrame);
+    guideArrival?.();
+  },{passive:true});
   get("guide-open").onclick=()=>showGuide();
   get("guide-skip").onclick=()=>closeGuide(true);
   get("guide-back").onclick=()=>{if(guideStep>0) showGuide(guideStep-1);};
