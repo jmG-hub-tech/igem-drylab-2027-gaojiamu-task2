@@ -14,6 +14,7 @@ let veilAnimation;
 
 function changeScene(atlas, apply=()=>{}, force=false) {
   const switching=get("lab").hidden!==atlas;
+  const enteringWorkbench=!atlas && (switching || !config);
   const version=++sceneVersion;
   sceneTransition?.skipTransition();
   veilAnimation?.cancel();
@@ -24,6 +25,10 @@ function changeScene(atlas, apply=()=>{}, force=false) {
     navigate(atlas);
     if(switching) scrollTo({top:0,behavior:"instant"});
     apply();
+    if(enteringWorkbench && guideStep<0 && config) {
+      showGuide(0,false,true);
+      projectAnnotation();
+    }
   }
   function finish() {
     if(version!==sceneVersion) return;

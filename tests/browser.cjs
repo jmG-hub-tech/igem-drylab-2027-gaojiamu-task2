@@ -38,6 +38,9 @@ async function scrollStory(page) {
   assert.match(await page.locator('#story-title').innerText(),/Where does 2.666 Å come from/);
   await page.click('#story-measure');
   assert.match(await page.locator('#reading').innerText(),/2\.666/);
+  assert.ok(await page.locator('#guide-dock #guide').isVisible());
+  assert.equal(await page.locator('#guide-count').textContent(),'1 / 7');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'structure-title');
   assert.deepEqual(await page.evaluate(()=>endpoints.map(a=>[a.resn,a.resi,a.atom])),
     [['THR',203,'OG1'],['CRO',66,'OH']]);
   await page.goBack();

@@ -523,7 +523,23 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 @media(max-width:759px){
   #guide,#guide.guide-left{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));width:auto}
 }
-body:has(#guide:not([hidden])) main{padding-bottom:230px}
+body:has(#guide:not([hidden])):not(:has(#guide-dock #guide:not([hidden]))) main{padding-bottom:230px}
+#guide-dock #guide{position:static;inset:auto;width:auto;box-shadow:none;margin:0 0 14px}
+@media(min-width:760px){
+  #guide-dock #guide:not([hidden]){display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:5px 18px;align-items:center;padding:10px 15px}
+  #guide-dock .guide-head{grid-area:1/1;flex-wrap:wrap;justify-content:flex-start;gap:3px}
+  #guide-dock #guide-progress{grid-area:2/1;align-self:start}
+  #guide-dock #guide-body{grid-area:1/2/3/3}
+  #guide-dock #guide h2{margin:0 0 2px}
+  #guide-dock #guide p{margin:0}
+  #guide-dock .guide-actions{grid-area:1/3/3/4}
+}
+@media(max-width:759px){
+  #guide-dock #guide{padding:9px 12px}
+  #guide-dock #guide h2{margin:5px 0 2px}
+  #guide-dock #guide p{margin:0 0 6px}
+  #guide-dock #guide-back,#guide-dock #guide-next{min-height:34px}
+}
 #lab input[type=checkbox]{accent-color:#5275c7}
 /* The title keeps its accessible Å. Only the decorative ring moves. */
 .study h1 .title-digits .angstrom{position:relative;letter-spacing:0;margin-inline-end:-.045em}
@@ -714,6 +730,7 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
     </section>
   </section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title" tabindex="-1"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
+  <div id="guide-dock"></div>
   <section id="boundary-compare" aria-labelledby="compare-title" hidden>
     <h2 id="compare-title">同一视角比较 5 Å 两侧</h2>
     <div id="compare-options" role="group" aria-labelledby="compare-title"></div>
@@ -1601,7 +1618,7 @@ function closeGuide(focus=false) {
   guideTarget=null;
   guideStep=-1;
   get("guide").hidden=true;
-  if(focus) get("guide-open").focus({preventScroll:true});
+  if(focus) get(get("guide").parentElement.id==="guide-dock" ? "structure-title" : "guide-open").focus({preventScroll:true});
 }
 
 function moveGuide(target) {
@@ -1655,10 +1672,17 @@ function moveGuide(target) {
   guideFrame=requestAnimationFrame(tick);
 }
 
-function showGuide(step=0,move=true) {
+function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guide-dock") {
   if(get("lab").hidden) {
     changeScene(false,()=>{syncAddress("push");showGuide(step);});
     return;
+  }
+  const card=get("guide");
+  if(inline && !move && card.parentElement.id!=="guide-dock") get("guide-dock").append(card);
+  else if(move && card.parentElement.id==="guide-dock") {
+    const focused=card.contains(document.activeElement) ? document.activeElement : null;
+    get("shortcut-help").before(card);
+    focused?.focus({preventScroll:true});
   }
   const chosen={"1M17":"A.769","1EMA":"A.203","1BRS":"D.39"}[code];
   const row=contacts.find(r=>residueId(r.residueAtom)===chosen);
@@ -1784,7 +1808,7 @@ function installInteractions() {
     cancelAnimationFrame(guideFrame);
     guideArrival?.();
   },{passive:true});
-  get("guide-open").onclick=()=>showGuide();
+  get("guide-open").onclick=()=>showGuide(0,true,false);
   get("guide-skip").onclick=()=>closeGuide(true);
   get("guide-back").onclick=()=>{if(guideStep>0) showGuide(guideStep-1);};
   get("guide-next").onclick=()=>{
@@ -1946,6 +1970,7 @@ let veilAnimation;
 
 function changeScene(atlas, apply=()=>{}, force=false) {
   const switching=get("lab").hidden!==atlas;
+  const enteringWorkbench=!atlas && (switching || !config);
   const version=++sceneVersion;
   sceneTransition?.skipTransition();
   veilAnimation?.cancel();
@@ -1956,6 +1981,10 @@ function changeScene(atlas, apply=()=>{}, force=false) {
     navigate(atlas);
     if(switching) scrollTo({top:0,behavior:"instant"});
     apply();
+    if(enteringWorkbench && guideStep<0 && config) {
+      showGuide(0,false,true);
+      projectAnnotation();
+    }
   }
   function finish() {
     if(version!==sceneVersion) return;

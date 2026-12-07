@@ -168,7 +168,7 @@ function closeGuide(focus=false) {
   guideTarget=null;
   guideStep=-1;
   get("guide").hidden=true;
-  if(focus) get("guide-open").focus({preventScroll:true});
+  if(focus) get(get("guide").parentElement.id==="guide-dock" ? "structure-title" : "guide-open").focus({preventScroll:true});
 }
 
 function moveGuide(target) {
@@ -222,10 +222,17 @@ function moveGuide(target) {
   guideFrame=requestAnimationFrame(tick);
 }
 
-function showGuide(step=0,move=true) {
+function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guide-dock") {
   if(get("lab").hidden) {
     changeScene(false,()=>{syncAddress("push");showGuide(step);});
     return;
+  }
+  const card=get("guide");
+  if(inline && !move && card.parentElement.id!=="guide-dock") get("guide-dock").append(card);
+  else if(move && card.parentElement.id==="guide-dock") {
+    const focused=card.contains(document.activeElement) ? document.activeElement : null;
+    get("shortcut-help").before(card);
+    focused?.focus({preventScroll:true});
   }
   const chosen={"1M17":"A.769","1EMA":"A.203","1BRS":"D.39"}[code];
   const row=contacts.find(r=>residueId(r.residueAtom)===chosen);
@@ -351,7 +358,7 @@ function installInteractions() {
     cancelAnimationFrame(guideFrame);
     guideArrival?.();
   },{passive:true});
-  get("guide-open").onclick=()=>showGuide();
+  get("guide-open").onclick=()=>showGuide(0,true,false);
   get("guide-skip").onclick=()=>closeGuide(true);
   get("guide-back").onclick=()=>{if(guideStep>0) showGuide(guideStep-1);};
   get("guide-next").onclick=()=>{
