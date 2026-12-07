@@ -522,6 +522,13 @@ body:has(> #guide:not([hidden])) > #page-scroll{
   background:#fff9e9;box-shadow:0 0 0 1px #e3a82046;
   transform-origin:center
 }
+@media(prefers-reduced-motion:no-preference){
+  #guide:not([hidden]){animation:guide-breathe 2.2s ease-in-out infinite}
+}
+@keyframes guide-breathe{
+  0%,8%,92%,100%{scale:1}
+  50%{scale:.972 .94}
+}
 [data-theme=dark] #guide{
   --guide-gold:#ffe375;--guide-track:#49402d;
   border-color:var(--guide-yellow);background:#1d2536;box-shadow:0 0 0 1px #ffda4330
@@ -1775,23 +1782,9 @@ const guideSteps=[
   ["boundary", "理解 5 Å 的入选线", "入选卡片显示阈值内最靠近 5 Å 的残基，未入选卡片显示阈值外最近的残基。距离按原始精度判断，屏幕读数四舍五入到三位小数。"]
 ];
 
-let guidePulse;
-
-function pulseGuide(card) {
-  guidePulse?.cancel();
-  if(reducedMotion.matches) return;
-  guidePulse=card.animate([
-    {scale:".963 .925"},
-    {scale:"1",offset:.62},
-    {scale:".994 .987",offset:.82},
-    {scale:"1"}
-  ],{duration:480,easing:"cubic-bezier(.2,.7,.28,1)"});
-}
-
 function closeGuide(focus=false) {
   if(guideStep<0) return;
   cancelAnimationFrame(guideFrame);guideArrival=null;
-  guidePulse?.cancel();
   guideTarget?.classList.remove("guide-target");
   guideTarget=null;
   guideStep=-1;
@@ -1876,7 +1869,7 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   guideTarget?.classList.remove("guide-target");
   guideTarget=target;
   if(!move) target.classList.add("guide-target");
-  const entering=guideStep<0, changed=step!==guideStep;
+  const entering=guideStep<0;
   guideStep=step;
   const total=guideSteps.length;
   get("guide-count").textContent=(step+1)+" / "+total;
@@ -1890,14 +1883,6 @@ function showGuide(step=0,move=true,inline=get("guide").parentElement.id==="guid
   get("guide-back").disabled=step===0;
   get("guide-next").textContent=t(step===total-1 ? "完成引导" : "下一步");
   card.hidden=false;
-  if(changed) {
-    // Start the pulse on the live card when a scene transition is using snapshots.
-    const transition=sceneAnimating ? sceneTransition : null;
-    if(transition) transition.finished.then(()=>{
-      if(guideStep===step && !card.hidden) pulseGuide(card);
-    },()=>{});
-    else pulseGuide(card);
-  }
   if(move) {
     if(enteringRail) get("page-scroll").scrollTo({top:previousScroll,behavior:"instant"});
     moveGuide(target);
@@ -1999,9 +1984,6 @@ function installInteractions() {
     cancelAnimationFrame(guideFrame);
     guideArrival?.();
   },{passive:true});
-  reducedMotion.addEventListener("change",()=>{
-    if(reducedMotion.matches) guidePulse?.cancel();
-  });
   window.addEventListener("resize",()=>{
     if(guideTarget && get("guide").parentElement===document.body) moveGuide(guideTarget);
   });

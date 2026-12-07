@@ -513,6 +513,13 @@ body:has(> #guide:not([hidden])) > #page-scroll{
   background:#fff9e9;box-shadow:0 0 0 1px #e3a82046;
   transform-origin:center
 }
+@media(prefers-reduced-motion:no-preference){
+  #guide:not([hidden]){animation:guide-breathe 2.2s ease-in-out infinite}
+}
+@keyframes guide-breathe{
+  0%,8%,92%,100%{scale:1}
+  50%{scale:.972 .94}
+}
 [data-theme=dark] #guide{
   --guide-gold:#ffe375;--guide-track:#49402d;
   border-color:var(--guide-yellow);background:#1d2536;box-shadow:0 0 0 1px #ffda4330
