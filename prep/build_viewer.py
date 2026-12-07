@@ -53,6 +53,7 @@ for key, value in {
     "__DATA__": json.dumps(payload,separators=(",",":")),
     "__LICENSE__": (lib / "LICENSE").read_text("utf-8"),
     "__LIBRARY__": (lib / "build/3Dmol-min.js").read_text("utf-8"),
+    "__MOTION__": (src / "motion.js").read_text("utf-8"),
     "__STORY__": (src / "story.js").read_text("utf-8"),
     "__GFP_COVER__": "data:image/webp;base64," + base64.b64encode((src / "previews/1EMA-cover.webp").read_bytes()).decode(),
     "__STORY_MEDIA__": json.dumps({

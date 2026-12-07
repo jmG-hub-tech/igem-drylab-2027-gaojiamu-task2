@@ -487,6 +487,7 @@ function start() {
   installInstruments();
   installInteractions();
   installStory();
+  installPageMotion();
   if(!location.hash || location.hash==="#atlas") {
     loadStructure("1M17",{keepAddress:true});
     navigate(true);

@@ -10,6 +10,7 @@
   <style>__CSS__</style>
 </head>
 <body class="starting">
+<div id="page-progress" aria-hidden="true"></div>
 <header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
   <section id="startup-preview" aria-labelledby="startup-title">
@@ -24,7 +25,7 @@
         <p class="study-meta">1EMA / GFP · CRO 66</p>
         <h1 id="study-title">5 Å 的分界线</h1>
         <p>LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。一个在 5 Å 以内，一个在外。</p>
-        <button id="story-start" aria-controls="field-story">往里看 <span aria-hidden="true">↓</span></button>
+        <button id="story-start" aria-controls="field-story">往里看 <span class="story-arrow" aria-hidden="true">↓</span></button>
         <button id="study-workbench">在模型中查看 GFP <span aria-hidden="true">↗</span></button>
       </div>
       <figure class="study-figure">
@@ -47,6 +48,7 @@
         <figure class="story-plate">
           <script type="application/json" id="story-media">__STORY_MEDIA__</script>
           <div class="story-film" role="img" aria-label="根据 1EMA 晶体坐标绘制的 GFP 骨架、发色团和最近原子对">
+            <div class="story-image" aria-hidden="true"></div><div class="story-image" aria-hidden="true"></div>
             <svg class="story-labels" viewBox="0 0 660 440" aria-hidden="true" hidden>
               <g><path></path><text text-anchor="end">THR 203 · OG1</text></g>
               <g><path></path><text>CRO 66 · OH</text></g>
@@ -65,9 +67,11 @@
         </div>
       </div>
     </section>
+    <section class="collection" aria-labelledby="collection-title">
     <h2 class="collection-heading" id="collection-title" tabindex="-1">结构图录</h2>
     <p class="collection-lede">同一把 5 Å 的尺子，也能用来查看厄洛替尼周围的口袋，以及两条蛋白质链相接的地方。选一个结构，看看最近的原子对落在哪里。</p>
     <div id="cards"></div>
+    </section>
   </section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title" tabindex="-1"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
   <section id="boundary-compare" aria-labelledby="compare-title" hidden>
@@ -139,6 +143,7 @@
 <script>__LOCALE__</script>
 <script>__INSTRUMENTS__</script>
 <script>__INTERACTIONS__</script>
+<script>__MOTION__</script>
 <script>__STORY__</script>
 <script>__APP__</script>
 </body></html>
