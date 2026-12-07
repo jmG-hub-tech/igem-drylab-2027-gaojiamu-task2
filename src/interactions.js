@@ -268,10 +268,23 @@ function installTheme() {
     document.documentElement.dataset.theme=dark ? "dark" : "light";
     get("theme-toggle").setAttribute("aria-pressed",String(dark));
   };
+  let themeTransition,themeVersion=0;
   get("theme-toggle").onclick=()=>{
-    preference=document.documentElement.dataset.theme==="dark" ? "light" : "dark";
+    const root=document.documentElement;
+    preference=(preference ?? root.dataset.theme)==="dark" ? "light" : "dark";
     try {localStorage.setItem("binding-atlas.theme",preference);} catch {}
-    apply();
+    const request=++themeVersion;
+    themeTransition?.skipTransition();
+    if(reducedMotion.matches || !document.startViewTransition || sceneAnimating || document.hidden) {
+      delete root.dataset.themeTransition;
+      apply();
+      return;
+    }
+    root.dataset.themeTransition="";
+    themeTransition=document.startViewTransition(()=>{if(request===themeVersion) apply();});
+    themeTransition.ready.catch(()=>{});
+    const finish=()=>{if(request===themeVersion) delete root.dataset.themeTransition;};
+    themeTransition.finished.then(finish,finish);
   };
   system.addEventListener("change",apply);
   apply();

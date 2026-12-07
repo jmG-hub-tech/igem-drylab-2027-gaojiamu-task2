@@ -24,6 +24,7 @@ function installCoverMotion() {
   const size=new ResizeObserver(fitCover);
   const compactCover=matchMedia("(max-width: 740px), (pointer:coarse)");
   const orbit=2*Math.PI/motionSettings.orbitSeconds;
+  const lowPower=compactCover.matches && (navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=4);
   function dolly(elapsed) {
     const progress=Math.max(0,Math.min(1,arrival/motionSettings.coverArrivalMs));
     const approach=-motionSettings.coverTravel*(1-progress)**3;
@@ -68,7 +69,7 @@ function installCoverMotion() {
   function update() {
     cancelAnimationFrame(animation);
     last=0;
-    if(reducedMotion.matches) {
+    if(reducedMotion.matches || lowPower) {
       stage.hidden=button.hidden=true;
       still.style.visibility="";
       return;
@@ -187,6 +188,7 @@ function installStory() {
       name.setAttribute("y",labelY+8);
     });
     meter.style.transform="scaleX("+((phase+1)/31)+")";
+    film.style.setProperty("--story-light",compact.matches || reducedMotion.matches ? 0 : Math.sin(phase/30*Math.PI)*.72);
   }
   function schedule(){if(visible && !pending) pending=requestAnimationFrame(update);}
   function refreshLayout(){centers=null;schedule();}

@@ -67,6 +67,7 @@ function installPageMotion() {
   const intro=".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench,.study-figure,.study-data-heading,.study-row";
   const story=".story-heading .meta,.title-line,.story-plate,.story-notes article,.collection-lede,.atlas-card";
   const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
+  installGallery();
   installCardMotion();
   const progress=get("page-progress");
   const played=new WeakSet();

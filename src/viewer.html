@@ -79,7 +79,14 @@
       <span class="collection-total" id="collection-total"><b aria-hidden="true"></b> <span aria-hidden="true">个接触残基</span></span>
     </div>
     <p class="collection-lede">同一把 5 Å 的尺子，也能用来查看厄洛替尼周围的口袋，以及两条蛋白质链相接的地方。选一个结构，看看最近的原子对落在哪里。</p>
-    <div id="cards"></div>
+    <p class="gallery-help" id="gallery-help">左右拖动，或用方向键浏览。</p>
+    <div id="cards" role="group" tabindex="0" aria-labelledby="collection-title" aria-describedby="gallery-help"></div>
+    <div class="gallery-navigation">
+      <span id="gallery-position" aria-hidden="true">01 / 03</span>
+      <span class="gallery-track" aria-hidden="true"><i id="gallery-progress"></i></span>
+      <button id="gallery-prev" type="button" aria-label="上一个结构" aria-controls="cards">←</button>
+      <button id="gallery-next" type="button" aria-label="下一个结构" aria-controls="cards">→</button>
+    </div>
     </section>
   </section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title" tabindex="-1"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
@@ -181,6 +188,7 @@ __LIBRARY_TAG__
 <script>__LOCALE__</script>
 <script>__INSTRUMENTS__</script>
 <script>__INTERACTIONS__</script>
+<script>__GALLERY__</script>
 <script>__MOTION__</script>
 <script>__STORY__</script>
 <script>__APP__</script>

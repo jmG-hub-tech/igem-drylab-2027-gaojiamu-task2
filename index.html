@@ -589,6 +589,46 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
 .story-notes article:last-child{min-height:64svh}
 .story-notes article.current .story-code{color:#546cad}
 [data-theme=dark] .story-notes article.current .story-code{color:#bacaff}
+/* The track scrolls with the browser. Its snap points are also used by the buttons. */
+.gallery-help{margin:14px 0 0;color:var(--muted);font-size:.8rem}
+.collection #cards{
+  --gallery-gap:clamp(12px,2vw,24px);
+  display:flex;gap:var(--gallery-gap);position:relative;align-items:stretch;margin:10px 0 15px;
+  overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;min-width:0;padding:4px 0 8px
+}
+.collection #cards:focus-visible{outline:2px solid #6e86cb;outline-offset:3px;border-radius:6px}
+.collection #cards.gallery-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.collection #cards.gallery-dragging *{cursor:grabbing}
+.collection #cards .atlas-card{
+  flex:0 0 59%;min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;
+  box-shadow:none;user-select:none;transition:background-color .24s,border-color .24s
+}
+.collection #cards .atlas-card:last-child{scroll-snap-align:end}
+.collection #cards .atlas-card.gallery-current{border-inline-color:var(--structure-accent);border-bottom-color:var(--structure-accent)}
+.collection .atlas-card .card-media{height:auto;width:100%;aspect-ratio:2/1;flex:none}
+.collection .atlas-card .card-copy{gap:7px}
+.gallery-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px}
+#gallery-position{font:650 .78rem var(--mono);color:var(--muted)}
+.gallery-track{display:block;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+#gallery-progress{display:block;height:100%;background:#617dca;transform:scaleX(.333);transform-origin:left}
+.gallery-navigation button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--paper);font-size:19px;line-height:1;transition:transform .23s,background-color .23s}
+.gallery-navigation button[aria-disabled=true]{opacity:.45;cursor:default}
+.gallery-navigation button:not([aria-disabled=true]):active{transform:scale(.92)}
+@media(hover:hover){.gallery-navigation button:not([aria-disabled=true]):hover{transform:translateY(-2px);background:color-mix(in srgb,var(--paper) 88%,#7e97ea)}}
+@media(max-width:760px){.collection #cards .atlas-card{flex-basis:78%}}
+@media(max-width:425px){.collection #cards .atlas-card{flex-basis:87%}.collection .atlas-card .card-copy{padding:11px}}
+/* Soft optical edge light. It follows the existing frame progress and stays below the SVG labels. */
+.story-film::after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 0 43%,#658af350,transparent 54%),
+             radial-gradient(ellipse at 100% 88%,#ffbf7144,transparent 55%);
+  opacity:var(--story-light,0)}
+:root[data-theme-transition]:not([data-scene])::view-transition{pointer-events:none}
+:root[data-theme-transition]:not([data-scene])::view-transition-image-pair(root){isolation:auto}
+:root[data-theme-transition]:not([data-scene])::view-transition-old(root){animation:theme-wash-out 300ms ease both;mix-blend-mode:normal}
+:root[data-theme-transition]:not([data-scene])::view-transition-new(root){animation:theme-wash-in 350ms ease-out both;mix-blend-mode:normal}
+@keyframes theme-wash-in{from{opacity:0;filter:brightness(1.07)}to{opacity:1;filter:brightness(1)}}
+@keyframes theme-wash-out{from{opacity:1}to{opacity:0}}
 </style>
 </head>
 <body class="starting">
@@ -663,7 +703,14 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
       <span class="collection-total" id="collection-total"><b aria-hidden="true"></b> <span aria-hidden="true">个接触残基</span></span>
     </div>
     <p class="collection-lede">同一把 5 Å 的尺子，也能用来查看厄洛替尼周围的口袋，以及两条蛋白质链相接的地方。选一个结构，看看最近的原子对落在哪里。</p>
-    <div id="cards"></div>
+    <p class="gallery-help" id="gallery-help">左右拖动，或用方向键浏览。</p>
+    <div id="cards" role="group" tabindex="0" aria-labelledby="collection-title" aria-describedby="gallery-help"></div>
+    <div class="gallery-navigation">
+      <span id="gallery-position" aria-hidden="true">01 / 03</span>
+      <span class="gallery-track" aria-hidden="true"><i id="gallery-progress"></i></span>
+      <button id="gallery-prev" type="button" aria-label="上一个结构" aria-controls="cards">←</button>
+      <button id="gallery-next" type="button" aria-label="下一个结构" aria-controls="cards">→</button>
+    </div>
     </section>
   </section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title" tabindex="-1"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
@@ -1059,7 +1106,10 @@ var root,factory;root=this,factory=()=>(()=>{var __webpack_modules__={3(e,t,i){v
   "上一步": "Previous",
   "完成引导": "Finish guide",
   "入选卡片显示阈值内最靠近 5 Å 的残基，未入选卡片显示阈值外最近的残基。距离按原始精度判断，屏幕读数四舍五入到三位小数。": "The included case is the contact just inside the cutoff. The excluded case is the closest one outside it. The underlying distance determines membership; the display rounds to three decimals.",
-  "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。": "Select {focus} to locate the target, or Whole structure to see where it sits. Drag to rotate. On touchscreens, enable Model controls first. Reset restores the original view."
+  "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。": "Select {focus} to locate the target, or Whole structure to see where it sits. Drag to rotate. On touchscreens, enable Model controls first. Reset restores the original view.",
+  "左右拖动，或用方向键浏览。": "Drag horizontally or use the arrow keys.",
+  "上一个结构": "Previous structure",
+  "下一个结构": "Next structure"
 }
 </script>
 <script>const english=JSON.parse(document.getElementById("english-messages").textContent);
@@ -1651,10 +1701,23 @@ function installTheme() {
     document.documentElement.dataset.theme=dark ? "dark" : "light";
     get("theme-toggle").setAttribute("aria-pressed",String(dark));
   };
+  let themeTransition,themeVersion=0;
   get("theme-toggle").onclick=()=>{
-    preference=document.documentElement.dataset.theme==="dark" ? "light" : "dark";
+    const root=document.documentElement;
+    preference=(preference ?? root.dataset.theme)==="dark" ? "light" : "dark";
     try {localStorage.setItem("binding-atlas.theme",preference);} catch {}
-    apply();
+    const request=++themeVersion;
+    themeTransition?.skipTransition();
+    if(reducedMotion.matches || !document.startViewTransition || sceneAnimating || document.hidden) {
+      delete root.dataset.themeTransition;
+      apply();
+      return;
+    }
+    root.dataset.themeTransition="";
+    themeTransition=document.startViewTransition(()=>{if(request===themeVersion) apply();});
+    themeTransition.ready.catch(()=>{});
+    const finish=()=>{if(request===themeVersion) delete root.dataset.themeTransition;};
+    themeTransition.finished.then(finish,finish);
   };
   system.addEventListener("change",apply);
   apply();
@@ -1750,6 +1813,123 @@ function installInteractions() {
   });
 }
 </script>
+<script>// Native scrolling and snap points are shared by touch, mouse drag and buttons.
+function installGallery() {
+  const lane=get("cards"), previous=get("gallery-prev"), next=get("gallery-next");
+  const indexLabel=get("gallery-position"), progress=get("gallery-progress");
+  const dragThreshold=8, inertiaMs=155;
+  let cards=[], stops=[], paintFrame=0, active=0, pending=null, settleTimer, drag=null, suppressClickUntil=0;
+  let wheelDistance=0,lastWheel=0;
+  function go(index) {
+    if(!stops.length) return;
+    const target=Math.max(0,Math.min(stops.length-1,index));
+    pending=target;
+    clearTimeout(settleTimer);
+    settleTimer=setTimeout(()=>pending=null,500);
+    lane.scrollTo({left:stops[target],behavior:reducedMotion.matches ? "instant" : "smooth"});
+  }
+  function closest(value) {
+    return stops.reduce((best,offset,i)=>Math.abs(offset-value)<Math.abs(stops[best]-value) ? i : best,0);
+  }
+  function paint() {
+    paintFrame=0;
+    if(!stops.length || !lane.clientWidth) return;
+    active=closest(lane.scrollLeft);
+    const last=stops.at(-1);
+    const ratio=last ? Math.max(0,Math.min(1,lane.scrollLeft/last)) : 0;
+    progress.style.transform="scaleX("+((1+ratio*(stops.length-1))/stops.length)+")";
+    const display=String(active+1).padStart(2,"0")+" / "+String(stops.length).padStart(2,"0");
+    if(indexLabel.textContent!==display) indexLabel.textContent=display;
+    previous.setAttribute("aria-disabled",String(active===0));
+    next.setAttribute("aria-disabled",String(active===stops.length-1));
+    cards.forEach((card,i)=>{
+      if(card.classList.toggle("gallery-current",i===active)) card.setAttribute("aria-current","true");
+      else card.removeAttribute("aria-current");
+    });
+  }
+  function schedule() {
+    if(!paintFrame) paintFrame=requestAnimationFrame(paint);
+  }
+  function measure() {
+    if(!lane.clientWidth) return;
+    cards=[...lane.querySelectorAll(".atlas-card")];
+    const start=cards[0]?.offsetLeft ?? 0;
+    const limit=lane.scrollWidth-lane.clientWidth;
+    stops=cards.map(card=>Math.min(limit,card.offsetLeft-start));
+    schedule();
+  }
+  new ResizeObserver(measure).observe(lane);
+  new MutationObserver(measure).observe(lane,{childList:true});
+  lane.addEventListener("scroll",schedule,{passive:true});
+  function step(direction) {
+    go((pending ?? active)+direction);
+  }
+  previous.onclick=()=>step(-1);
+  next.onclick=()=>step(1);
+  lane.addEventListener("keydown",event=>{
+    const index=pending ?? active;
+    const target={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:cards.length-1}[event.key];
+    if(target===undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();event.stopPropagation();
+    go(target);
+  });
+  lane.addEventListener("wheel",event=>{
+    if(!event.shiftKey || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+    const direction=Math.sign(event.deltaY), index=pending ?? active;
+    if(!direction || (direction<0 && index===0) || (direction>0 && index===stops.length-1)) return;
+    const now=performance.now();
+    if(now-lastWheel>160 || Math.sign(wheelDistance)!==direction) wheelDistance=0;
+    lastWheel=now;
+    const unit=event.deltaMode===1 ? 15 : event.deltaMode===2 ? lane.clientWidth : 1;
+    wheelDistance+=event.deltaY*unit;
+    if(Math.abs(wheelDistance)>=75) {wheelDistance=0;step(direction);}
+    event.preventDefault();
+  },{passive:false});
+  lane.addEventListener("pointerdown",event=>{
+    if(event.pointerType!=="mouse" || event.button!==0 || !event.target.closest(".atlas-card")) return;
+    pending=null;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:lane.scrollLeft,last:lane.scrollLeft,
+      time:performance.now(),velocity:0,started:false};
+  });
+  lane.addEventListener("dragstart",event=>event.preventDefault());
+  lane.addEventListener("pointermove",event=>{
+    if(!drag || drag.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    if(!drag.started) {
+      const dy=event.clientY-drag.y;
+      if(Math.abs(dx)<dragThreshold || Math.abs(dx)<=Math.abs(dy)) return;
+      drag.started=true;
+      lane.classList.add("gallery-dragging");
+      lane.setPointerCapture(event.pointerId);
+    }
+    const now=performance.now();
+    lane.scrollLeft=drag.start-dx;
+    const dt=Math.max(12,now-drag.time);
+    drag.velocity=.35*drag.velocity+.65*(lane.scrollLeft-drag.last)/dt;
+    drag.last=lane.scrollLeft;
+    drag.time=now;
+    event.preventDefault();
+  },{passive:false});
+  function end(event) {
+    if(!drag || drag.id!==event.pointerId) return;
+    const {started,velocity,time}=drag;
+    drag=null;
+    if(!started) return;
+    const from=lane.scrollLeft;
+    const decayed=performance.now()-time<100 ? Math.max(-1.65,Math.min(1.65,velocity)) : 0;
+    const momentum=event.type==="pointerup" && !reducedMotion.matches ? decayed*inertiaMs : 0;
+    const target=closest(from+momentum);
+    suppressClickUntil=performance.now()+300;
+    lane.classList.remove("gallery-dragging");
+    go(target);
+  }
+  for(const name of ["pointerup","pointercancel","lostpointercapture"]) addEventListener(name,end);
+  lane.addEventListener("click",event=>{
+    if(event.detail>0 && performance.now()<suppressClickUntil){event.preventDefault();event.stopPropagation();}
+  },true);
+  measure();
+}
+</script>
 <script>// Tune the pace here. Distances are pixels unless the name says otherwise.
 const motionSettings=Object.freeze({
   revealMs:620, staggerMs:70, glyphDelayMs:48, revealRise:16, countMs:760,
@@ -1819,6 +1999,7 @@ function installPageMotion() {
   const intro=".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench,.study-figure,.study-data-heading,.study-row";
   const story=".story-heading .meta,.title-line,.story-plate,.story-notes article,.collection-lede,.atlas-card";
   const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
+  installGallery();
   installCardMotion();
   const progress=get("page-progress");
   const played=new WeakSet();
@@ -2034,6 +2215,7 @@ function installCoverMotion() {
   const size=new ResizeObserver(fitCover);
   const compactCover=matchMedia("(max-width: 740px), (pointer:coarse)");
   const orbit=2*Math.PI/motionSettings.orbitSeconds;
+  const lowPower=compactCover.matches && (navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=4);
   function dolly(elapsed) {
     const progress=Math.max(0,Math.min(1,arrival/motionSettings.coverArrivalMs));
     const approach=-motionSettings.coverTravel*(1-progress)**3;
@@ -2078,7 +2260,7 @@ function installCoverMotion() {
   function update() {
     cancelAnimationFrame(animation);
     last=0;
-    if(reducedMotion.matches) {
+    if(reducedMotion.matches || lowPower) {
       stage.hidden=button.hidden=true;
       still.style.visibility="";
       return;
@@ -2197,6 +2379,7 @@ function installStory() {
       name.setAttribute("y",labelY+8);
     });
     meter.style.transform="scaleX("+((phase+1)/31)+")";
+    film.style.setProperty("--story-light",compact.matches || reducedMotion.matches ? 0 : Math.sin(phase/30*Math.PI)*.72);
   }
   function schedule(){if(visible && !pending) pending=requestAnimationFrame(update);}
   function refreshLayout(){centers=null;schedule();}
