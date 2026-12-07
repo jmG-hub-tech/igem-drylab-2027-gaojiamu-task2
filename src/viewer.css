@@ -585,7 +585,7 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
 [data-theme=dark] #lab #callout text:first-of-type{fill:var(--focus-amber)}
 /* Move the picture inside a fixed hit area, with enough overscan for the spring. */
 .card-media{display:block;position:relative;overflow:hidden;aspect-ratio:1.6;background:#112d32}
-.card-media img{width:calc(100% + 16px);height:calc(100% + 14px);max-width:none;aspect-ratio:auto;position:absolute;inset:-7px auto auto -8px;object-fit:cover;transform:translate(var(--media-x,0px),var(--media-y,0px)) scale(var(--media-scale,1))}
+.card-media img{width:calc(100% + 16px);height:calc(100% + 14px);max-width:none;aspect-ratio:auto;position:absolute;inset:-7px auto auto -8px;object-fit:cover;transform:perspective(650px) translate(var(--media-x,0px),var(--media-y,0px)) rotateX(var(--media-pitch,0deg)) rotateY(var(--media-yaw,0deg)) scale(var(--media-scale,1))}
 .card-arrow{display:inline-block;margin-inline-start:3px;color:var(--structure-accent);transition:opacity .2s,translate .24s}
 .atlas-card:active{background:color-mix(in srgb,var(--structure-accent) 13%,var(--paper));border-color:var(--structure-accent)}
 @media(max-width:850px){.atlas-card .card-media{grid-row:span 2;height:100%;aspect-ratio:auto}}
@@ -631,3 +631,48 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
 :root[data-theme-transition]:not([data-scene])::view-transition-new(root){animation:theme-wash-in 350ms ease-out both;mix-blend-mode:normal}
 @keyframes theme-wash-in{from{opacity:0;filter:brightness(1.07)}to{opacity:1;filter:brightness(1)}}
 @keyframes theme-wash-out{from{opacity:1}to{opacity:0}}
+
+.stage-actions{display:flex;align-items:center;gap:5px;flex:none}
+.stage-icon.reset{display:grid;place-items:center;padding:0;width:35px;height:35px}
+.stage-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#lab .stage-icon[aria-pressed=true]{background:#f1d391;color:#302009;border-color:#f1d391}
+.stage-icon:disabled{opacity:.45;cursor:default}
+#stage-fullscreen[aria-pressed=false] .contract-icon,
+#stage-fullscreen[aria-pressed=true] .expand-icon{display:none}
+#lab .stage:fullscreen{width:100%;height:100%;border-radius:0}
+#lab .stage.stage-fullscreen{position:fixed;inset:0;z-index:32;width:100%;height:100%;border-radius:0}
+body.stage-expanded{overflow:hidden}
+body.stage-expanded :is(#pointer-optic,#pointer-press){display:none}
+@media(max-width:780px){
+  .stage-tools .view-switch{min-width:0}
+  .stage-tools .view-switch button{min-width:0;white-space:normal;line-height:1.12;padding-inline:5px;font-size:12px}
+  #lab #reset{font-size:0;padding-inline:0;width:35px;height:35px}
+}
+@media(pointer:coarse){
+  .stage-icon.reset{width:42px;height:42px}
+}
+@media(max-width:780px) and (pointer:coarse){
+  #lab #reset{width:42px;min-height:42px}
+}
+
+#pointer-optic,#pointer-press{position:fixed;top:0;left:0;width:0;height:0;pointer-events:none;z-index:10}
+#pointer-optic::after,#pointer-press i{position:absolute;display:block;border-radius:50%;translate:-50% -50%}
+#pointer-optic::after{
+  content:"";width:70px;height:70px;
+  background:radial-gradient(circle,transparent 6px,#ad65151c 11px,#657dd527 27%,transparent 70%);
+}
+#pointer-press i{
+  width:110px;height:110px;border:1px solid #f2c57a86;
+  background:radial-gradient(circle at 50% 39%,#171e4280, #354a7460 43%, transparent 73%);
+  box-shadow:inset 0 3px 12px #121b397a, inset 0 -5px 12px #f7cc7d66;
+}
+[data-theme=dark] #pointer-optic::after{
+  background:radial-gradient(circle,transparent 6px,#ffca6973 10px,#829ffa40 30%,transparent 70%);
+}
+[data-theme=dark] #pointer-press i{
+  background:radial-gradient(circle at 50% 42%,#030a17ce,#080f24a3 45%, transparent 74%);
+  border-color:#e7bd668c;box-shadow:inset 0 4px 13px #0009,inset 0 -4px 13px #dfb5707d;
+}
+@media(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){
+  #pointer-optic,#pointer-press{display:none}
+}

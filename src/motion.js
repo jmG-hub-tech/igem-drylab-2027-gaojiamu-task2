@@ -74,6 +74,7 @@ function installPageMotion() {
   const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
   installGallery();
   installCardMotion();
+  installPointerOptics();
   const progress=get("page-progress");
   const played=new WeakSet();
   const active=new Map();
@@ -195,11 +196,13 @@ function installCardMotion() {
   const grid=get("cards");
   const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
   const tracks=new Map();
+  const rest=[0,0,0,0,0];
+  const channels=["--media-x","--media-y","--media-scale","--media-pitch","--media-yaw"];
   let hovered=null,input=null,frame=0,previous=0;
   const active=()=>finePointer.matches && !reducedMotion.matches && !document.hidden && !get("atlas").hidden;
   function reset() {
     cancelAnimationFrame(frame);
-    for(const tile of tracks.keys()) for(const prop of ["--media-x","--media-y","--media-scale"]) tile.style.removeProperty(prop);
+    for(const tile of tracks.keys()) for(const prop of channels) tile.style.removeProperty(prop);
     tracks.clear();hovered=input=null;frame=previous=0;
   }
   function tick(now) {
@@ -211,23 +214,23 @@ function installCardMotion() {
       const tile=input.target.closest(".atlas-card");
       hovered=tile?.isConnected && tile.matches(":hover") ? tile : null;
       if(hovered){
-        const box=hovered.getBoundingClientRect();
+        const box=hovered.querySelector(".card-media").getBoundingClientRect();
         const clamp=v=>Math.max(-1,Math.min(1,v));
-        const state=tracks.get(hovered) ?? {position:[0,0,0],velocity:[0,0,0],goal:[0,0,0]};
+        const state=tracks.get(hovered) ?? {position:[...rest],velocity:[...rest],goal:rest};
         const x=clamp((input.clientX-box.left)/box.width*2-1);
         const y=clamp((input.clientY-box.top)/box.height*2-1);
-        state.goal=[6*x,5*y,2.5];
+        state.goal=[6*x,5*y,2.5,-3*y,4*x];
         tracks.set(hovered,state);
       }
       input=null;
     }
     let moving=false;
     for(const [tile,{position,velocity,goal}] of tracks) {
-      const target=tile===hovered ? goal : [0,0,0];
+      const target=tile===hovered ? goal : rest;
       let unsettled=false;
       // Small integration steps keep the damped spring stable when a frame arrives late.
       const steps=Math.ceil(dt/.008),h=dt/steps;
-      for(let i=0;i<3;i++){
+      for(let i=0;i<channels.length;i++){
         for(let step=0;step<steps;step++){
           velocity[i]+=((target[i]-position[i])*435-33*velocity[i])*h;
           position[i]+=velocity[i]*h;
@@ -239,6 +242,8 @@ function installCardMotion() {
       tile.style.setProperty("--media-x",position[0].toFixed(2)+"px");
       tile.style.setProperty("--media-y",position[1].toFixed(2)+"px");
       tile.style.setProperty("--media-scale",(1+position[2]/100).toFixed(4));
+      tile.style.setProperty("--media-pitch",position[3].toFixed(2)+"deg");
+      tile.style.setProperty("--media-yaw",position[4].toFixed(2)+"deg");
       if(unsettled) moving=true;
       else if(tile!==hovered) tracks.delete(tile);
     }
@@ -260,4 +265,54 @@ function installCardMotion() {
   finePointer.addEventListener("change",reset);
   document.addEventListener("visibilitychange",reset);
   new MutationObserver(reset).observe(grid,{childList:true});
+}
+
+// Decorative optics leave the native pointer, hit targets and content untouched.
+function installPointerOptics() {
+  const optic=get("pointer-optic"),press=get("pointer-press");
+  const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
+  const backgrounds="body,main,#atlas,#lab,header,.study,.collection,.story,.story-notes article,.story-heading,footer";
+  let frame=0,point=null,pulse=null;
+  const enabled=()=>finePointer.matches && !reducedMotion.matches && !document.hidden && !stageIsFullscreen();
+  function hide() {
+    cancelAnimationFrame(frame);
+    frame=0;point=null;optic.hidden=true;press.hidden=true;
+    pulse?.cancel();pulse=null;
+  }
+  function place(element,event) {
+    element.style.transform=`translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+  }
+  addEventListener("pointermove",event=>{
+    if(event.pointerType!=="mouse" || !enabled()) return;
+    point=event;
+    if(frame) return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(!enabled()) {hide();return;}
+      place(optic,point);
+      optic.hidden=false;
+    });
+  },{passive:true});
+  addEventListener("pointerdown",event=>{
+    if(event.pointerType!=="mouse" || event.button!==0 || !enabled() ||
+       !event.target.matches(backgrounds)) return;
+    pulse?.cancel();
+    place(press,event);
+    press.hidden=false;
+    const animation=press.firstElementChild.animate([
+      {scale:.9,opacity:0},
+      {scale:.78,opacity:1,offset:.18},
+      {scale:1.18,opacity:0}
+    ],{duration:490,easing:"cubic-bezier(.2,.72,.28,1)"});
+    pulse=animation;
+    animation.onfinish=()=>{
+      if(pulse===animation){press.hidden=true;pulse=null;}
+    };
+  },{passive:true});
+  document.documentElement.addEventListener("pointerleave",hide);
+  addEventListener("blur",hide);
+  document.addEventListener("visibilitychange",hide);
+  document.addEventListener("fullscreenchange",hide);
+  reducedMotion.addEventListener("change",hide);
+  finePointer.addEventListener("change",hide);
 }

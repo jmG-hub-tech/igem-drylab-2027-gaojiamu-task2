@@ -11,6 +11,8 @@
 </head>
 <body class="starting">
 <div id="scene-veil" aria-hidden="true"></div>
+<div id="pointer-optic" hidden aria-hidden="true"></div>
+<div id="pointer-press" hidden aria-hidden="true"><i></i></div>
 <div id="page-progress" aria-hidden="true"></div>
 <header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false"><span>结构图录</span></button><button id="lab-nav" aria-pressed="true"><span>三维工作台</span></button><button id="guide-open" aria-controls="guide"><span>引导</span></button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
@@ -105,7 +107,10 @@
         <circle id="end-a" r="4"></circle><circle id="end-b" r="4"></circle>
         <g id="callout"><rect height="25" rx="4"></rect><text x="8" y="17"></text><text id="contact-atoms" x="8" y="34"></text></g></g>
       </svg>
-      <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div>
+      <div class="stage-tools"><div class="view-switch" aria-label="相机视角"><button id="pocket" aria-pressed="true">结合口袋</button><button id="whole" aria-pressed="false">全结构</button></div><div class="stage-actions">
+        <button class="reset stage-icon" id="stage-rotation" type="button" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.9-6.4L21 9m0-5v5h-5"/></svg></button>
+        <button class="reset stage-icon" id="stage-fullscreen" type="button" aria-label="全屏" aria-pressed="false" title="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="contract-icon" d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/></svg></button>
+        <button class="reset" id="reset" title="回到结合口袋，保留当前选择"><span aria-hidden="true">⟲</span> 复位</button></div></div>
       <dialog id="contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-title" aria-describedby="contact-pair">
         <h2 id="contact-title"></h2><p id="contact-pair"></p>
         <button id="close-contact" autofocus>关闭</button>
@@ -114,6 +119,10 @@
       <div id="surface-status" role="status" aria-live="polite"></div>
       <div id="error" role="alert" hidden>三维视图未能初始化。请使用启用 WebGL 的桌面浏览器重新打开。</div>
       <div class="zoom-pad"><button id="zoom-in" aria-label="放大模型">＋</button><button id="zoom-out" aria-label="缩小模型">−</button></div>
+      <section id="shortcut-help" popover aria-labelledby="shortcut-title"><h2 id="shortcut-title">键盘快捷键</h2>
+        <dl><dt>1 / 2 / 3</dt><dd>EGFR / GFP / 双链界面</dd><dt>R</dt><dd>视角复位</dd><dt>L</dt><dd>切换标签</dd><dt>S</dt><dd>切换表面</dd><dt>M</dt><dd>双原子测距</dd><dt>Esc</dt><dd>关闭提示或退出测距</dd></dl>
+        <button popovertarget="shortcut-help" popovertargetaction="hide">关闭</button>
+      </section>
       <div class="stage-foot"><div class="legend"><span><i class="key protein"></i><b id="host-name"></b></span><span><i class="key drug"></i><b id="guest-name"></b></span><span id="contact-key" hidden><i class="key contact"></i>接触残基</span></div><small id="gestures">拖动旋转 · 滚轮翻页 · Alt + 滚轮缩放 <button id="keys-open" popovertarget="shortcut-help" aria-label="查看键盘快捷键">快捷键</button></small><button id="touch-mode" aria-pressed="false">操作模型</button></div>
     </div>
     <aside aria-label="接触残基检查器">
@@ -148,7 +157,7 @@
     <div class="layer-controls">
       <label><span id="host-label"></span><select id="host-style"></select></label>
       <label><span id="guest-label"></span><select id="guest-style"></select></label>
-      <label><span>配色</span><select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
+      <label><span>配色</span><select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option><option value="amber">灰阶 · 琥珀</option></select></label>
     </div>
     <div class="surface-controls">
       <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
@@ -177,10 +186,6 @@
   <div id="guide-body" aria-live="polite"><h2 id="guide-title"></h2><p id="guide-copy"></p></div>
   <div class="guide-actions"><button id="guide-back">上一步</button><button id="guide-next">下一步</button></div>
 </div>
-<section id="shortcut-help" popover aria-labelledby="shortcut-title"><h2 id="shortcut-title">键盘快捷键</h2>
-  <dl><dt>1 / 2 / 3</dt><dd>EGFR / GFP / 双链界面</dd><dt>R</dt><dd>视角复位</dd><dt>L</dt><dd>切换标签</dd><dt>S</dt><dd>切换表面</dd><dt>M</dt><dd>双原子测距</dd><dt>Esc</dt><dd>关闭提示或退出测距</dd></dl>
-  <button popovertarget="shortcut-help" popovertargetaction="hide">关闭</button>
-</section>
 <script type="application/json" id="dataset">__DATA__</script>
 <script type="text/plain" id="project-license">__MIT_LICENSE__</script>
 <script type="text/plain" id="library-license">__LICENSE__</script>
@@ -188,6 +193,7 @@ __LIBRARY_TAG__
 <script type="application/json" id="english-messages">__ENGLISH__</script>
 <script>__LOCALE__</script>
 <script>__INSTRUMENTS__</script>
+<script>__STAGE_TOOLS__</script>
 <script>__INTERACTIONS__</script>
 <script>__GALLERY__</script>
 <script>__MOTION__</script>

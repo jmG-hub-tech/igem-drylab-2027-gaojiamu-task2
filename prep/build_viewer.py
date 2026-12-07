@@ -67,6 +67,7 @@ for key, value in {
     }, separators=(",", ":")),
     "__APP__": (src / "viewer.js").read_text("utf-8"),
     "__INTERACTIONS__": (src / "interactions.js").read_text("utf-8"),
+    "__STAGE_TOOLS__": (src / "stage-tools.js").read_text("utf-8"),
     "__INSTRUMENTS__": (src / "instruments.js").read_text("utf-8"),
 }.items():
     html = html.replace(key, value)

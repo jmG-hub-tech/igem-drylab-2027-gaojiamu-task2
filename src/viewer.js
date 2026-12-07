@@ -14,6 +14,7 @@ function experimentText(s) {
 }
 
 function camera(mode,transition="move") {
+  stopStageRotation(false);
   stopCamera();clearHover();
   let from=viewer.getView();
   const pocket = mode === "pocket";
@@ -223,6 +224,7 @@ function selectContact(row, fromModel=false, showCard=true) {
 }
 
 function loadStructure(next,options={}) {
+  stopStageRotation(false);
   dismissContactDialog();
   const first=!config;
   clearTimeout(addressTimer);
@@ -360,6 +362,7 @@ async function toggleSurface() {
 
 function navigate(atlas) {
   if(get("lab").hidden===atlas) return;
+  if(atlas){stopStageRotation();exitStageFullscreen();}
   closeGuide();clearHover();
   get("atlas").hidden=!atlas;get("lab").hidden=atlas;
   get("atlas-nav").setAttribute("aria-pressed",String(atlas));
@@ -386,6 +389,7 @@ function renderStructureText() {
   get("structure-facts").title=config.experiment.organisms.join("、")+" · PDB EXPDTA / REMARK 2";
   get("surface-label").textContent=t(code==="1BRS" ? "叠加 A、D 双链半透明表面" : "叠加主体半透明表面");
   get("reset").title=t("回到{focus}，保留当前选择",{focus:t(config.focus)});
+  get("reset").setAttribute("aria-label",t("复位"));
   get("structure-title").innerHTML=config.name.replace("×","<i>×</i>");
   document.title="Binding Atlas · "+config.name;
   get("molecule").setAttribute("aria-label",t("{structure}三维结构",{structure:t(config.subtitle)}));
@@ -484,6 +488,7 @@ function start() {
   get("whole").onclick=()=>camera("whole");
   viewer.setViewChangeCallback(viewChanged);
   installInstruments();
+  installStageTools();
   installInteractions();
   installStory();
   installPageMotion();
@@ -501,7 +506,7 @@ function start() {
     width=viewport.clientWidth;height=viewport.clientHeight;
     viewer.resize();viewer.render();
     fitTimer=setTimeout(()=>{
-      if(!get("lab").hidden && encodeCamera()===presetPose) {
+      if(!get("lab").hidden && !stageRotationOn && encodeCamera()===presetPose) {
         camera(get("whole").getAttribute("aria-pressed")==="true" ? "whole" : "pocket","instant");
       }
     },120);

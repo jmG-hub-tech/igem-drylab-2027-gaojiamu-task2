@@ -23,6 +23,8 @@ function chemistryNote(pair) {
 function refreshMeasurement() {
   const pair = measuredRow();
   updateBoundaryComparison(pair);
+  if(measuring) stopStageRotation();
+  get("stage-rotation").disabled=measuring;
   get("pick-mode").setAttribute("aria-pressed",String(measuring));
   get("reading").textContent = pair ? distanceText(pair) : t("请选择两个端点");
   const note=get("chem-note");
@@ -114,6 +116,7 @@ function prepareInstruments() {
 }
 
 function renderInstrumentText() {
+  refreshStageTools();
   for(const n of [0,1]) {
     const res=get("res-"+n),atom=get("atom-"+n),values={n:n+1};
     res.previousElementSibling.textContent=t("端点 {n}",values);
@@ -169,7 +172,9 @@ function updateBoundaryComparison(pair) {
 }
 
 function chosenColors() {
-  return get("palette").value==="contrast"
+  const palette=get("palette").value;
+  if(palette==="amber") return {host:"#8695a8",guest:"#e6edf2",contact:"#ffca59",picked:"#fff4c9"};
+  return palette==="contrast"
     ? {host:"#67b9ec",guest:"#ffb140",contact:"#f2e98b",picked:"#ffffff"}
     : {host:"#76aaa3",guest:config.targetColor,contact:"#c9e265",picked:"#d7f787"};
 }

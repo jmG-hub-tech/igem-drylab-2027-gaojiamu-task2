@@ -52,7 +52,7 @@ function decodeCamera(raw) {
 function viewChanged() {
   projectAnnotation();
   clearTimeout(addressTimer);
-  if(!applyingAddress && !cameraFrame && config && !get("lab").hidden) {
+  if(!applyingAddress && !cameraFrame && !stageRotationOn && config && !get("lab").hidden) {
     // A delayed camera write must not replace the URL selected by browser Back.
     const address=location.hash;
     addressTimer=setTimeout(()=>{if(location.hash===address) syncAddress();},120);
@@ -152,7 +152,7 @@ function positionHover() {
 
 let guideStep=-1,guideTarget=null,guideFrame=0,guideArrival=null;
 const guideSteps=[
-  ["stage-tools", "切换视角", "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。"],
+  ["stage-tools", "切换视角", "点「{focus}」定位目标，点「全结构」看它在分子里的位置。右上角可开启自动旋转和全屏。触屏先点「操作模型」再手动旋转。"],
   ["search", "找残基、看标签", "在搜索框输入残基名或编号。双链结构还可以按链筛选；打开三维标签后，图中会标出当前可见的残基。"],
   ["example", "读懂最近接触", "找一下 {residue}。点它可查看最近的原子对（{distance}）；虚线连接两个原子，Esc 关闭读数卡。找不到时可清空筛选。"],
   ["view-tools-title", "保存当前视图", "导出 PNG 会保存模型和测距标注。复制视图片段可以在同一个 HTML 中恢复结构、镜头和选择。"],
