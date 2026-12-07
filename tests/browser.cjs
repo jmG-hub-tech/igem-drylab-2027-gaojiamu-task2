@@ -206,6 +206,31 @@ async function touch(browser,url) {
   } finally { await ctx.close(); }
 }
 
+async function sceneTransitions(browser,url) {
+  for(const fallback of [false,true]){
+    const context=await browser.newContext({offline:true,viewport:{width:1200,height:840}});
+    try {
+      if(fallback) await context.addInitScript(()=>{
+        Object.defineProperty(document,'startViewTransition',{value:undefined});
+      });
+      const page=await context.newPage();
+      await page.goto(url);
+      if(!fallback && !await page.evaluate(()=>Boolean(document.startViewTransition))) continue;
+      const route=await page.evaluate(()=>{
+        get('study-workbench').click();
+        return [get('atlas').hidden,get('lab').hidden,document.documentElement.dataset.scene];
+      });
+      assert.deepEqual(route,[false,true,'forward'],'old scene survives until transition commits');
+      await page.waitForFunction(()=>!get('lab').hidden && code==='1EMA');
+      await page.waitForFunction(()=>!document.documentElement.dataset.scene);
+      await page.click('#atlas-nav');
+      await page.waitForFunction(()=>!get('atlas').hidden && !document.documentElement.dataset.scene);
+      await page.goBack();
+      await page.waitForFunction(()=>!get('lab').hidden && code==='1EMA');
+    } finally {await context.close();}
+  }
+}
+
 async function startupFallback(browser,url,javaScriptEnabled) {
   const context = await browser.newContext({offline:true,javaScriptEnabled});
   try {
@@ -257,6 +282,7 @@ async function main() {
     await resizeAndRecover(page);
     await page.close();
     await touch(browser,url);
+    await sceneTransitions(browser,url);
     await startupFallback(browser,url,false);
     await startupFallback(browser,url,true);
     console.log('PASS: standalone offline HTML, 87 contacts, canvas picks, distance popups, PNG, touch scroll/rotate/scroll and 320px layout.');

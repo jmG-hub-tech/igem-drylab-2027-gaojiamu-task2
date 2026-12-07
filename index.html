@@ -334,15 +334,51 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 .collection .atlas-card:is(:hover,:focus-visible) img{filter:brightness(1.12)}
 @media(prefers-reduced-motion:no-preference){
   .study::before{animation:atlas-light 17s ease-in-out infinite alternate;animation-play-state:paused}
-  .study .story-arrow{animation:atlas-down 2.6s ease-in-out infinite;animation-play-state:paused}
-  .study.in-view:not(.motion-paused)::before,.study.in-view:not(.motion-paused) .story-arrow{animation-play-state:running}
+  .study.in-view:not(.motion-paused)::before{animation-play-state:running}
 }
 @keyframes atlas-light{from{transform:translate(-2%,-3%) scale(.97)}to{transform:translate(4%,4%) scale(1.14)}}
-@keyframes atlas-down{0%,45%,100%{transform:translateY(0);opacity:1}65%{transform:translateY(4px);opacity:.65}}
 @media(max-width:650px){.collection{padding:15px}.collection #cards{gap:10px}}
+/* A viewport-sized transition keeps the outgoing scene intact as the new model loads. */
+#scene-veil{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:linear-gradient(130deg,#243a60,var(--paper) 74%)}
+:root[data-scene]{--scene-travel:26px}
+:root[data-scene=back]{--scene-travel:-26px}
+:root[data-scene=structure]{--scene-travel:9px}
+:root[data-scene]::view-transition{pointer-events:none}
+:root[data-scene]::view-transition-image-pair(root){isolation:auto}
+:root[data-scene]::view-transition-old(root){animation:scene-out 420ms cubic-bezier(.3,.1,.3,1) both;mix-blend-mode:normal}
+:root[data-scene]::view-transition-new(root){animation:scene-in 560ms cubic-bezier(.19,.73,.25,1) both;mix-blend-mode:normal}
+@keyframes scene-out{
+  0%{opacity:1;transform:translateX(0) scale(1)}
+  100%{opacity:0;transform:translateX(calc(-1 * var(--scene-travel))) scale(.982);filter:brightness(.78)}
+}
+@keyframes scene-in{
+  0%{opacity:0;transform:translateX(var(--scene-travel)) scale(1.018)}
+  25%{opacity:.24}
+  100%{opacity:1;transform:translateX(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  :root::view-transition-old(root),:root::view-transition-new(root){animation:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(.collection .atlas-card,.study-row,.analysis-grid article){transition:transform .36s cubic-bezier(.2,.75,.25,1),box-shadow .36s,border-color .24s}
+  .atlas-card .card-bottom b{transition:transform .3s cubic-bezier(.2,.75,.25,1)}
+  :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button,.bound-row){transition:transform .28s cubic-bezier(.22,.8,.25,1),box-shadow .28s,background-color .2s,border-color .2s}
+  :is(.atlas-card,.study-row,#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button):active{transform:translateY(1px) scale(.98)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(.atlas-card,.study-row,.analysis-grid article){position:relative}
+  :is(.atlas-card,.study-row,.analysis-grid article)::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;background:radial-gradient(ellipse at var(--spot-x,50%) var(--spot-y,35%),#829efa38 0%,transparent 58%);transition:opacity .3s}
+  :is(.atlas-card,.study-row,.analysis-grid article):hover::after{opacity:1}
+  .collection .atlas-card:hover{z-index:1;transform:perspective(850px) translateY(-8px) scale(1.04) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));box-shadow:0 17px 36px #12264b34}
+  .atlas-card:hover .card-bottom b{transform:translateX(4px)}
+  .study-row:hover{transform:translateY(-3px) scale(1.018);box-shadow:0 10px 28px #35487829}
+  .analysis-grid article:hover{transform:translateY(-4px) scale(1.012)}
+  :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button,.bound-row):hover{transform:translateY(-2px) scale(1.035);box-shadow:0 5px 13px #11253c29}
+}
 </style>
 </head>
 <body class="starting">
+<div id="scene-veil" aria-hidden="true"></div>
 <div id="page-progress" aria-hidden="true"></div>
 <header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
@@ -1146,12 +1182,11 @@ function syncAddress(method="replace") {
 }
 
 function openAddress() {
-  if(!location.hash || location.hash==="#atlas") {navigate(true);return;}
+  if(!location.hash || location.hash==="#atlas") {changeScene(true);return;}
   const [slug,query]=location.hash.slice(1).split("?");
   const id=Object.hasOwn(data.structures,slug.toUpperCase()) ? slug.toUpperCase() : "1M17";
   const params=new URLSearchParams(query);
-  if(get("lab").hidden) navigate(false);
-  loadStructure(id,{view:params.get("view"),residue:params.get("res"),surface:params.get("surface")==="1",params,historyMode:"replace"});
+  exploreStructure(id,{view:params.get("view"),residue:params.get("res"),surface:params.get("surface")==="1",params,historyMode:"replace"});
 }
 
 function restoreLayers(params) {
@@ -1352,7 +1387,7 @@ function installInteractions() {
     } else {
       if(event.target.closest("input:not([type=checkbox]),textarea,select,[contenteditable=true]")) return;
       const key=event.key.toLowerCase(),id=structures[Number(key)-1];
-      if(id) {navigate(false);loadStructure(id);}
+      if(id) exploreStructure(id);
       else if(Object.hasOwn(keys,key) && !get("lab").hidden) {closeGuide();get(keys[key]).click();}
       else return;
     }
@@ -1360,7 +1395,58 @@ function installInteractions() {
   });
 }
 </script>
-<script>function installPageMotion() {
+<script>let sceneAnimating=false;
+let sceneVersion=0;
+let sceneTransition;
+let veilAnimation;
+
+function changeScene(atlas, apply=()=>{}, force=false) {
+  const switching=get("lab").hidden!==atlas;
+  const version=++sceneVersion;
+  sceneTransition?.skipTransition();
+  veilAnimation?.cancel();
+  const root=document.documentElement;
+  const veil=get("scene-veil");
+  function commit() {
+    if(version!==sceneVersion) return;
+    navigate(atlas);
+    if(switching) scrollTo({top:0,behavior:"instant"});
+    apply();
+  }
+  function finish() {
+    if(version!==sceneVersion) return;
+    sceneAnimating=false;
+    delete root.dataset.scene;
+  }
+  if(!config || reducedMotion.matches || document.hidden || (!switching && !force)) {
+    finish();
+    commit();
+    return;
+  }
+  sceneAnimating=true;
+  root.dataset.scene=switching ? (atlas ? "back" : "forward") : "structure";
+  if(document.startViewTransition) {
+    sceneTransition=document.startViewTransition(commit);
+    sceneTransition.ready.catch(()=>{});
+    sceneTransition.finished.then(finish,finish);
+    return;
+  }
+  veilAnimation=veil.animate([{opacity:0},{opacity:1}],{
+    duration:145,easing:"ease-in",fill:"forwards"
+  });
+  veilAnimation.finished.then(()=>{
+    if(version!==sceneVersion) return;
+    veilAnimation.cancel();
+    commit();
+    veilAnimation=veil.animate([{opacity:1},{opacity:0}],{
+      duration:310,easing:"cubic-bezier(.2,.75,.3,1)"
+    });
+    veilAnimation.finished.then(finish,finish);
+  },finish);
+}
+
+
+function installPageMotion() {
   const intro=".study-intro,.study-figure,.study-data-heading,.study-row";
   const story=".story-heading,.story-plate,.story-notes article,.collection-heading,.collection-lede,.atlas-card";
   const bench="#lab .heading,#boundary-compare,.workbench,.action-bar,.layers,.analysis-grid article,footer";
@@ -1397,6 +1483,17 @@ function installInteractions() {
     }
   }
   observeTargets();
+  document.querySelector("main").addEventListener("pointermove",event=>{
+    if(event.pointerType!=="mouse" || reducedMotion.matches) return;
+    const tile=event.target.closest(".atlas-card,.study-row,.analysis-grid article");
+    if(!tile) return;
+    const box=tile.getBoundingClientRect();
+    const x=(event.clientX-box.left)/box.width,y=(event.clientY-box.top)/box.height;
+    tile.style.setProperty("--spot-x",x*100+"%");
+    tile.style.setProperty("--spot-y",y*100+"%");
+    tile.style.setProperty("--tilt-x",(0.5-y)*6+"deg");
+    tile.style.setProperty("--tilt-y",(x-0.5)*6+"deg");
+  },{passive:true});
   const cards=new MutationObserver(records=>{
     for(const record of records) for(const node of record.removedNodes) {
       if(node.nodeType===Node.ELEMENT_NODE){observer.unobserve(node);stop(node);}
@@ -1432,7 +1529,9 @@ function refreshStoryCaption() {
 
 function installCoverMotion() {
   const stage=get("cover-turn"), button=get("cover-motion"), still=stage.previousElementSibling;
-  let cover, visible=false, paused=false, animation=0, last=0;
+  let cover, base, visible=false, paused=false, animation=0, last=0, time=0;
+  let targetX=0,targetY=0,x=0,y=0;
+  const figure=stage.closest(".study-figure");
   let magnification=1;
   function fitCover() {
     if(!cover || !stage.clientWidth || !stage.clientHeight) return;
@@ -1440,16 +1539,41 @@ function installCoverMotion() {
     const next=stage.clientWidth<185 ? 1.65 : 1.19;
     if(next!==magnification) cover.zoom(next/magnification);
     magnification=next;
+    base=cover.getView().slice(0,4);
+    // Remove the current dolly offset so resizes never accumulate a zoom change.
+    base[3]-=dolly(time);
     cover.render();
   }
   const size=new ResizeObserver(fitCover);
+  const orbit=2*Math.PI/27;
+  const dolly=elapsed=>3.8*(1-Math.cos(elapsed*orbit));
   function step(now) {
-    if(last && now-last>=24) {
-      cover.rotate(Math.min(now-last,80)*.013,"vy");
-      last=now;
-    } else if(!last) last=now;
+    const dt=last ? Math.min((now-last)/1000,.05) : 0;
+    last=now;
+    time+=dt;
+    const easing=1-Math.exp(-dt*5);
+    x+=(targetX-x)*easing;
+    y+=(targetY-y)*easing;
+    const phase=time*orbit;
+    // Compose yaw, pitch and a small bank from the original camera pose.
+    const yaw=(phase+.22*Math.sin(2*phase)+x*.28)/2;
+    const pitch=(.24*Math.sin(phase)-y*.20)/2;
+    const bank=.07*(1-Math.cos(phase));
+    const q=new $3Dmol.Quaternion(0,Math.sin(yaw),0,Math.cos(yaw))
+      .multiply(new $3Dmol.Quaternion(Math.sin(pitch),0,0,Math.cos(pitch)))
+      .multiply(new $3Dmol.Quaternion(0,0,Math.sin(bank),Math.cos(bank)))
+      .multiply(homeRotation).normalize();
+    cover.setView([base[0],base[1],base[2],base[3]+dolly(time),q.x,q.y,q.z,q.w]);
     animation=requestAnimationFrame(step);
   }
+  let homeRotation;
+  figure.addEventListener("pointermove",event=>{
+    if(event.pointerType!=="mouse") return;
+    const box=figure.getBoundingClientRect();
+    targetX=2*(event.clientX-box.left)/box.width-1;
+    targetY=2*(event.clientY-box.top)/box.height-1;
+  });
+  figure.addEventListener("pointerleave",()=>{targetX=targetY=0;});
   function update() {
     cancelAnimationFrame(animation);
     last=0;
@@ -1468,6 +1592,7 @@ function installCoverMotion() {
         cover.setStyle({not:gfp.target},{cartoon:{color:0x95c7ff,thickness:.39,opacity:1}});
         cover.setStyle(gfp.target,{stick:{radius:.18,color:0xffba57},sphere:{scale:.26,color:0xffba57}});
         cover.zoomTo();
+        homeRotation=new $3Dmol.Quaternion(...gfp.rotation);
         cover.setView([...cover.getView().slice(0,4),...gfp.rotation]);
         fitCover();
       } catch {
@@ -1589,9 +1714,7 @@ function installStory() {
   get("story-measure").onclick=()=>{
     const row=data.structures["1EMA"].contacts.find(r=>r.residueAtom.number===203 && r.residueAtom.chain==="A");
     const pair=[row.residueAtom.serial,row.targetAtom.serial].join(",");
-    navigate(false);
-    loadStructure("1EMA",{params:new URLSearchParams({pair})});
-    get("structure-title").focus();
+    exploreStructure("1EMA",{params:new URLSearchParams({pair})},true);
   };
 }
 </script>
@@ -1884,7 +2007,7 @@ function loadStructure(next,options={}) {
   if(row && !buttons.get(row).hidden) selectContact(row,false,false);
   if(options.params) restoreMeasurement(options.params.get("pair"));
   if(options.surface) get("surface").click();
-  if(!first) reveal(document.querySelector(".stage"));
+  if(!first && !sceneAnimating) reveal(document.querySelector(".stage"));
   applyingAddress=false;
   if(options.keepAddress) return;
   syncAddress(options.historyMode ?? (first ? "replace" : "push"));
@@ -1963,7 +2086,13 @@ function navigate(atlas) {
   get("lab-nav").setAttribute("aria-pressed",String(!atlas));
   if(!atlas){viewer.resize();viewer.render();}
   document.title=atlas ? "Binding Atlas · "+t("5 Å 的分界线") : "Binding Atlas · "+config.name;
-  reveal(get(atlas ? "atlas" : "lab"));
+}
+
+function exploreStructure(id, options={}, focus=false) {
+  changeScene(false,()=>{
+    loadStructure(id,options);
+    if(focus) get("structure-title").focus({preventScroll:true});
+  },true);
 }
 
 function renderStructureText() {
@@ -1999,9 +2128,7 @@ function renderBoundaryStudy() {
       <span class="study-track" aria-hidden="true"><i style="left:${position}%"></i></span>
       <span class="study-record"><span>${t(status)}</span><span>${t("在结构中复测")} ↗</span></span>`;
     button.onclick=()=>{
-      navigate(false);
-      loadStructure("1EMA",{params:new URLSearchParams({pair:[a.serial,b.serial].join(",")})});
-      get("structure-title").focus();
+      exploreStructure("1EMA",{params:new URLSearchParams({pair:[a.serial,b.serial].join(",")})},true);
     };
     panel.append(button);
   }
@@ -2016,7 +2143,7 @@ function renderCollection() {
     const image=s.preview ? `<img src="${s.preview}" alt="${t("{id} 三维结构全景",{id})}">` : "";
     card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${t(s.category)}</span><strong>${s.name}</strong><span class="facts" title="${s.experiment.organisms.join("、")}"> ${experimentText(s)}</span><span class="question">${t(s.question)}</span><span class="desc">${t(s.description)}</span></span><span class="card-bottom"><span>${t("{n} 个接触残基",{n:s.contacts.length})}</span><b>${t("进入工作台")}</b></span>`;
     card.dataset.structure=id;
-    card.onclick=()=>{navigate(false);loadStructure(id);get("structure-title").focus();};
+    card.onclick=()=>exploreStructure(id,{},true);
     get("cards").append(card);
   }
   if(code) get("structure").value=code;
@@ -2037,20 +2164,11 @@ function start() {
   for(const [key,name] of Object.entries(styles)){
     for(const id of ["host-style","guest-style"]) get(id).add(new Option(t(name),key));
   }
-  get("atlas-nav").onclick=()=>{
-    navigate(true);
+  get("atlas-nav").onclick=()=>changeScene(true,()=>{
     if(location.hash!=="#atlas") history.pushState(null,"","#atlas");
-  };
-  get("lab-nav").onclick=()=>{
-    const fromAtlas=get("lab").hidden;
-    navigate(false);
-    if(fromAtlas) syncAddress("push");
-  };
-  get("study-workbench").onclick=()=>{
-    navigate(false);
-    loadStructure("1EMA");
-    get("structure-title").focus();
-  };
+  });
+  get("lab-nav").onclick=()=>changeScene(false,()=>syncAddress("push"));
+  get("study-workbench").onclick=()=>exploreStructure("1EMA",{},true);
   get("pocket-layers").onclick=()=>{
     get("host-style").value="cartoon";
     get("guest-style").value="ball";
@@ -2058,7 +2176,7 @@ function start() {
     draw();toggleSurface();
     get("molecule").scrollIntoView({block:"start"});
   };
-  get("structure").onchange=e=>loadStructure(e.target.value);
+  get("structure").onchange=e=>exploreStructure(e.target.value);
   get("host-style").onchange=draw;get("guest-style").onchange=draw;
   get("surface").onchange=()=>{draw();toggleSurface();};
   get("labels").onchange=()=>{

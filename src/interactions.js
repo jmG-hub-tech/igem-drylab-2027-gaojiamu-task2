@@ -82,12 +82,11 @@ function syncAddress(method="replace") {
 }
 
 function openAddress() {
-  if(!location.hash || location.hash==="#atlas") {navigate(true);return;}
+  if(!location.hash || location.hash==="#atlas") {changeScene(true);return;}
   const [slug,query]=location.hash.slice(1).split("?");
   const id=Object.hasOwn(data.structures,slug.toUpperCase()) ? slug.toUpperCase() : "1M17";
   const params=new URLSearchParams(query);
-  if(get("lab").hidden) navigate(false);
-  loadStructure(id,{view:params.get("view"),residue:params.get("res"),surface:params.get("surface")==="1",params,historyMode:"replace"});
+  exploreStructure(id,{view:params.get("view"),residue:params.get("res"),surface:params.get("surface")==="1",params,historyMode:"replace"});
 }
 
 function restoreLayers(params) {
@@ -288,7 +287,7 @@ function installInteractions() {
     } else {
       if(event.target.closest("input:not([type=checkbox]),textarea,select,[contenteditable=true]")) return;
       const key=event.key.toLowerCase(),id=structures[Number(key)-1];
-      if(id) {navigate(false);loadStructure(id);}
+      if(id) exploreStructure(id);
       else if(Object.hasOwn(keys,key) && !get("lab").hidden) {closeGuide();get(keys[key]).click();}
       else return;
     }

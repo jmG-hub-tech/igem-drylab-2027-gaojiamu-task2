@@ -287,7 +287,7 @@ function loadStructure(next,options={}) {
   if(row && !buttons.get(row).hidden) selectContact(row,false,false);
   if(options.params) restoreMeasurement(options.params.get("pair"));
   if(options.surface) get("surface").click();
-  if(!first) reveal(document.querySelector(".stage"));
+  if(!first && !sceneAnimating) reveal(document.querySelector(".stage"));
   applyingAddress=false;
   if(options.keepAddress) return;
   syncAddress(options.historyMode ?? (first ? "replace" : "push"));
@@ -366,7 +366,13 @@ function navigate(atlas) {
   get("lab-nav").setAttribute("aria-pressed",String(!atlas));
   if(!atlas){viewer.resize();viewer.render();}
   document.title=atlas ? "Binding Atlas · "+t("5 Å 的分界线") : "Binding Atlas · "+config.name;
-  reveal(get(atlas ? "atlas" : "lab"));
+}
+
+function exploreStructure(id, options={}, focus=false) {
+  changeScene(false,()=>{
+    loadStructure(id,options);
+    if(focus) get("structure-title").focus({preventScroll:true});
+  },true);
 }
 
 function renderStructureText() {
@@ -402,9 +408,7 @@ function renderBoundaryStudy() {
       <span class="study-track" aria-hidden="true"><i style="left:${position}%"></i></span>
       <span class="study-record"><span>${t(status)}</span><span>${t("在结构中复测")} ↗</span></span>`;
     button.onclick=()=>{
-      navigate(false);
-      loadStructure("1EMA",{params:new URLSearchParams({pair:[a.serial,b.serial].join(",")})});
-      get("structure-title").focus();
+      exploreStructure("1EMA",{params:new URLSearchParams({pair:[a.serial,b.serial].join(",")})},true);
     };
     panel.append(button);
   }
@@ -419,7 +423,7 @@ function renderCollection() {
     const image=s.preview ? `<img src="${s.preview}" alt="${t("{id} 三维结构全景",{id})}">` : "";
     card.innerHTML=image+`<span class="card-copy"><span class="meta">PDB ${id} · ${t(s.category)}</span><strong>${s.name}</strong><span class="facts" title="${s.experiment.organisms.join("、")}"> ${experimentText(s)}</span><span class="question">${t(s.question)}</span><span class="desc">${t(s.description)}</span></span><span class="card-bottom"><span>${t("{n} 个接触残基",{n:s.contacts.length})}</span><b>${t("进入工作台")}</b></span>`;
     card.dataset.structure=id;
-    card.onclick=()=>{navigate(false);loadStructure(id);get("structure-title").focus();};
+    card.onclick=()=>exploreStructure(id,{},true);
     get("cards").append(card);
   }
   if(code) get("structure").value=code;
@@ -440,20 +444,11 @@ function start() {
   for(const [key,name] of Object.entries(styles)){
     for(const id of ["host-style","guest-style"]) get(id).add(new Option(t(name),key));
   }
-  get("atlas-nav").onclick=()=>{
-    navigate(true);
+  get("atlas-nav").onclick=()=>changeScene(true,()=>{
     if(location.hash!=="#atlas") history.pushState(null,"","#atlas");
-  };
-  get("lab-nav").onclick=()=>{
-    const fromAtlas=get("lab").hidden;
-    navigate(false);
-    if(fromAtlas) syncAddress("push");
-  };
-  get("study-workbench").onclick=()=>{
-    navigate(false);
-    loadStructure("1EMA");
-    get("structure-title").focus();
-  };
+  });
+  get("lab-nav").onclick=()=>changeScene(false,()=>syncAddress("push"));
+  get("study-workbench").onclick=()=>exploreStructure("1EMA",{},true);
   get("pocket-layers").onclick=()=>{
     get("host-style").value="cartoon";
     get("guest-style").value="ball";
@@ -461,7 +456,7 @@ function start() {
     draw();toggleSurface();
     get("molecule").scrollIntoView({block:"start"});
   };
-  get("structure").onchange=e=>loadStructure(e.target.value);
+  get("structure").onchange=e=>exploreStructure(e.target.value);
   get("host-style").onchange=draw;get("guest-style").onchange=draw;
   get("surface").onchange=()=>{draw();toggleSurface();};
   get("labels").onchange=()=>{
