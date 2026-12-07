@@ -427,7 +427,7 @@ function renderCollection() {
 
 const styles={cartoon:"卡通",stick:"棍状",ball:"球棍",sphere:"空间填充",line:"线框"};
 function refreshLanguage() {
-  clearHover();renderCollection();renderStructureText();
+  clearHover();renderCollection();renderStructureText();refreshStoryCaption();
   for(const id of ["host-style","guest-style"]) for(const option of get(id).options) option.textContent=t(styles[option.value]);
   renderInstrumentText();refreshMeasurement();updatePanel();projectAnnotation();
   if(get("lab").hidden) document.title="Binding Atlas · "+t("5 Å 的分界线");
@@ -486,6 +486,7 @@ function start() {
   viewer.setViewChangeCallback(viewChanged);
   installInstruments();
   installInteractions();
+  installStory();
   if(!location.hash || location.hash==="#atlas") {
     loadStructure("1M17",{keepAddress:true});
     navigate(true);

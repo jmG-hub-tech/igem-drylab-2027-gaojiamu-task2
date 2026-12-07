@@ -18,8 +18,8 @@ for(const root of document.querySelectorAll("header,main,#guide,#shortcut-help,t
       staticCopy.push(()=>{node.data=original.replace(source,()=>t(source));});
     }
   }
-  for(const el of [root,...root.querySelectorAll("[aria-label],[title],[placeholder]")]) {
-    for(const attr of ["aria-label","title","placeholder"]) {
+  for(const el of [root,...root.querySelectorAll("[aria-label],[title],[placeholder],[alt]")]) {
+    for(const attr of ["aria-label","title","placeholder","alt"]) {
       const source=el.getAttribute(attr);
       if(source && Object.hasOwn(english,source)) staticCopy.push(()=>el.setAttribute(attr,t(source)));
     }

@@ -6,6 +6,41 @@ const {mkdtemp, copyFile, rm} = require('node:fs/promises');
 const {tmpdir} = require('node:os');
 const {chromium} = require('playwright-core');
 
+async function scrollStory(page) {
+  await page.click('#browse-models');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'collection-title');
+  await page.locator('#story-start').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'story-title');
+  for(const reducedMotion of ['reduce','no-preference']){
+    await page.emulateMedia({reducedMotion});
+    for(const [step,expected] of [[0,0],[.4,reducedMotion==='reduce'?0:6],[1,15],[2,30],[1,15]]){
+      await page.evaluate(step=>{
+        const mid=[...document.querySelectorAll('.story-notes article')].map(note=>{
+          const box=note.getBoundingClientRect();
+          return box.top+box.height/2;
+        });
+        const i=Math.min(1,Math.floor(step));
+        scrollBy(0,mid[i]+(mid[i+1]-mid[i])*(step-i)-innerHeight*.52);
+      },step);
+      await page.waitForFunction(frame=>{
+        const film=document.querySelector('.story-film');
+        return film.style.backgroundPosition===(frame%6)*20+'% '+Math.floor(frame/6)*20+'%';
+      },expected);
+    }
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.click('#language');
+  assert.match(await page.locator('#story-title').innerText(),/Where does 2.666 Å come from/);
+  await page.click('#story-measure');
+  assert.match(await page.locator('#reading').innerText(),/2\.666/);
+  assert.deepEqual(await page.evaluate(()=>endpoints.map(a=>[a.resn,a.resi,a.atom])),
+    [['THR',203,'OG1'],['CRO',66,'OH']]);
+  await page.goBack();
+  await page.locator('#atlas').waitFor({state:'visible'});
+  await page.click('#language');
+}
+
 async function desktop(page) {
   assert.equal(await page.locator('a[href^="http"],link[href^="http"],script[src^="http"]').count(), 0);
   assert.ok(await page.locator('#atlas').isVisible());
@@ -212,6 +247,7 @@ async function main() {
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>{if(/^https?:/.test(r.url())) network.push(r.url());});
     await page.goto(url);
+    await scrollStory(page);
     await desktop(page);
     assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
     await resizeAndRecover(page);

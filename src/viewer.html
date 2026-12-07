@@ -24,18 +24,42 @@
         <p class="study-meta">1EMA / GFP · CRO 66</p>
         <h1 id="study-title">5 Å 的分界线</h1>
         <p>LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。一个在 5 Å 以内，一个在外。</p>
+        <button id="story-start" aria-controls="field-story">往里看 <span aria-hidden="true">↓</span></button>
         <button id="study-workbench">在模型中查看 GFP <span aria-hidden="true">↗</span></button>
       </div>
       <figure class="study-figure">
-        <img src="__GFP_COVER__" width="677" height="780" alt="GFP 的桶状骨架包围内部发色团">
+        <picture><source media="(prefers-reduced-motion: no-preference)" srcset="__GFP_TURN__"><img src="__GFP_COVER__" width="677" height="780" alt="GFP 的桶状骨架包围内部发色团"></picture>
         <figcaption><i aria-hidden="true"></i>发色团 CRO 66</figcaption>
       </figure>
       <div class="study-data" aria-labelledby="study-axis-title">
-        <div class="study-data-heading"><h2 id="study-axis-title">距发色团最近的重原子</h2><p>点一条记录，在模型里看是哪两个原子。</p></div>
+        <div class="study-data-heading"><h2 id="study-axis-title">距发色团最近的重原子</h2><p>点一条记录，在模型里看是哪两个原子。</p><button id="browse-models">全部 3 个结构 <span aria-hidden="true">↓</span></button></div>
         <div id="study-rows"></div>
       </div>
     </div>
-    <h2 class="collection-heading">结构图录</h2><div id="cards"></div>
+    <section id="field-story" aria-labelledby="story-title">
+      <div class="story-heading">
+        <p class="meta">1EMA · THR 203 / CRO 66</p>
+        <h2 id="story-title" tabindex="-1">2.666 Å 是从哪儿量的？</h2>
+      </div>
+      <div class="story-spread">
+        <figure class="story-plate">
+          <div class="story-film" role="img" aria-label="根据 1EMA 晶体坐标绘制的 GFP 骨架、发色团和最近原子对" style="background-image:url('__STORY_SEQUENCE__')"></div>
+          <figcaption><span id="plate-caption"></span><span class="plate-meter" aria-hidden="true"><i></i></span></figcaption>
+        </figure>
+        <div class="story-notes">
+          <article><p class="story-code">GFP</p><h3>先看整个桶</h3>
+            <p>沿着蓝色骨架绕一圈，能看到一束束箭头围成桶壁。金色的发色团藏在桶里，从这个尺度很难看出谁离它最近。</p></article>
+          <article><p class="story-code">CRO 66</p><h3>把桶壁淡去</h3>
+            <p>金色部分是 GFP 自身形成的发色团。旁边青绿色的苏氨酸属于同一条 A 链，编号 203。现在可以分清两组原子了。</p></article>
+          <article><p class="story-code">OG1 ↔ OH</p><h3>量两个氧原子</h3>
+            <p>虚线的一端是 THR 203 的 OG1，另一端是 CRO 66 的 OH。这是两者最近的一对重原子，相距 2.666 Å，落在 5 Å 以内。仅凭这段距离还不能确定氢键。</p>
+            <button id="story-measure">复测这对原子 <span aria-hidden="true">↗</span></button></article>
+        </div>
+      </div>
+    </section>
+    <h2 class="collection-heading" id="collection-title" tabindex="-1">结构图录</h2>
+    <p class="collection-lede">同一把 5 Å 的尺子，也能用来查看厄洛替尼周围的口袋，以及两条蛋白质链相接的地方。选一个结构，看看最近的原子对落在哪里。</p>
+    <div id="cards"></div>
   </section>
   <div id="lab"><div class="heading"><div><p class="meta">PDB <strong id="pdb-code"></strong><span></span><b id="category"></b></p><h1 id="structure-title" tabindex="-1"></h1><p class="facts" id="structure-facts"></p></div><div class="context"><label for="structure">切换结构</label> <select id="structure"></select><br><small id="context"></small></div></div>
   <section id="boundary-compare" aria-labelledby="compare-title" hidden>
@@ -107,5 +131,6 @@
 <script>__LOCALE__</script>
 <script>__INSTRUMENTS__</script>
 <script>__INTERACTIONS__</script>
+<script>__STORY__</script>
 <script>__APP__</script>
 </body></html>
