@@ -159,5 +159,7 @@
   "发色团与苏氨酸": "Chromophore and threonine",
   "最近重原子对": "Closest heavy-atom pair",
   "同一把 5 Å 的尺子，也能用来查看厄洛替尼周围的口袋，以及两条蛋白质链相接的地方。选一个结构，看看最近的原子对落在哪里。": "The same 5 Å cutoff also picks out the pocket around erlotinib and the interface between two protein chains. Choose a structure to locate its closest atom pairs.",
+  "暂停旋转": "Pause rotation",
+  "继续旋转": "Resume rotation",
   "全部 3 个结构": "All 3 structures"
 }

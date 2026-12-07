@@ -28,7 +28,9 @@
         <button id="study-workbench">在模型中查看 GFP <span aria-hidden="true">↗</span></button>
       </div>
       <figure class="study-figure">
-        <picture><source media="(prefers-reduced-motion: no-preference)" srcset="__GFP_TURN__"><img src="__GFP_COVER__" width="677" height="780" alt="GFP 的桶状骨架包围内部发色团"></picture>
+        <img src="__GFP_COVER__" width="677" height="780" alt="GFP 的桶状骨架包围内部发色团">
+        <div id="cover-turn" hidden aria-hidden="true"></div>
+        <button id="cover-motion" hidden type="button" aria-label="暂停旋转" title="暂停旋转">Ⅱ</button>
         <figcaption><i aria-hidden="true"></i>发色团 CRO 66</figcaption>
       </figure>
       <div class="study-data" aria-labelledby="study-axis-title">
@@ -43,7 +45,13 @@
       </div>
       <div class="story-spread">
         <figure class="story-plate">
-          <div class="story-film" role="img" aria-label="根据 1EMA 晶体坐标绘制的 GFP 骨架、发色团和最近原子对" style="background-image:url('__STORY_SEQUENCE__')"></div>
+          <script type="application/json" id="story-media">__STORY_MEDIA__</script>
+          <div class="story-film" role="img" aria-label="根据 1EMA 晶体坐标绘制的 GFP 骨架、发色团和最近原子对">
+            <svg class="story-labels" viewBox="0 0 660 440" aria-hidden="true" hidden>
+              <g><path></path><text text-anchor="end">THR 203 · OG1</text></g>
+              <g><path></path><text>CRO 66 · OH</text></g>
+            </svg>
+          </div>
           <figcaption><span id="plate-caption"></span><span class="plate-meter" aria-hidden="true"><i></i></span></figcaption>
         </figure>
         <div class="story-notes">

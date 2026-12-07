@@ -25,7 +25,7 @@ async function scrollStory(page) {
       },step);
       await page.waitForFunction(frame=>{
         const film=document.querySelector('.story-film');
-        return film.style.backgroundPosition===(frame%6)*20+'% '+Math.floor(frame/6)*20+'%';
+        return film.dataset.frame===String(frame);
       },expected);
     }
   }

@@ -34,7 +34,7 @@ git clone git@github.com:jmG-hub-tech/igem-drylab-2027-gaojiamu-task2.git
 
 ## 怎么用
 
-点首页的「往里看」，往下滚就能从 GFP 的桶壁看到发色团旁的 THR 203。最后一帧标出两个氧原子；点「复测这对原子」，工作台会载入 OG1 和 OH，按坐标算出 **2.666 Å**。向上滚可以倒回前面的镜头。开启系统的「减少动态效果」后，各节直接显示对应的定帧。
+首页的 GFP 会缓慢旋转，点模型旁的暂停键可以停在当前角度。点「往里看」，往下滚就能从 GFP 的桶壁看到发色团旁的 THR 203。最后一帧标出两个氧原子；点「复测这对原子」，工作台会载入 OG1 和 OH，按坐标算出 **2.666 Å**。向上滚可以倒回前面的镜头。开启系统的「减少动态效果」后，首屏保留静态分子图，各节直接显示对应的定帧。
 
 首页用真实的 GFP 结构渲染标出发色团，下面是两条接触距离。LEU 60 在 5 Å 以内，SER 147 的距离是 **5.035 Å**，所以没有进接触名单。点任意一条就能打开三维视图，看到参与测距的两个原子。模型上方可以切换两条记录，镜头会留在原位。需要保存当前读数时，点「导出视图 PNG」。
 
@@ -202,7 +202,7 @@ python prep/build_viewer.py .build/node_modules/3dmol
 
 独立运行 `node tests/framing.cjs` 可复跑表面冷启动和九组取景检查。脚本逐个关闭浏览器，并输出每组的四边留白与主体中心偏差。[取景检查源码](tests/framing.cjs)
 
-调整观察目标、默认镜头和配色，从 [结构配置](src/structures.json) 入手；修改点选与三维表示，见 [工作台源码](src/viewer.js)；测距、滚轮和 PNG 导出位于 [观察工具源码](src/instruments.js)。首页的[滚动镜头](src/story.js)由 1EMA 存档坐标生成。随仓库附上了帧图；要重新出图，可在已构建的项目中用 Playwright、Edge 和 Python Pillow 运行 `node prep/render_story.cjs`，再重新构建 HTML。相机过渡、键盘操作、链接和引导位于 [交互源码](src/interactions.js)。中英文界面共用一套坐标与交互状态，译文集中在 [界面词表](src/en.json)。三张原始截图见 [screenshots](screenshots/)。
+调整观察目标、默认镜头和配色，从 [结构配置](src/structures.json) 入手；修改点选与三维表示，见 [工作台源码](src/viewer.js)；测距、滚轮和 PNG 导出位于 [观察工具源码](src/instruments.js)。首页的[滚动镜头](src/story.js)由 1EMA 存档坐标生成。滚动画面每帧为 1080 × 720 像素，原子名和引线用 SVG 绘制。随仓库附上了帧图；要重新出图，可在已构建的项目中用 Playwright、Edge 和 Python Pillow 运行 `node prep/render_story.cjs`，再重新构建 HTML。相机过渡、键盘操作、链接和引导位于 [交互源码](src/interactions.js)。中英文界面共用一套坐标与交互状态，译文集中在 [界面词表](src/en.json)。三张原始截图见 [screenshots](screenshots/)。
 
 ## 许可 · License
 

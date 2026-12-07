@@ -14,7 +14,7 @@ async function render(){
   try {
     browser=await chromium.launch({...(process.env.BROWSER_PATH ? {executablePath:process.env.BROWSER_PATH} : {channel:'msedge'}),
       args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
-    const page=await browser.newPage({offline:true,viewport:{width:660,height:440},reducedMotion:'reduce'});
+    const page=await browser.newPage({offline:true,viewport:{width:660,height:440},deviceScaleFactor:2,reducedMotion:'reduce'});
     await page.goto(pathToFileURL(join(root,'index.html')).href+'#1EMA');
     await page.evaluate(()=>{
       const stage=document.createElement('div');
@@ -57,67 +57,39 @@ async function render(){
         }
         scene.setView(v);
         scene.render();
-        const png=scene.pngURI();
-        if(i<25) return png.split(',')[1];
-        const canvas=document.createElement('canvas');
-        canvas.width=660;canvas.height=440;
-        const ctx=canvas.getContext('2d'), shot=new Image();
-        shot.src=png;await shot.decode();
-        ctx.drawImage(shot,0,0,660,440);
         const rect=stage.getBoundingClientRect();
-        ctx.globalAlpha=(i-24)/6;
-        ctx.font='600 20px Consolas, monospace';
-        for(const [atom,label,side] of [[a,'THR 203 · OG1',-1],[b,'CRO 66 · OH',1]]){
-          const projected=scene.modelToScreen(atom);
-          const x=projected.x-rect.left-scrollX,y=projected.y-rect.top-scrollY;
-          const labelWidth=ctx.measureText(label).width;
-          const textX=side<0 ? Math.max(12,x-labelWidth-48) : Math.min(648-labelWidth,x+34);
-          const textY=y+(side<0 ? -39 : 46);
-          const bend=textX+(side<0 ? labelWidth : 0);
-          ctx.lineWidth=1.5;ctx.strokeStyle='#c7d5df';ctx.beginPath();
-          ctx.moveTo(x+side*5,y);ctx.lineTo(bend,textY+8);
-          ctx.lineTo(textX+(side<0 ? 0 : labelWidth),textY+8);ctx.stroke();
-          ctx.fillStyle='#17273c';ctx.fillRect(textX-2,textY-20,labelWidth+4,24);
-          ctx.fillStyle='#fff4db';ctx.fillText(label,textX,textY);
-        }
-        return canvas.toDataURL('image/png').split(',')[1];
-      };
-      window.drawCover=i=>{
-        if(i===0){
-          stage.style.width='460px';stage.style.height='480px';scene.resize();
-          scene.setBackgroundColor(0x18244d,0);
-          scene.removeAllShapes();scene.setStyle({},{});
-          scene.setStyle({not:cro},{cartoon:{color:0x93c8e3,thickness:.35,opacity:.89}});
-          scene.setStyle(cro,{stick:{radius:.21,color:0xffba57},sphere:{scale:.26,color:0xffba57}});
-          window.coverPose=pose({},1.30,0);
-        }
-        scene.setView(window.coverPose);
-        scene.rotate(-26*(1-i/32)**2,'y');
-        scene.render();
-        return scene.pngURI().split(',')[1];
+        return {
+          png:scene.pngURI().split(',')[1],
+          points:[a,b].map(atom=>{
+            const p=scene.modelToScreen(atom);
+            return [p.x-rect.left-scrollX,p.y-rect.top-scrollY].map(x=>Number(x.toFixed(2)));
+          })
+        };
       };
     });
+    const points=[];
     for(let i=0;i<31;i++){
-      const png=await page.evaluate(i=>window.drawFrame(i),i);
-      await writeFile(join(folder,i+'.png'),Buffer.from(png,'base64'));
+      const frame=await page.evaluate(i=>window.drawFrame(i),i);
+      points.push(frame.points);
+      await writeFile(join(folder,i+'.png'),Buffer.from(frame.png,'base64'));
     }
-    for(let i=0;i<=32;i++){
-      const png=await page.evaluate(i=>window.drawCover(i),i);
-      await writeFile(join(folder,'cover'+i+'.png'),Buffer.from(png,'base64'));
-    }
+    const output=join(root,'src/previews');
     const pack=[
       'from pathlib import Path','from PIL import Image','import sys',
-      'folder=Path(sys.argv[1])','sheet=Image.new("RGB",(660*6,440*6),"#132338")',
-      'for i in range(31):','    with Image.open(folder/f"{i}.png") as frame:',
-      '        frame=frame.resize((660,440), Image.Resampling.LANCZOS)','        sheet.paste(frame.convert("RGB"),((i%6)*660,(i//6)*440))',
-      'sheet.save(sys.argv[2],quality=82,method=6)',
-      'frames=[Image.open(folder/f"cover{i}.png").convert("RGBA") for i in range(33)]',
-      'boxes=[im.getchannel("A").getbbox() for im in frames]',
-      'box=(min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes))',
-      'frames=[im.crop(box) for im in frames]',
-      'frames[0].save(Path(sys.argv[2]).with_name("1EMA-turn.webp"),save_all=True,append_images=frames[1:],duration=65,loop=1,quality=79,method=4)'
+      'folder,output=map(Path,sys.argv[1:])',
+      'for part in range(4):',
+      '    sheet=Image.new("RGB",(3240,2160),"#132338")',
+      '    for i in range(9):',
+      '        path=folder/f"{part*9+i}.png"',
+      '        if not path.exists(): break',
+      '        with Image.open(path) as frame:',
+      '            assert frame.width>=1080, frame.size',
+      '            frame=frame.convert("RGB").resize((1080,720), Image.Resampling.LANCZOS)',
+      '            sheet.paste(frame,((i%3)*1080,(i//3)*720))',
+      '    sheet.save(output/f"1EMA-sequence-{part}.webp",quality=94,method=6)'
     ].join('\n');
-    execFileSync('python',['-c',pack,folder,join(root,'src/previews/1EMA-sequence.webp')]);
+    execFileSync('python',['-c',pack,folder,output]);
+    await writeFile(join(output,'1EMA-points.json'),JSON.stringify(points)+'\n');
   } finally {
     if(browser) await browser.close();
     await rm(folder,{recursive:true,force:true});
