@@ -72,7 +72,6 @@ function installPageMotion() {
   const intro=".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench,.study-figure,.study-data-heading,.study-row";
   const story=".story-heading .meta,.title-line,.story-notes article,.collection-lede,.atlas-card";
   const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
-  installGallery();
   installCardMotion();
   installPointerOptics();
   const progress=get("page-progress");
@@ -265,54 +264,4 @@ function installCardMotion() {
   finePointer.addEventListener("change",reset);
   document.addEventListener("visibilitychange",reset);
   new MutationObserver(reset).observe(grid,{childList:true});
-}
-
-// Decorative optics leave the native pointer, hit targets and content untouched.
-function installPointerOptics() {
-  const optic=get("pointer-optic"),press=get("pointer-press");
-  const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
-  const backgrounds="body,main,#atlas,#lab,header,.study,.collection,.story,.story-notes article,.story-heading,footer";
-  let frame=0,point=null,pulse=null;
-  const enabled=()=>finePointer.matches && !reducedMotion.matches && !document.hidden && !stageIsFullscreen();
-  function hide() {
-    cancelAnimationFrame(frame);
-    frame=0;point=null;optic.hidden=true;press.hidden=true;
-    pulse?.cancel();pulse=null;
-  }
-  function place(element,event) {
-    element.style.transform=`translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-  }
-  addEventListener("pointermove",event=>{
-    if(event.pointerType!=="mouse" || !enabled()) return;
-    point=event;
-    if(frame) return;
-    frame=requestAnimationFrame(()=>{
-      frame=0;
-      if(!enabled()) {hide();return;}
-      place(optic,point);
-      optic.hidden=false;
-    });
-  },{passive:true});
-  addEventListener("pointerdown",event=>{
-    if(event.pointerType!=="mouse" || event.button!==0 || !enabled() ||
-       !event.target.matches(backgrounds)) return;
-    pulse?.cancel();
-    place(press,event);
-    press.hidden=false;
-    const animation=press.firstElementChild.animate([
-      {scale:.9,opacity:0},
-      {scale:.78,opacity:1,offset:.18},
-      {scale:1.18,opacity:0}
-    ],{duration:490,easing:"cubic-bezier(.2,.72,.28,1)"});
-    pulse=animation;
-    animation.onfinish=()=>{
-      if(pulse===animation){press.hidden=true;pulse=null;}
-    };
-  },{passive:true});
-  document.documentElement.addEventListener("pointerleave",hide);
-  addEventListener("blur",hide);
-  document.addEventListener("visibilitychange",hide);
-  document.addEventListener("fullscreenchange",hide);
-  reducedMotion.addEventListener("change",hide);
-  finePointer.addEventListener("change",hide);
 }

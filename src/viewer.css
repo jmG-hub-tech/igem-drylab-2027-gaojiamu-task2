@@ -7,7 +7,7 @@ body:not(.starting) #startup-preview{display:none}
 #startup-preview h1{font-size:clamp(1.8rem,5vw,3rem)}
 #startup-preview details{padding:.85rem 0;border-top:1px solid var(--line)}
 #startup-preview summary{cursor:pointer;font-weight:600}
-#startup-preview img{display:block;max-width:100%;width:24rem;height:auto;margin:1rem 0}
+#startup-preview img{display:block;max-width:100%;width:24rem;height:auto;margin:1rem 0;background:#132139;border-radius:6px}
 #startup-preview li{font-family:var(--mono);margin:.25rem 0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #ce804a;outline-offset:-3px}
@@ -596,35 +596,22 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
 .story-notes article:last-child{min-height:64svh}
 .story-notes article.current .story-code{color:#546cad}
 [data-theme=dark] .story-notes article.current .story-code{color:#bacaff}
-/* The track scrolls with the browser. Its snap points are also used by the buttons. */
-.gallery-help{margin:14px 0 0;color:var(--muted);font-size:.8rem}
-.collection #cards{
-  --gallery-gap:clamp(12px,2vw,24px);
-  display:flex;gap:var(--gallery-gap);position:relative;align-items:stretch;margin:10px 0 15px;
-  overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
-  scrollbar-width:thin;scrollbar-color:var(--line) transparent;min-width:0;padding:4px 0 8px
+/* Use three complete cards, then one complete card per row. */
+.collection #cards{gap:clamp(12px,1.6vw,24px);margin-block:20px 0;align-items:stretch}
+.collection .atlas-card{min-width:0;display:flex}
+.collection .atlas-card .card-media{
+  aspect-ratio:16/11;width:100%;height:auto;flex:none;
+  background:radial-gradient(ellipse at 49% 41%,color-mix(in srgb,var(--structure-accent) 37%,#1e3052),#111c30 76%)
 }
-.collection #cards:focus-visible{outline:2px solid #6e86cb;outline-offset:3px;border-radius:6px}
-.collection #cards.gallery-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
-.collection #cards.gallery-dragging *{cursor:grabbing}
-.collection #cards .atlas-card{
-  flex:0 0 59%;min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;
-  box-shadow:none;user-select:none;transition:background-color .24s,border-color .24s
+.collection .atlas-card img{
+  width:100%;height:100%;inset:0;object-fit:contain;background:none;
+  transform:perspective(650px) translate(var(--media-x,0px),var(--media-y,0px)) rotateX(var(--media-pitch,0deg)) rotateY(var(--media-yaw,0deg)) scale(var(--media-scale,1))
 }
-.collection #cards .atlas-card:last-child{scroll-snap-align:end}
-.collection #cards .atlas-card.gallery-current{border-inline-color:var(--structure-accent);border-bottom-color:var(--structure-accent)}
-.collection .atlas-card .card-media{height:auto;width:100%;aspect-ratio:2/1;flex:none}
-.collection .atlas-card .card-copy{gap:7px}
-.gallery-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px}
-#gallery-position{font:650 .78rem var(--mono);color:var(--muted)}
-.gallery-track{display:block;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
-#gallery-progress{display:block;height:100%;background:#617dca;transform:scaleX(.333);transform-origin:left}
-.gallery-navigation button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--paper);font-size:19px;line-height:1;transition:transform .23s,background-color .23s}
-.gallery-navigation button[aria-disabled=true]{opacity:.45;cursor:default}
-.gallery-navigation button:not([aria-disabled=true]):active{transform:scale(.92)}
-@media(hover:hover){.gallery-navigation button:not([aria-disabled=true]):hover{transform:translateY(-2px);background:color-mix(in srgb,var(--paper) 88%,#7e97ea)}}
-@media(max-width:760px){.collection #cards .atlas-card{flex-basis:78%}}
-@media(max-width:425px){.collection #cards .atlas-card{flex-basis:87%}.collection .atlas-card .card-copy{padding:11px}}
+.collection .atlas-card .card-copy{gap:7px;min-width:0}
+.collection .atlas-card .card-copy strong{font-size:clamp(1.28rem,1.95vw,2rem);overflow-wrap:anywhere}
+@media(max-width:850px){
+  .collection .atlas-card{width:min(100%,600px);justify-self:center}
+}
 :root[data-theme-transition]:not([data-scene])::view-transition{pointer-events:none}
 :root[data-theme-transition]:not([data-scene])::view-transition-image-pair(root){isolation:auto}
 :root[data-theme-transition]:not([data-scene])::view-transition-old(root){animation:theme-wash-out 300ms ease both;mix-blend-mode:normal}
@@ -655,24 +642,8 @@ body.stage-expanded :is(#pointer-optic,#pointer-press){display:none}
   #lab #reset{width:42px;min-height:42px}
 }
 
-#pointer-optic,#pointer-press{position:fixed;top:0;left:0;width:0;height:0;pointer-events:none;z-index:10}
-#pointer-optic::after,#pointer-press i{position:absolute;display:block;border-radius:50%;translate:-50% -50%}
-#pointer-optic::after{
-  content:"";width:70px;height:70px;
-  background:radial-gradient(circle,transparent 6px,#ad65151c 11px,#657dd527 27%,transparent 70%);
-}
-#pointer-press i{
-  width:110px;height:110px;border:1px solid #f2c57a86;
-  background:radial-gradient(circle at 50% 39%,#171e4280, #354a7460 43%, transparent 73%);
-  box-shadow:inset 0 3px 12px #121b397a, inset 0 -5px 12px #f7cc7d66;
-}
-[data-theme=dark] #pointer-optic::after{
-  background:radial-gradient(circle,transparent 6px,#ffca6973 10px,#829ffa40 30%,transparent 70%);
-}
-[data-theme=dark] #pointer-press i{
-  background:radial-gradient(circle at 50% 42%,#030a17ce,#080f24a3 45%, transparent 74%);
-  border-color:#e7bd668c;box-shadow:inset 0 4px 13px #0009,inset 0 -4px 13px #dfb5707d;
-}
+#pointer-optic,#pointer-press{position:fixed;top:0;left:0;width:304px;height:304px;pointer-events:none;z-index:10}
+#pointer-optic{z-index:11}
 @media(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){
   #pointer-optic,#pointer-press{display:none}
 }
