@@ -2,19 +2,21 @@
 function installPointerOptics() {
   const trail=get("pointer-optic"), impact=get("pointer-press");
   const ink=trail.getContext("2d"), field=impact.getContext("2d");
+  const localImpact=document.createElement("div");
+  localImpact.id="pointer-press-local";
+  localImpact.setAttribute("aria-hidden","true");
   if(!ink || !field) return;
 
   const size=304, center=size/2;
   const trailStyle={lifeMs:245,length:116,spacing:2.5,samples:42};
   const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
-  const surfaces="body,main,header,footer,#atlas,#lab,.study,.study-intro,.study-data,.study-figure,.collection,.collection-head,#cards,.story,.story-heading,.story-notes,.story-notes article,.analysis-grid";
   const colors={
     dark:{line:"171,200,255",edge:"255,213,143",core:"255,248,227",pit:"2,7,24"},
     light:{line:"71,102,221",edge:"168,82,22",core:"75,54,95",pit:"26,42,121"}
   };
   const alpha=(rgb,a)=>"rgba("+rgb+","+a+")";
   const clamp=v=>Math.max(0,Math.min(1,v));
-  const enabled=()=>finePointer.matches && !reducedMotion.matches && !document.hidden && !stageIsFullscreen();
+  const enabled=()=>finePointer.matches && !reducedMotion.matches && !document.hidden;
   let frame=0,pointer=null,trace=[],press=null,visible=false;
 
   function place(canvas,x,y) {
@@ -22,10 +24,20 @@ function installPointerOptics() {
     canvas.hidden=false;
   }
 
+  function clearPress() {
+    press=null;
+    impact.hidden=true;
+    if(localImpact.isConnected) {
+      document.body.append(impact);
+      localImpact.remove();
+    }
+  }
+
   function hide() {
     cancelAnimationFrame(frame);
-    frame=0;pointer=press=null;trace=[];visible=false;
-    trail.hidden=impact.hidden=true;
+    frame=0;pointer=null;trace=[];visible=false;
+    trail.hidden=true;
+    clearPress();
   }
 
   function prepare() {
@@ -124,17 +136,28 @@ function installPointerOptics() {
 
   function drawPress(now) {
     if(!press) return false;
+    const local=press.host!==document.body;
+    if(!local && stageIsFullscreen()){clearPress();return false;}
     const elapsed=now-press.start, released=press.up!==null;
     const recovery=released ? Math.max(0,now-Math.max(press.up,press.start+105)) : 0;
-    if(recovery>585){impact.hidden=true;press=null;return false;}
+    if(recovery>585){clearPress();return false;}
     const palette=press.palette;
     const weight=(1-Math.exp(-elapsed/26))*Math.exp(-recovery/158)*Math.cos(recovery/58);
     const decay=Math.exp(-recovery/220);
     const wave=recovery/585;
-    place(impact,press.x,press.y);
+    if(local) {
+      const rect=localImpact.getBoundingClientRect();
+      const width=localImpact.clientWidth,height=localImpact.clientHeight;
+      if(!width || !height){clearPress();return false;}
+      place(impact,(press.x-rect.left)*width/rect.width,(press.y-rect.top)*height/rect.height);
+    } else place(impact,press.x,press.y);
     field.clearRect(0,0,size,size);
     field.save();
     field.translate(center,center);
+    if(press.compact) {
+      field.scale(.56,.56);
+      field.globalAlpha=.7;
+    }
     // The soft occlusion, opposed rim lights and bowed grid describe one depression.
     field.scale(1,.8);
     const shadow=field.createRadialGradient(-17,-12,5,0,0,105);
@@ -189,7 +212,7 @@ function installPointerOptics() {
   function paint(now) {
     frame=0;
     if(!enabled()){hide();return;}
-    const moving=drawTrail(now);
+    const moving=!stageIsFullscreen() && drawTrail(now);
     const pulsing=drawPress(now);
     if(moving || pulsing) schedule();
   }
@@ -200,7 +223,7 @@ function installPointerOptics() {
       target.closest(".study,.card-media,.story-film,.stage") ? "dark" : "light"];
   }
   addEventListener("pointermove",event=>{
-    if(event.pointerType!=="mouse" || !enabled()) return;
+    if(event.pointerType!=="mouse" || !enabled() || stageIsFullscreen()) return;
     if(!visible) {prepare();visible=true;}
     const now=performance.now();
     const {clientX:x,clientY:y,target}=event;
@@ -217,17 +240,32 @@ function installPointerOptics() {
   },{passive:true});
 
   addEventListener("pointerdown",event=>{
-    if(event.pointerType!=="mouse" || event.button!==0 || !enabled() || !event.target.matches(surfaces)) return;
+    if(event.pointerType!=="mouse" || event.button!==0 || !enabled()) return;
     if(!visible) {prepare();visible=true;}
-    press={x:event.clientX,y:event.clientY,palette:paletteFor(event.target),start:performance.now(),up:null};
+    const {target,clientX:x,clientY:y,pointerId}=event;
+    const host=target.closest("#guide,dialog[open],#shortcut-help") ??
+      (stageIsFullscreen() ? get("molecule").parentElement : document.body);
+    clearPress();
+    if(host!==document.body) {
+      host.append(localImpact);
+      localImpact.append(impact);
+    }
+    const compact=!!target.closest("button,a,input,select,textarea,label,summary,#guide,dialog");
+    press={x,y,pointerId,host,compact,palette:paletteFor(target),start:performance.now(),up:null};
     schedule();
   },{passive:true,capture:true});
-  function release() {
-    if(press && press.up===null){press.up=performance.now();schedule();}
-  }
-  addEventListener("pointerup",release,{passive:true,capture:true});
-  addEventListener("pointercancel",release);
-  addEventListener("scroll",()=>{press=null;impact.hidden=true;},{passive:true,capture:true});
+  addEventListener("pointermove",event=>{
+    if(press && press.pointerId===event.pointerId && press.up===null &&
+       Math.hypot(event.clientX-press.x,event.clientY-press.y)>8) clearPress();
+  },{passive:true,capture:true});
+  addEventListener("pointerup",event=>{
+    if(press && press.pointerId===event.pointerId && press.up===null) {
+      press.up=performance.now();
+      schedule();
+    }
+  },{passive:true,capture:true});
+  addEventListener("pointercancel",clearPress);
+  addEventListener("wheel",clearPress,{passive:true,capture:true});
   document.documentElement.addEventListener("pointerleave",hide);
   addEventListener("blur",hide);
   document.addEventListener("visibilitychange",hide);
