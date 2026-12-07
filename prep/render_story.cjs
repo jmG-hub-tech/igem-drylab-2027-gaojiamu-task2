@@ -48,16 +48,17 @@ async function render(){
         axes.forEach((axis,i)=>{view[i]+=(dx*(axis.x-o.x)+dy*(axis.y-o.y))/scale;});
         scene.setView(view);
       }
-      window.drawFrame=async i=>{
-        const half=i<15?0:1;
-        let u=(i-half*15)/15;
+      window.drawFrame=(i,steps)=>{
+        const half=i<steps?0:1;
+        let u=(i-half*steps)/steps;
         u=u*u*(3-2*u);
         const v=poses[half].map((x,j)=>x+(poses[half+1][j]-x)*u);
         const norm=Math.hypot(...v.slice(4));
         for(let j=4;j<8;j++) v[j]/=norm;
         const progress=(half+u)/2;
         scene.setStyle({}, {});
-        if(progress<.97) scene.setStyle({not:cro},{cartoon:{color:0x86b3ed,opacity:.91*(1-progress)**2,thickness:.32}});
+        const fade=Math.max(0,(progress-.17)/.83);
+        if(fade<.98) scene.setStyle({not:cro},{cartoon:{color:0x94bdf2,opacity:.94*(1-fade)**2,thickness:.32}});
         for (const [sel,col] of [[cro,0xf4ba61],[thr,0x70dbcb]]) {
           scene.addStyle(sel,{stick:{radius:.14,color:col},sphere:{scale:.195,color:col}});
         }
@@ -80,9 +81,9 @@ async function render(){
         };
       };
     });
-    const points=[];
-    for(let i=0;i<31;i++){
-      const frame=await page.evaluate(i=>window.drawFrame(i),i);
+    const points=[], steps=30;
+    for(let i=0;i<=2*steps;i++){
+      const frame=await page.evaluate(([i,steps])=>window.drawFrame(i,steps),[i,steps]);
       points.push(frame.points);
       await writeFile(join(folder,i+'.png'),Buffer.from(frame.png,'base64'));
     }
@@ -90,15 +91,16 @@ async function render(){
     const pack=[
       'from pathlib import Path','from PIL import Image','import sys',
       'folder,output=map(Path,sys.argv[1:])',
-      'for part in range(4):',
-      '    sheet=Image.new("RGB",(3240,2160),"#132338")',
+      'tiles=sorted(folder.glob("*.png"),key=lambda p:int(p.stem))',
+      'for part in range((len(tiles)+8)//9):',
+      '    sheet=Image.new("RGB",(3600,2400),"#132338")',
       '    for i in range(9):',
       '        path=folder/f"{part*9+i}.png"',
       '        if not path.exists(): break',
       '        with Image.open(path) as frame:',
-      '            assert frame.width>=1080, frame.size',
-      '            frame=frame.convert("RGB").resize((1080,720), Image.Resampling.LANCZOS)',
-      '            sheet.paste(frame,((i%3)*1080,(i//3)*720))',
+      '            assert frame.width>=1200, frame.size',
+      '            frame=frame.convert("RGB").resize((1200,800), Image.Resampling.LANCZOS)',
+      '            sheet.paste(frame,((i%3)*1200,(i//3)*800))',
       '    sheet.save(output/f"1EMA-sequence-{part}.webp",quality=94,method=6)'
     ].join('\n');
     execFileSync('python',['-c',pack,folder,output]);

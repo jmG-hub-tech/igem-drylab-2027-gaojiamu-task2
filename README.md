@@ -220,7 +220,7 @@ python prep/build_viewer.py .build/node_modules/3dmol
 
 独立运行 `node tests/framing.cjs` 可复跑表面冷启动和九组取景检查。脚本逐个关闭浏览器，并输出每组的四边留白与主体中心偏差。[取景检查源码](tests/framing.cjs)
 
-调整观察目标、默认镜头和配色，从 [结构配置](src/structures.json) 入手；修改点选与三维表示，见 [工作台源码](src/viewer.js)；测距、滚轮和 PNG 导出位于 [观察工具源码](src/instruments.js)。首页的[滚动镜头](src/story.js)由 1EMA 存档坐标生成。滚动画面每帧为 1080 × 720 像素，原子名和引线用 SVG 绘制。随仓库附上了帧图；要重新出图，可在已构建的项目中用 Playwright、Edge 和 Python Pillow 运行 `node prep/render_story.cjs`，再重新构建 HTML。相机过渡、键盘操作、链接和引导位于 [交互源码](src/interactions.js)。中英文界面共用一套坐标与交互状态，译文集中在 [界面词表](src/en.json)。三张原始截图见 [screenshots](screenshots/)。
+调整观察目标、默认镜头和配色，从 [结构配置](src/structures.json) 入手；修改点选与三维表示，见 [工作台源码](src/viewer.js)；测距、滚轮和 PNG 导出位于 [观察工具源码](src/instruments.js)。首页的[滚动镜头](src/story.js)由 1EMA 存档坐标生成。滚动画面每帧为 1200 × 800 像素，原子名和引线用 SVG 绘制。随仓库附上了帧图；要重新出图，可在已构建的项目中用 Playwright、Edge 和 Python Pillow 运行 `node prep/render_story.cjs`，再重新构建 HTML。相机过渡、键盘操作、链接和引导位于 [交互源码](src/interactions.js)。中英文界面共用一套坐标与交互状态，译文集中在 [界面词表](src/en.json)。三张原始截图见 [screenshots](screenshots/)。
 
 ## 许可 · License
 

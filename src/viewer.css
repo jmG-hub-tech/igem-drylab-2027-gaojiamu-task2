@@ -315,7 +315,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 .study-figure{background:radial-gradient(ellipse at center,#4c6da333 0%,transparent 68%)}
 .story-arrow{display:inline-block;min-width:1em}
 .story-film{isolation:isolate;background:#132338}
-.story-image{position:absolute;inset:0;background-size:300% 300%;background-repeat:no-repeat;pointer-events:none}
+.story-image{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 .story-labels{z-index:1}
 .collection{position:relative;isolation:isolate;padding:clamp(18px,3vw,40px);border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#536dad16,transparent 60%),var(--paper);margin-bottom:34px}
 .collection #cards{margin:22px 0 0}
@@ -625,11 +625,6 @@ header nav button[aria-pressed=true]{border-color:#4665aa}
 @media(hover:hover){.gallery-navigation button:not([aria-disabled=true]):hover{transform:translateY(-2px);background:color-mix(in srgb,var(--paper) 88%,#7e97ea)}}
 @media(max-width:760px){.collection #cards .atlas-card{flex-basis:78%}}
 @media(max-width:425px){.collection #cards .atlas-card{flex-basis:87%}.collection .atlas-card .card-copy{padding:11px}}
-/* Soft optical edge light. It follows the existing frame progress and stays below the SVG labels. */
-.story-film::after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 0 43%,#658af350,transparent 54%),
-             radial-gradient(ellipse at 100% 88%,#ffbf7144,transparent 55%);
-  opacity:var(--story-light,0)}
 :root[data-theme-transition]:not([data-scene])::view-transition{pointer-events:none}
 :root[data-theme-transition]:not([data-scene])::view-transition-image-pair(root){isolation:auto}
 :root[data-theme-transition]:not([data-scene])::view-transition-old(root){animation:theme-wash-out 300ms ease both;mix-blend-mode:normal}

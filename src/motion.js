@@ -70,7 +70,7 @@ function changeScene(atlas, apply=()=>{}, force=false) {
 
 function installPageMotion() {
   const intro=".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench,.study-figure,.study-data-heading,.study-row";
-  const story=".story-heading .meta,.title-line,.story-plate,.story-notes article,.collection-lede,.atlas-card";
+  const story=".story-heading .meta,.title-line,.story-notes article,.collection-lede,.atlas-card";
   const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
   installGallery();
   installCardMotion();
@@ -87,7 +87,7 @@ function installPageMotion() {
       played.add(target);
       observer.unobserve(target);
       if(reducedMotion.matches || target.contains(document.activeElement) || target.closest(":focus")) continue;
-      const stable=target.matches(".story-plate,.story-notes article,"+bench);
+      const stable=target.matches(".story-notes article,"+bench);
       const siblings=target.parentElement.children;
       const order=target.matches(".atlas-card,.study-row")
         ? Array.prototype.indexOf.call(siblings,target)

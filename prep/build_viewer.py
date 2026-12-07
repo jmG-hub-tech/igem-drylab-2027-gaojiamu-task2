@@ -45,6 +45,9 @@ for code, config in structures.items():
                          f"{preview}<ol>{''.join(rows)}</ol></details>")
 payload = {"structures":structures,"cutoff":dataset["cutoffAngstrom"]}
 html = (src / "viewer.html").read_text("utf-8")
+story_points = json.loads((src / "previews/1EMA-points.json").read_text("utf-8"))
+assert len(story_points) >= 3 and len(story_points) % 2 == 1, "Expected an odd number of story frames"
+story_sheet_count = (len(story_points) + 8) // 9
 for key, value in {
     "__ENGLISH__": (src / "en.json").read_text("utf-8"),
     "__LOCALE__": (src / "locale.js").read_text("utf-8"),
@@ -59,8 +62,8 @@ for key, value in {
     "__GFP_COVER__": "data:image/webp;base64," + base64.b64encode((src / "previews/1EMA-cover.webp").read_bytes()).decode(),
     "__STORY_MEDIA__": json.dumps({
         "sheets": ["data:image/webp;base64," + base64.b64encode(
-            (src / f"previews/1EMA-sequence-{part}.webp").read_bytes()).decode() for part in range(4)],
-        "points": json.loads((src / "previews/1EMA-points.json").read_text("utf-8")),
+            (src / f"previews/1EMA-sequence-{part}.webp").read_bytes()).decode() for part in range(story_sheet_count)],
+        "points": story_points,
     }, separators=(",", ":")),
     "__APP__": (src / "viewer.js").read_text("utf-8"),
     "__INTERACTIONS__": (src / "interactions.js").read_text("utf-8"),

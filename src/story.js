@@ -134,17 +134,50 @@ function installStory() {
   const media=JSON.parse(get("story-media").textContent);
   const labels=film.querySelector("svg");
   const marks=[...labels.children];
-  const layers=[...film.querySelectorAll(".story-image")];
-  const sheetURLs=media.sheets.map(src=>"url("+src+")");
-  function paintLayer(layer,index) {
-    if(layer.dataset.frame===String(index)) return;
+  const canvas=film.querySelector("canvas");
+  const ctx=canvas.getContext("2d",{alpha:false});
+  const sheets=new Map();
+  const lastFrame=media.points.length-1;
+  const stepCount=lastFrame/2;
+  function loadSheet(index) {
+    if(sheets.has(index)) return sheets.get(index);
+    const image=new Image();
+    const decoded=new Promise(resolve=>{
+      image.onload=()=>resolve(image);
+      image.onerror=()=>resolve(null);
+    });
+    image.src=media.sheets[index];
+    sheets.set(index,decoded);
+    return decoded;
+  }
+  let requested=-1;
+  function paint(index) {
+    if(requested===index) return;
+    requested=index;
     const sheet=Math.floor(index/9),tile=index%9;
-    if(layer.dataset.sheet!==String(sheet)) {
-      layer.style.backgroundImage=sheetURLs[sheet];
-      layer.dataset.sheet=sheet;
+    loadSheet(sheet).then(image=>{
+      // Retain the last sharp frame while another sheet is decoding.
+      if(!image || index!==requested) return;
+      const {width,height}=canvas;
+      ctx.drawImage(image,(tile%3)*width,Math.floor(tile/3)*height,width,height,0,0,width,height);
+      film.dataset.frame=index;
+      const showLabels=index>=Math.ceil(lastFrame*.75);
+      labels.toggleAttribute("hidden",!showLabels);
+      if(showLabels) marks.forEach((mark,i)=>{
+        const [x,y]=media.points[index][i];
+        const side=i===0 ? -1 : 1;
+        const labelX=x+side*(i===0 ? 32 : 22),labelY=y+side*42;
+        mark.querySelector("path").setAttribute("d",`M${x},${y} L${labelX},${labelY+5}`);
+        const name=mark.querySelector("text");
+        name.setAttribute("x",labelX+side*5);
+        name.setAttribute("y",labelY+8);
+      });
+    });
+    // Keep only the active sheet and its neighbors in the application cache.
+    for(const index of sheets.keys()) if(Math.abs(index-sheet)>1) sheets.delete(index);
+    for(const neighbor of [sheet-1,sheet+1]){
+      if(neighbor>=0 && neighbor<media.sheets.length) loadSheet(neighbor);
     }
-    layer.style.backgroundPosition=(tile%3)*50+"% "+Math.floor(tile/3)*50+"%";
-    layer.dataset.frame=index;
   }
   const notes=[...story.querySelectorAll(".story-notes article")];
   const meter=story.querySelector(".plate-meter i");
@@ -169,26 +202,11 @@ function installStory() {
       notes.forEach((note,i)=>note.classList.toggle("current",i===chapter));
       refreshStoryCaption();
     }
-    const phase=reducedMotion.matches ? chapter*15 : Math.min(30,15*(segment===0 ? progress : 1+progress/.84));
-    const lower=Math.floor(phase), upper=Math.min(30,lower+1), blend=phase-lower;
-    paintLayer(layers[0],lower);
-    if(blend) paintLayer(layers[1],upper);
-    layers[1].style.opacity=blend;
+    const phase=reducedMotion.matches ? chapter*stepCount
+      : Math.min(lastFrame,stepCount*(segment===0 ? progress : 1+progress/.84));
     frame=Math.round(phase);
-    film.dataset.frame=frame;
-    labels.toggleAttribute("hidden",phase<25);
-    labels.style.opacity=Math.min(1,Math.max(0,(phase-25)/3));
-    if(phase>=25) marks.forEach((mark,i)=>{
-      const [x,y]=media.points[lower][i].map((v,j)=>v+(media.points[upper][i][j]-v)*blend);
-      const side=i===0 ? -1 : 1;
-      const labelX=x+side*(i===0 ? 32 : 22),labelY=y+side*42;
-      mark.querySelector("path").setAttribute("d",`M${x},${y} L${labelX},${labelY+5}`);
-      const name=mark.querySelector("text");
-      name.setAttribute("x",labelX+side*5);
-      name.setAttribute("y",labelY+8);
-    });
-    meter.style.transform="scaleX("+((phase+1)/31)+")";
-    film.style.setProperty("--story-light",compact.matches || reducedMotion.matches ? 0 : Math.sin(phase/30*Math.PI)*.72);
+    paint(frame);
+    meter.style.transform="scaleX("+((phase+1)/(lastFrame+1))+")";
   }
   function schedule(){if(visible && !pending) pending=requestAnimationFrame(update);}
   function refreshLayout(){centers=null;schedule();}
@@ -199,7 +217,7 @@ function installStory() {
   const prepareFrames=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting || preloaded) return;
     preloaded=true;
-    media.sheets.forEach(src=>{const preload=new Image();preload.src=src;});
+    loadSheet(0);
     prepareFrames.disconnect();
   },{rootMargin:"180px"});
   prepareFrames.observe(story);

@@ -14,7 +14,7 @@ async function scrollStory(page) {
   assert.equal(await page.evaluate(()=>document.activeElement.id),'story-title');
   for(const reducedMotion of ['reduce','no-preference']){
     await page.emulateMedia({reducedMotion});
-    for(const [step,expected] of [[0,0],[.45,reducedMotion==='reduce'?0:7],[1,15],[2,30],[1,15]]){
+    for(const [step,expected] of [[0,0],[.46,reducedMotion==='reduce'?0:14],[1,30],[2,60],[1,30]]){
       await page.evaluate(step=>{
         const mid=[...document.querySelectorAll('.story-notes article')].map(note=>{
           const box=note.getBoundingClientRect();
@@ -27,9 +27,11 @@ async function scrollStory(page) {
         const film=document.querySelector('.story-film');
         return film.dataset.frame===String(frame);
       },expected);
-      if(step===.45) {
-        const blend=await page.locator('.story-image').nth(1).evaluate(layer=>Number(layer.style.opacity));
-        assert.ok(reducedMotion==='reduce' ? blend===0 : blend>.6 && blend<.9);
+      assert.equal(await page.locator('.story-film canvas.story-image').count(),1);
+      if(step===2) {
+        const labels=page.locator('.story-labels');
+        assert.ok(await labels.isVisible());
+        assert.equal(await labels.evaluate(el=>getComputedStyle(el).opacity),'1');
       }
     }
   }
