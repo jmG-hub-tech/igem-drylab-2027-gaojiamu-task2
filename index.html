@@ -1982,6 +1982,7 @@ function installPointerOptics() {
   if(!ink || !field) return;
 
   const size=304, center=size/2;
+  const trailStyle={lifeMs:245,length:116,spacing:2.5,samples:42};
   const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
   const surfaces="body,main,header,footer,#atlas,#lab,.study,.study-intro,.study-data,.study-figure,.collection,.collection-head,#cards,.story,.story-heading,.story-notes,.story-notes article,.analysis-grid";
   const colors={
@@ -1994,7 +1995,7 @@ function installPointerOptics() {
   let frame=0,pointer=null,trace=[],press=null,visible=false;
 
   function place(canvas,x,y) {
-    canvas.style.transform="translate3d("+Math.round(x-center)+"px,"+Math.round(y-center)+"px,0)";
+    canvas.style.transform="translate3d("+(x-center)+"px,"+(y-center)+"px,0)";
     canvas.hidden=false;
   }
 
@@ -2014,28 +2015,78 @@ function installPointerOptics() {
     }
   }
 
+  function sweep(points, color, radius, side=0) {
+    ink.beginPath();
+    // One filled outline per layer prevents hard joins and overlapping segment caps.
+    for(const direction of [1,-1]) {
+      for(let i=0;i<points.length;i++) {
+        const p=points[direction===1 ? i : points.length-1-i];
+        const offset=(side+direction*radius)*p.weight;
+        const x=p.x+p.nx*offset,y=p.y+p.ny*offset;
+        if(i===0 && direction===1) ink.moveTo(x,y);
+        else ink.lineTo(x,y);
+      }
+    }
+    ink.closePath();
+    ink.fillStyle=color;
+    ink.fill();
+  }
+
+  function ribbon(samples, now) {
+    const points=[samples[0]];
+    const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,time:(a.time+b.time)/2});
+    let a=samples[0];
+    for(let i=1;i<samples.length;i++) {
+      const b=samples[i],c=i+1<samples.length ? midpoint(b,samples[i+1]) : b;
+      const count=Math.max(2,Math.min(14,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y,c.x-b.x,c.y-b.y)/3)));
+      for(let n=1;n<=count;n++) {
+        const t=n/count,u=1-t;
+        points.push({
+          x:u*u*a.x+2*u*t*b.x+t*t*c.x,
+          y:u*u*a.y+2*u*t*b.y+t*t*c.y,
+          time:u*u*a.time+2*u*t*b.time+t*t*c.time
+        });
+      }
+      a=c;
+    }
+    const last=points.length-1,head=points[last];
+    let distance=0;
+    const profile=[];
+    for(let i=last;i>=0;i--) {
+      const p=points[i],before=points[Math.max(0,i-1)],after=points[Math.min(last,i+1)];
+      if(i<last) distance+=Math.hypot(after.x-p.x,after.y-p.y);
+      const dx=after.x-before.x,dy=after.y-before.y,length=Math.hypot(dx,dy);
+      const remaining=1-clamp(distance/trailStyle.length);
+      const age=1-clamp((now-p.time)/trailStyle.lifeMs);
+      const reach=remaining*remaining*(3-2*remaining);
+      profile.push({
+        x:center+p.x-head.x+2.5,y:center+p.y-head.y+2.5,
+        nx:length ? -dy/length : 0,ny:length ? dx/length : 0,
+        weight:reach*Math.sqrt(age)*Math.min(1,distance/7)
+      });
+      if(!age || !remaining) break;
+    }
+    return profile;
+  }
+
   function drawTrail(now) {
     ink.clearRect(0,0,size,size);
     if(!pointer) return false;
     const {x,y,palette,interactive}=pointer;
-    trace=trace.filter(p=>now-p.time<190 && Math.hypot(p.x-x,p.y-y)<123);
+    // Keep one expired sample so the curve can ease into a zero-width tail.
+    while(trace.length>1 && now-trace[1].time>=trailStyle.lifeMs) trace.shift();
     place(trail,x,y);
-    for(let i=1;i<trace.length;i++) {
-      const a=trace[i-1],b=trace[i];
-      const life=1-clamp((now-a.time)/190);
-      const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1;
-      const ax=center+a.x-x,ay=center+a.y-y,bx=center+b.x-x,by=center+b.y-y;
-      ink.strokeStyle=alpha(palette.line,life*.21);
-      ink.lineWidth=5.5*life;
-      ink.beginPath();ink.moveTo(ax,ay);ink.lineTo(bx,by);ink.stroke();
-      ink.strokeStyle=alpha(palette.core,life*.83);
-      ink.lineWidth=.8+life*.65;
-      ink.beginPath();ink.moveTo(ax,ay);ink.lineTo(bx,by);ink.stroke();
-      const offset=2.2*life;
-      ink.strokeStyle=alpha(palette.edge,life*.65);
-      ink.lineWidth=.85;
-      ink.beginPath();ink.moveTo(ax-dy/length*offset,ay+dx/length*offset);
-      ink.lineTo(bx-dy/length*offset,by+dx/length*offset);ink.stroke();
+    if(trace.length>1 && now-trace.at(-1).time<trailStyle.lifeMs) {
+      const last=trace.at(-1),idle=1-clamp((now-last.time)/trailStyle.lifeMs);
+      const samples=trace.slice();
+      if(last.x!==x || last.y!==y) samples.push({x,y,time:last.time});
+      if(samples.length>1) {
+        const profile=ribbon(samples,now);
+        sweep(profile,alpha(palette.line,.14*idle),6.1);
+        sweep(profile,alpha(palette.line,.48*idle),3.5);
+        sweep(profile,alpha(palette.core,.93*idle),1.6);
+        sweep(profile,alpha(palette.edge,.83*idle),.85,3.45);
+      }
     }
     // Keep the system pointer visible. Draw only a small offset diffraction mark.
     const r=interactive ? 5 : 3;
@@ -2045,7 +2096,7 @@ function installPointerOptics() {
     ink.lineTo(center+8+r,center+8);ink.stroke();
     ink.fillStyle=alpha(palette.line,.9);
     ink.fillRect(center+12+r,center+12+r,1.5,1.5);
-    return trace.length>0;
+    return trace.length>1 && now-trace.at(-1).time<trailStyle.lifeMs;
   }
 
   function drawPress(now) {
@@ -2130,10 +2181,14 @@ function installPointerOptics() {
     if(!visible) {prepare();visible=true;}
     const now=performance.now();
     const {clientX:x,clientY:y,target}=event;
-    if(!trace.length && pointer && Math.hypot(pointer.x-x,pointer.y-y)<36)
-      trace.push({x:pointer.x,y:pointer.y,time:now-16});
-    trace.push({x,y,time:now});
-    if(trace.length>22) trace.shift();
+    if(trace.length && now-trace.at(-1).time>=trailStyle.lifeMs) trace=[];
+    const inputs=event.getCoalescedEvents?.() || [];
+    for(const input of [...inputs,event]) {
+      const previous=trace.at(-1);
+      const sample={x:input.clientX,y:input.clientY,time:Math.min(now,input.timeStamp)};
+      if(!previous || Math.hypot(sample.x-previous.x,sample.y-previous.y)>=trailStyle.spacing) trace.push(sample);
+    }
+    if(trace.length>trailStyle.samples) trace.splice(0,trace.length-trailStyle.samples);
     pointer={x,y,palette:paletteFor(target),interactive:!!target.closest("button,a,summary,select")};
     schedule();
   },{passive:true});
