@@ -74,6 +74,7 @@ function installPageMotion() {
   const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
   installCardMotion();
   installPointerOptics();
+  installTitleBall();
   const progress=get("page-progress");
   const played=new WeakSet();
   const active=new Map();
@@ -191,6 +192,114 @@ function installPageMotion() {
   addEventListener("resize",schedule);
   new ResizeObserver(schedule).observe(document.querySelector("main"));
   syncProgress();
+}
+
+// Coordinates are in em above the resting ball, so every flight scales with the title.
+const titleBallMoves=["vertical","left","right","tight-circle","wide-loop"];
+
+function titleBallFlight(move, first=false, random=Math.random) {
+  const between=(min,max)=>min+(max-min)*random();
+  const smooth=t=>t*t*(3-2*t);
+  const glide=t=>t*t*t*(10+t*(-15+6*t));
+  const arc=t=>4*t*(1-t);
+  const direction=random()<.5 ? -1 : 1;
+  const landing=move==="left" ? -between(.12,.21) : move==="right" ? between(.12,.21) : 0;
+  const altitude=between(.215,.282);
+  const circle=move==="tight-circle" ? [between(.05,.075),between(.064,.085)]
+    : move==="wide-loop" ? [between(.15,.2),between(.127,.144)] : null;
+  const flightMs=circle
+    ? between(move==="tight-circle" ? 690 : 930,move==="tight-circle" ? 860 : 1140)
+    : between(670,880);
+  const reboundMs=between(263,327),rebound=between(.064,.104);
+  const skip=between(.018,.032);
+  const rhythm=between(.87,1.04);
+
+  function stretchAt(t, keys) {
+    const i=keys.findIndex(([end])=>t<=end);
+    if(i===0) return keys[0][1];
+    const [x,a]=keys[i-1],[y,b]=keys[i];
+    return a+(b-a)*smooth((t-x)/(y-x));
+  }
+  const shape=[[0,.8],[.13,-.63],[.48,0],[.86,-.24],[1,1]];
+  const frames=[];
+  let duration=0;
+  function phase(ms,pose,samples=Math.max(2,Math.ceil(ms/12))) {
+    for(let n=frames.length ? 1 : 0;n<=samples;n++) {
+      const t=n/samples,[x,y,squeeze]=pose(t);
+      frames.push({
+        offset:duration+ms*t,
+        translate:x.toFixed(5)+"em "+y.toFixed(5)+"em",
+        scale:(1+.29*squeeze).toFixed(4)+" "+(1-.32*squeeze).toFixed(4)
+      });
+    }
+    duration+=ms;
+  }
+  phase(first ? between(700,920) : between(315,775),()=>[0,0,0],1);
+  phase(110*rhythm,t=>[0,0,.8*smooth(t)]);
+  phase(flightMs,t=>{
+    const squeeze=stretchAt(t,shape);
+    if(circle) {
+      const angle=2*Math.PI*glide(t);
+      return [direction*circle[0]*Math.sin(angle),-circle[1]*(1-Math.cos(angle)),squeeze];
+    }
+    return [landing*glide(t),-altitude*arc(t),squeeze];
+  });
+  phase(reboundMs,t=>[landing*(1-glide(t)),-rebound*arc(t),
+    stretchAt(t,[[0,1],[.2,-.29],[.55,0],[1,.49]])]);
+  phase(155*rhythm,t=>[-direction*.024*Math.sin(Math.PI*t)**2,-skip*arc(t),
+    stretchAt(t,[[0,.49],[.34,-.12],[.7,0],[1,.21]])]);
+  phase(114*rhythm,t=>[0,0,.21*(1-smooth(t))]);
+  for(const frame of frames) frame.offset/=duration;
+  return {frames,duration};
+}
+
+function installTitleBall() {
+  const ball=document.querySelector(".angstrom-ring"),study=ball.closest(".study");
+  let visible=false,first=true,animation=null,previous;
+  let bag=[];
+  function nextMove() {
+    if(!bag.length) {
+      bag=[...titleBallMoves];
+      for(let i=bag.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*(i+1));
+        [bag[i],bag[j]]=[bag[j],bag[i]];
+      }
+      if(bag.at(-1)===previous) [bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];
+    }
+    previous=bag.pop();
+    return previous;
+  }
+  function update() {
+    if(reducedMotion.matches || study.classList.contains("motion-paused")) {
+      animation?.cancel();
+      animation=null;
+      return;
+    }
+    if(!visible || document.hidden) {
+      animation?.pause();
+      return;
+    }
+    if(animation) {
+      if(animation.playState==="paused") animation.play();
+      return;
+    }
+    const {frames,duration}=titleBallFlight(nextMove(),first);
+    first=false;
+    const cycle=ball.animate(frames,{duration});
+    animation=cycle;
+    cycle.onfinish=()=>{
+      if(animation!==cycle) return;
+      animation=null;
+      update();
+    };
+  }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    update();
+  },{threshold:.15}).observe(ball.closest(".title-mask"));
+  new MutationObserver(update).observe(study,{attributes:true,attributeFilter:["class"]});
+  reducedMotion.addEventListener("change",update);
+  document.addEventListener("visibilitychange",update);
 }
 
 // The frame is also the click target. Only its clipped picture follows the pointer.
