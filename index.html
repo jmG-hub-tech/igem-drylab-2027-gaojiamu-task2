@@ -529,22 +529,28 @@ body:has(#guide:not([hidden])) main{padding-bottom:230px}
 #lab input[type=checkbox]{accent-color:#5275c7}
 /* The title keeps its accessible Å. Only the decorative ring moves. */
 .study h1 .title-digits .angstrom{position:relative}
-.title-mask:has(.title-digits){padding-top:.17em}
-.angstrom-ring{position:absolute;inline-size:.125em;block-size:.125em;left:50%;top:.04em;transform:translateX(-50%);border:max(1px,.018em) solid #ffdc97;border-radius:50%;box-shadow:0 0 .12em #ffd1813b;pointer-events:none}
+.title-mask:has(.title-digits){padding-top:.19em}
+.angstrom-ring{position:absolute;inline-size:.125em;block-size:.125em;left:50%;top:.04em;transform:translateX(-50%);transform-origin:center 77%;border:max(1px,.018em) solid #ffdc97;border-radius:50%;box-shadow:0 0 .12em #ffd1813b;pointer-events:none}
 header nav button span{display:inline-block}
 header nav button:focus-visible{outline:2px solid #6d86c7;outline-offset:-4px}
 header nav button[aria-pressed=true]{border-color:#4665aa}
 [data-theme=dark] header nav button[aria-pressed=true]{border-color:#f4d184}
 @media(prefers-reduced-motion:no-preference){
-  .angstrom-ring{animation:ring-skip 6.7s ease-in-out infinite;animation-play-state:paused}
+  .angstrom-ring{animation:ring-spring 4.3s linear infinite;animation-play-state:paused}
   .study.in-view:not(.motion-paused) .angstrom-ring{animation-play-state:running}
 }
-@keyframes ring-skip{
-  0%,12%,27%,48%,73%,87%,100%{translate:0 0;scale:1}
-  18%{translate:.046em -.145em;scale:.92 1.07}
-  33%{translate:-.038em -.072em;scale:1.06 .97}
-  62%{translate:.062em -.105em;scale:.96 1.04}
-  79%{translate:-.015em -.045em;scale:1}
+/* A soft launch, a spring landing, then a smaller rebound. The letter stays anchored. */
+@keyframes ring-spring{
+  0%,16%,52%,100%{translate:0 0;scale:1;rotate:0deg;animation-timing-function:ease-in-out}
+  19%{translate:0 .014em;scale:1.13 .82;rotate:0deg;animation-timing-function:cubic-bezier(.15,.52,.31,1)}
+  22%{translate:.026em -.107em;scale:.91 1.17;rotate:5deg;animation-timing-function:cubic-bezier(.15,.42,.44,1)}
+  26%{translate:.055em -.186em;scale:1.03 1;rotate:3deg;animation-timing-function:cubic-bezier(.54,0,.82,.54)}
+  31%{translate:.036em -.058em;scale:.95 1.10;rotate:-3deg;animation-timing-function:cubic-bezier(.46,.38,.67,1)}
+  33%{translate:.025em .01em;scale:1.19 .77;rotate:-4deg;animation-timing-function:cubic-bezier(.19,.57,.37,1)}
+  36.5%{translate:-.008em -.081em;scale:1.02 1.02;rotate:2deg;animation-timing-function:cubic-bezier(.51,0,.79,.59)}
+  40.5%{translate:-.018em .006em;scale:1.09 .88;rotate:2deg;animation-timing-function:ease-out}
+  43%{translate:-.013em -.018em;scale:.99 1.03;rotate:0deg;animation-timing-function:ease-in-out}
+  47%{translate:0 0;scale:1;rotate:0deg}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   header nav button span{transition:transform .24s cubic-bezier(.2,.73,.25,1),color .2s;transform-origin:center}
