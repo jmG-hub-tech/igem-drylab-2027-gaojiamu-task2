@@ -327,7 +327,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   .study::before{animation:atlas-light 17s ease-in-out infinite alternate;animation-play-state:paused}
   .study.in-view:not(.motion-paused)::before{animation-play-state:running}
 }
-@keyframes atlas-light{from{transform:translate(-2%,-3%) scale(.97)}to{transform:translate(4%,4%) scale(1.14)}}
+@keyframes atlas-light{from{transform:translate(-2%,calc(-3% + var(--back-depth))) scale(.97)}to{transform:translate(4%,calc(4% + var(--back-depth))) scale(1.14)}}
 @media(max-width:650px){.collection{padding:15px}.collection #cards{gap:10px}}
 /* A viewport-sized transition keeps the outgoing scene intact as the new model loads. */
 #scene-veil{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:linear-gradient(130deg,#243a60,var(--paper) 74%)}
@@ -336,8 +336,8 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 :root[data-scene=structure]{--scene-travel:9px}
 :root[data-scene]::view-transition{pointer-events:none}
 :root[data-scene]::view-transition-image-pair(root){isolation:auto}
-:root[data-scene]::view-transition-old(root){animation:scene-out 420ms cubic-bezier(.3,.1,.3,1) both;mix-blend-mode:normal}
-:root[data-scene]::view-transition-new(root){animation:scene-in 560ms cubic-bezier(.19,.73,.25,1) both;mix-blend-mode:normal}
+:root[data-scene]::view-transition-old(root){animation:scene-out var(--scene-exit-ms) cubic-bezier(.3,.1,.3,1) both;mix-blend-mode:normal}
+:root[data-scene]::view-transition-new(root){animation:scene-in var(--scene-enter-ms) cubic-bezier(.19,.73,.25,1) both;mix-blend-mode:normal}
 @keyframes scene-out{
   0%{opacity:1;transform:translateX(0) scale(1)}
   100%{opacity:0;transform:translateX(calc(-1 * var(--scene-travel))) scale(.982);filter:brightness(.78)}
@@ -360,9 +360,38 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   :is(.atlas-card,.study-row,.analysis-grid article){position:relative}
   :is(.atlas-card,.study-row,.analysis-grid article)::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;background:radial-gradient(ellipse at var(--spot-x,50%) var(--spot-y,35%),#829efa38 0%,transparent 58%);transition:opacity .3s}
   :is(.atlas-card,.study-row,.analysis-grid article):hover::after{opacity:1}
-  .collection .atlas-card:hover{z-index:1;transform:perspective(850px) translateY(-8px) scale(1.04) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));box-shadow:0 17px 36px #12264b34}
+  .collection .atlas-card:hover{z-index:1;transform:perspective(850px) translateY(var(--card-lift)) scale(var(--card-hover-scale)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));box-shadow:0 17px 36px #12264b34}
   .atlas-card:hover .card-bottom b{transform:translateX(4px)}
-  .study-row:hover{transform:translateY(-3px) scale(1.018);box-shadow:0 10px 28px #35487829}
+  .study-row:hover{transform:translateY(-2px) scale(1.012);box-shadow:0 10px 28px #35487829}
   .analysis-grid article:hover{transform:translateY(-4px) scale(1.012)}
   :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button,.bound-row):hover{transform:translateY(-2px) scale(1.035);box-shadow:0 5px 13px #11253c29}
+}
+:root{--scene-enter-ms:560ms;--scene-exit-ms:420ms;--card-hover-scale:1.025;--card-lift:-5px}
+.study{--back-depth:0px;--front-depth:0px}
+.cover-grid{position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle,#d5ddff40 1px,transparent 1.5px) 0 0/24px 24px;mask-image:radial-gradient(ellipse at 75% 28%,#000 0%,transparent 67%);transform:translateY(var(--back-depth))}
+.cover-orbit{position:absolute;width:min(77%,365px);aspect-ratio:1;left:50%;top:45%;translate:-50% -50%;border:1px solid #ced8ff36;border-radius:50%;pointer-events:none;transform:translateY(calc(var(--back-depth) * .72))}
+.cover-orbit::before,.cover-orbit::after{content:"";position:absolute;border-radius:inherit;inset:12%;border:1px solid #ced8ff26}
+.cover-orbit::after{inset:-9%;border-style:dashed;border-color:#ced8ff21}
+#cover-turn,.study-figure img{translate:0 var(--front-depth)}
+.study-intro #study-title{font-size:clamp(2.7rem,5.6vw,5.85rem);line-height:.99}
+.title-mask{display:block;overflow:hidden;overflow:clip;padding-block:.08em}
+.title-line{display:block}
+.title-digits{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.072em}
+.study h1 .title-digits i{display:inline-block;font:inherit;letter-spacing:inherit;color:inherit;margin:0;vertical-align:baseline}
+.hero-summary span{display:block}
+.collection-head{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.collection-total{display:inline-flex;align-items:baseline;gap:.36em;white-space:nowrap;color:var(--muted);font-size:.8rem}
+.collection-total b{font:600 1.35rem var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);min-width:2ch}
+@media(max-width:770px){
+  .study-intro #study-title{font-size:clamp(1.6rem,7.25vw,2.8rem);line-height:1.1}
+  .study h1 .title-mask,.study h1 .title-line{display:inline-block;vertical-align:top}
+  .hero-summary span{display:inline}
+  .cover-orbit{width:78%}
+  .cover-grid{mask-image:radial-gradient(ellipse at 92% 18%,#000,transparent 55%)}
+  .collection-total{font-size:.72rem}
+  .collection-total b{font-size:1.05rem}
+}
+@media(prefers-reduced-motion:reduce),(pointer:coarse),(max-width:849px){
+  #cover-turn,.study-figure img{translate:none}
+  .cover-grid,.cover-orbit{transform:none}
 }

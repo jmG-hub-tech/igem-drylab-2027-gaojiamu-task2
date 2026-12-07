@@ -161,5 +161,9 @@
   "同一把 5 Å 的尺子，也能用来查看厄洛替尼周围的口袋，以及两条蛋白质链相接的地方。选一个结构，看看最近的原子对落在哪里。": "The same 5 Å cutoff also picks out the pocket around erlotinib and the interface between two protein chains. Choose a structure to locate its closest atom pairs.",
   "暂停旋转": "Pause rotation",
   "继续旋转": "Resume rotation",
-  "全部 3 个结构": "All 3 structures"
+  "全部 3 个结构": "All 3 structures",
+  "的分界线": "boundary",
+  "LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。": "The closest distances from LEU 60 and SER 147 to the chromophore differ by about 0.16 Å.",
+  "一个在 5 Å 以内，一个在外。": "One falls within 5 Å. The other falls just outside.",
+  "个接触残基": "contact residues"
 }

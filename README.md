@@ -174,6 +174,21 @@ python prep/build_viewer.py .build/node_modules/3dmol
 
 构建脚本核对数据校验值，将 **3Dmol.js 2.5.5**、授权说明、三份坐标、接触记录、交互代码及图录预览写入根目录的 `index.html`。可以复制到空文件夹，断网后重新打开验收。
 
+### 调整首页动效
+
+在 [动效源码](src/motion.js) 顶部的 `motionSettings` 修改数值后重新构建 HTML。
+
+| 参数 | 调整效果 |
+| --- | --- |
+| `revealMs`、`staggerMs`、`glyphDelayMs` | 入场用时、各行间隔、5 Å 字符之间的间隔 |
+| `backdropTravel`、`modelTravel` | 桌面滚动时背景和模型的最大位移，单位 px |
+| `orbitSeconds`、`coverSweep`、`pointerYaw` | GFP 的往返周期、自动摆动幅度和鼠标跟随幅度，角度参数使用弧度 |
+| `countMs`、`mobileFrameMs` | 图录计数的总时长、移动端首屏模型每次绘制的最短间隔，单位毫秒 |
+
+视图过渡时间、卡片放大比例和抬起高度分别在 [样式表](src/viewer.css) 的 `--scene-enter-ms` / `--scene-exit-ms`、`--card-hover-scale` 和 `--card-lift` 调整。动画基于原生滚动、CSS、Web Animations 和 View Transition API。实时分子渲染沿用 3Dmol.js。窄屏关闭分层视差，开启系统「减少动态效果」会直接显示内容与定帧。
+
+如需联网预览，可在构建命令后追加 `--cdn-output Binding-Atlas-CDN.html`。该版本通过 CDN 加载固定版本的 3Dmol.js，并校验库文件；坐标和素材仍在 HTML 内。考核用根目录的 `index.html` 可直接断网打开。
+
 </details>
 
 ## 测试记录

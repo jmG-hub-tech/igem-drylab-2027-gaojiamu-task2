@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("library", type=Path, help="Path to installed 3dmol@2.5.5")
-lib = parser.parse_args().library
+parser.add_argument("--cdn-output", type=Path, help="Also emit a connected preview that loads 3Dmol.js from jsDelivr")
+args = parser.parse_args()
+lib = args.library
 if json.loads((lib / "package.json").read_text())["version"] != "2.5.5":
     raise ValueError("Expected 3dmol@2.5.5")
 dataset = json.loads((ROOT / "prep/contacts.json").read_text())
@@ -48,11 +50,9 @@ for key, value in {
     "__LOCALE__": (src / "locale.js").read_text("utf-8"),
     "__MIT_LICENSE__": (ROOT / "LICENSE").read_text("utf-8"),
     "__STATIC_PREVIEWS__": "\n".join(preview_cards),
-    "__GFP_COVER__": "data:image/webp;base64," + base64.b64encode((src / "previews/1EMA-cover.webp").read_bytes()).decode(),
     "__CSS__": (src / "viewer.css").read_text("utf-8"),
     "__DATA__": json.dumps(payload,separators=(",",":")),
     "__LICENSE__": (lib / "LICENSE").read_text("utf-8"),
-    "__LIBRARY__": (lib / "build/3Dmol-min.js").read_text("utf-8"),
     "__MOTION__": (src / "motion.js").read_text("utf-8"),
     "__STORY__": (src / "story.js").read_text("utf-8"),
     "__GFP_COVER__": "data:image/webp;base64," + base64.b64encode((src / "previews/1EMA-cover.webp").read_bytes()).decode(),
@@ -66,4 +66,13 @@ for key, value in {
     "__INSTRUMENTS__": (src / "instruments.js").read_text("utf-8"),
 }.items():
     html = html.replace(key, value)
-(ROOT / "index.html").write_bytes(html.encode("utf-8"))
+library = (lib / "build/3Dmol-min.js").read_bytes()
+offline = html.replace("__SCRIPT_ORIGIN__", "").replace("__LIBRARY_TAG__", "<script>" + library.decode("utf-8") + "</script>")
+(ROOT / "index.html").write_bytes(offline.encode("utf-8"))
+if args.cdn_output:
+    integrity = base64.b64encode(hashlib.sha384(library).digest()).decode("ascii")
+    cdn = "https://cdn.jsdelivr.net"
+    tag = (f'<script src="{cdn}/npm/3dmol@2.5.5/build/3Dmol-min.js" '
+           f'integrity="sha384-{integrity}" crossorigin="anonymous"></script>')
+    connected = html.replace("__SCRIPT_ORIGIN__", " " + cdn).replace("__LIBRARY_TAG__", tag)
+    args.cdn_output.write_bytes(connected.encode("utf-8"))

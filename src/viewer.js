@@ -426,6 +426,10 @@ function renderCollection() {
     card.onclick=()=>exploreStructure(id,{},true);
     get("cards").append(card);
   }
+  const count=Object.values(data.structures).reduce((sum,s)=>sum+s.contacts.length,0);
+  const total=get("collection-total");
+  total.setAttribute("aria-label",t("{n} 个接触残基",{n:count}));
+  total.firstElementChild.textContent=count;
   if(code) get("structure").value=code;
 }
 

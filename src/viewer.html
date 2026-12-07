@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; font-src data:; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'__SCRIPT_ORIGIN__; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; font-src data:; connect-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23f4f6ef%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23307365%22%20stroke-width%3D%222.2%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%28-36%2016%2016%29%22%2F%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%2847%2016%2016%29%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.6%22%20fill%3D%22%23ae6038%22%2F%3E%3C%2Fsvg%3E">
   <title>Binding Atlas · EGFR 与厄洛替尼</title>
   <style>__CSS__</style>
@@ -22,14 +22,19 @@
   </section>
   <section id="atlas" hidden aria-labelledby="study-title">
     <div class="study">
+      <div class="cover-grid" aria-hidden="true"></div>
       <div class="study-intro">
         <p class="study-meta">1EMA / GFP · CRO 66</p>
-        <h1 id="study-title">5 Å 的分界线</h1>
-        <p>LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。一个在 5 Å 以内，一个在外。</p>
+        <h1 id="study-title" aria-label="5 Å 的分界线">
+          <span class="title-mask" aria-hidden="true"><span class="title-line title-digits"><i>5</i> <i>Å</i></span></span>
+          <span class="title-mask" aria-hidden="true"><span class="title-line">的分界线</span></span>
+        </h1>
+        <p class="hero-summary"><span>LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。</span> <span>一个在 5 Å 以内，一个在外。</span></p>
         <button id="story-start" aria-controls="field-story">往里看 <span class="story-arrow" aria-hidden="true">↓</span></button>
         <button id="study-workbench">在模型中查看 GFP <span aria-hidden="true">↗</span></button>
       </div>
       <figure class="study-figure">
+        <div class="cover-orbit" aria-hidden="true"></div>
         <img src="__GFP_COVER__" width="677" height="780" alt="GFP 的桶状骨架包围内部发色团">
         <div id="cover-turn" hidden aria-hidden="true"></div>
         <button id="cover-motion" hidden type="button" aria-label="暂停旋转" title="暂停旋转">Ⅱ</button>
@@ -43,7 +48,7 @@
     <section id="field-story" aria-labelledby="story-title">
       <div class="story-heading">
         <p class="meta">1EMA · THR 203 / CRO 66</p>
-        <h2 id="story-title" tabindex="-1">2.666 Å 是从哪儿量的？</h2>
+        <h2 id="story-title" tabindex="-1"><span class="title-mask"><span class="title-line">2.666 Å 是从哪儿量的？</span></span></h2>
       </div>
       <div class="story-spread">
         <figure class="story-plate">
@@ -69,7 +74,10 @@
       </div>
     </section>
     <section class="collection" aria-labelledby="collection-title">
-    <h2 class="collection-heading" id="collection-title" tabindex="-1">结构图录</h2>
+    <div class="collection-head">
+      <h2 class="collection-heading" id="collection-title" tabindex="-1"><span class="title-mask"><span class="title-line">结构图录</span></span></h2>
+      <span class="collection-total" id="collection-total"><b aria-hidden="true"></b> <span aria-hidden="true">个接触残基</span></span>
+    </div>
     <p class="collection-lede">同一把 5 Å 的尺子，也能用来查看厄洛替尼周围的口袋，以及两条蛋白质链相接的地方。选一个结构，看看最近的原子对落在哪里。</p>
     <div id="cards"></div>
     </section>
@@ -139,7 +147,7 @@
 <script type="application/json" id="dataset">__DATA__</script>
 <script type="text/plain" id="project-license">__MIT_LICENSE__</script>
 <script type="text/plain" id="library-license">__LICENSE__</script>
-<script>__LIBRARY__</script>
+__LIBRARY_TAG__
 <script type="application/json" id="english-messages">__ENGLISH__</script>
 <script>__LOCALE__</script>
 <script>__INSTRUMENTS__</script>

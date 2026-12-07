@@ -22,20 +22,31 @@ function installCoverMotion() {
     cover.render();
   }
   const size=new ResizeObserver(fitCover);
-  const orbit=2*Math.PI/27;
-  const dolly=elapsed=>3.8*(1-Math.cos(elapsed*orbit));
+  const compactCover=matchMedia("(max-width: 740px), (pointer:coarse)");
+  const orbit=2*Math.PI/motionSettings.orbitSeconds;
+  const dolly=elapsed=>motionSettings.dollyDepth*(1-Math.cos(elapsed*orbit));
   function step(now) {
-    const dt=last ? Math.min((now-last)/1000,.05) : 0;
+    if(last && compactCover.matches && now-last<motionSettings.mobileFrameMs) {
+      animation=requestAnimationFrame(step);
+      return;
+    }
+    const dt=last ? Math.min((now-last)/1000,.065) : 0;
     last=now;
     time+=dt;
+    if(pointer) {
+      const box=figure.getBoundingClientRect();
+      targetX=Math.max(-1,Math.min(1,2*(pointer[0]-box.left)/box.width-1));
+      targetY=Math.max(-1,Math.min(1,2*(pointer[1]-box.top)/box.height-1));
+      pointer=null;
+    }
     const easing=1-Math.exp(-dt*5);
     x+=(targetX-x)*easing;
     y+=(targetY-y)*easing;
     const phase=time*orbit;
     // Compose yaw, pitch and a small bank from the original camera pose.
-    const yaw=(phase+.22*Math.sin(2*phase)+x*.28)/2;
-    const pitch=(.24*Math.sin(phase)-y*.20)/2;
-    const bank=.07*(1-Math.cos(phase));
+    const yaw=(motionSettings.coverSweep*Math.sin(phase)+x*motionSettings.pointerYaw)/2;
+    const pitch=(.14*Math.sin(phase*2)-y*.13)/2;
+    const bank=.028*(1-Math.cos(phase));
     const q=new $3Dmol.Quaternion(0,Math.sin(yaw),0,Math.cos(yaw))
       .multiply(new $3Dmol.Quaternion(Math.sin(pitch),0,0,Math.cos(pitch)))
       .multiply(new $3Dmol.Quaternion(0,0,Math.sin(bank),Math.cos(bank)))
@@ -44,13 +55,11 @@ function installCoverMotion() {
     animation=requestAnimationFrame(step);
   }
   let homeRotation;
+  let pointer=null;
   figure.addEventListener("pointermove",event=>{
-    if(event.pointerType!=="mouse") return;
-    const box=figure.getBoundingClientRect();
-    targetX=2*(event.clientX-box.left)/box.width-1;
-    targetY=2*(event.clientY-box.top)/box.height-1;
-  });
-  figure.addEventListener("pointerleave",()=>{targetX=targetY=0;});
+    if(event.pointerType==="mouse") pointer=[event.clientX,event.clientY];
+  },{passive:true});
+  figure.addEventListener("pointerleave",()=>{pointer=null;targetX=targetY=0;});
   function update() {
     cancelAnimationFrame(animation);
     last=0;
@@ -134,14 +143,16 @@ function installStory() {
   const meter=story.querySelector(".plate-meter i");
   const compact=matchMedia("(max-width: 740px)");
   let frame=-1, pending=0, visible=false;
+  let centers=null;
   function update() {
     pending=0;
     if(!visible || get("atlas").hidden) return;
-    const centers=notes.map(note=>{
+    const top=story.getBoundingClientRect().top;
+    centers ??=notes.map(note=>{
       const box=note.getBoundingClientRect();
-      return box.top+box.height/2;
+      return box.top-top+box.height/2;
     });
-    const focus=window.innerHeight*(compact.matches ? .72 : .52);
+    const focus=window.innerHeight*(compact.matches ? .72 : .52)-top;
     const segment=focus<centers[1] ? 0 : 1;
     const progress=Math.max(0,Math.min(1,(focus-centers[segment])/(centers[segment+1]-centers[segment])));
     const position=segment+progress;
@@ -172,16 +183,19 @@ function installStory() {
     meter.style.transform="scaleX("+((phase+1)/31)+")";
   }
   function schedule(){if(visible && !pending) pending=requestAnimationFrame(update);}
-  const resize=new ResizeObserver(schedule);
+  function refreshLayout(){centers=null;schedule();}
+  const resize=new ResizeObserver(refreshLayout);
   resize.observe(story);
+  notes.forEach(note=>resize.observe(note));
   const observer=new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
+    centers=null;
     schedule();
   });
   observer.observe(story);
   reducedMotion.addEventListener("change",schedule);
   addEventListener("scroll",schedule,{passive:true});
-  addEventListener("resize",schedule);
+  addEventListener("resize",refreshLayout);
   refreshStoryCaption();
   for(const [button,target] of [["story-start","story-title"],["browse-models","collection-title"]]) get(button).onclick=()=>{
     const heading=get(target);
