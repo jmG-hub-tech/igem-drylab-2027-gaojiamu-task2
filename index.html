@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; font-src data:; connect-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23f4f6ef%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23307365%22%20stroke-width%3D%222.2%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%28-36%2016%2016%29%22%2F%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%2213%22%20ry%3D%227%22%20transform%3D%22rotate%2847%2016%2016%29%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.6%22%20fill%3D%22%23ae6038%22%2F%3E%3C%2Fsvg%3E">
   <title>Binding Atlas · EGFR 与厄洛替尼</title>
-  <style>:root{--ink:#162d2b;--muted:#536c67;--line:#ced9d3;--paper:#f4f6ef;--accent:#ab572c;--mono:Consolas,"Courier New",monospace;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+  <style>:root{--ink:#192838;--muted:#4a5c72;--line:#cdd6e2;--paper:#f4f6fa;--accent:#ab572c;--mono:Consolas,"Courier New",monospace;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
 body{margin:0}
 body.starting :is(#lab,#atlas,header nav,#language,#theme-toggle,#guide,#shortcut-help){display:none!important}
@@ -177,7 +177,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 .team{margin-left:0}.facts{color:var(--muted);font-size:13px;line-height:1.5}.heading .facts{margin:6px 0 0}.card-copy .facts{font-size:12px}
 #detail .chem-note,.analysis-grid article #chem-note{color:var(--muted);font-size:12px;line-height:1.55;margin:6px 0}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark;--ink:#e3ece5;--muted:#adbfba;--line:#3b514b;--paper:#14201e;--accent:#f0aa78;--panel:#1c2b28;--control:#263b35;--active:#304b40;--edge:#526d62}
+:root[data-theme=dark]{color-scheme:dark;--ink:#edf1fa;--muted:#b9c5d8;--line:#3d4960;--paper:#111724;--accent:#f0c18d;--panel:#1b2436;--control:#232e43;--active:#2a3c62;--edge:#52617c}
 [data-theme=dark] :is(.workbench,.layers,.atlas-card,#guide,#shortcut-help){background:var(--panel);border-color:var(--edge)}
 [data-theme=dark] :is(select,input[type=search],.action-bar button,.reading button,.switch-row){background:var(--control);color:var(--ink);border-color:var(--edge)}
 [data-theme=dark] :is(#detail,.list-head){background:#25352e}
@@ -403,102 +403,130 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   #cover-turn,.study-figure img{translate:none}
   .cover-grid,.cover-orbit{transform:none}
 }
-/* Keep the live model, view actions and analysis sections on distinct surfaces. */
+/* Slate surfaces establish depth. Indigo is for controls, amber for selected evidence. */
 #lab{
-  --bench-space:clamp(18px,3vw,48px);
-  --bench-pad:clamp(18px,2.6vw,38px);
-  --inspector:#f7f8f3;
-  --layer-tint:#eef0f9;--layer-edge:#c9d1e7;--layer-accent:#45598a;
-  --measure-tint:#edf5f0;--measure-edge:#bdd7c9;--measure-accent:#29664f;
-  --edge-tint:#f8f0e5;--edge-rule:#dfcdb6;--edge-accent:#80532c;
+  --bench-pad:clamp(14px,1.85vw,25px);
+  --panel-bg:#fbfcff;--panel-inset:#f1f4f9;--panel-edge:#cdd6e5;
+  --bench-accent:#3454a1;--bench-active:#e3ebff;--data-accent:#875021;
 }
 [data-theme=dark] #lab{
-  --inspector:#1b292a;
-  --layer-tint:#222940;--layer-edge:#485779;--layer-accent:#c0cefb;
-  --measure-tint:#18312d;--measure-edge:#3e6559;--measure-accent:#a1ddc4;
-  --edge-tint:#302820;--edge-rule:#62503d;--edge-accent:#edc79e;
+  --panel-bg:#181f2c;--panel-inset:#202939;--panel-edge:#34435c;
+  --bench-accent:#b1c5ff;--bench-active:#253658;--data-accent:#f3c38a;
 }
-#lab .heading{margin:clamp(20px,3vw,42px) 0 22px;padding:0 0 20px;border-bottom:1px solid var(--line)}
+#lab .heading{margin:clamp(20px,3vw,38px) 0 18px;padding:0 0 17px;border-bottom:1px solid var(--line)}
 #lab .heading h1{overflow-wrap:anywhere}
+#lab .heading i,#lab .distance{color:var(--data-accent)}
 #lab .context select{min-height:42px;max-width:100%}
-#lab #boundary-compare{padding:12px 16px;margin-bottom:16px;background:var(--layer-tint);border-color:var(--layer-edge)}
-#lab .workbench{height:clamp(530px,70svh,840px);gap:clamp(12px,1.65vw,25px);border:0;border-radius:0;background:transparent;overflow:visible}
-#lab .stage{border-radius:15px;box-shadow:0 10px 25px #0c25282b}
-#lab aside{border:1px solid var(--line);border-radius:15px;background:var(--inspector);overflow:hidden}
-#lab .inspector-top{padding:19px clamp(13px,1.7vw,25px) 14px;border-top:3px solid var(--layer-accent)}
+#lab #boundary-compare{padding:12px 16px;margin-bottom:14px;background:var(--panel-bg);border-color:var(--panel-edge)}
+#lab .workbench{height:clamp(530px,70svh,840px);gap:clamp(12px,1.5vw,22px);border:0;border-radius:0;background:transparent;overflow:visible}
+#lab .stage{overflow:hidden;border-radius:13px;background:#142034;box-shadow:0 9px 22px #12233d2c}
+#lab aside{border:1px solid var(--panel-edge);border-radius:13px;background:var(--panel-bg);overflow:hidden}
+#lab .inspector-top{padding:16px clamp(13px,1.7vw,23px) 12px;border-top:2px solid var(--bench-accent)}
 #lab .inspector-top h2{margin:6px 0 8px}
-#lab .criterion{margin-bottom:14px}
-#lab #detail{background:var(--edge-tint);border-color:var(--edge-accent);border-radius:0 8px 8px 0;padding:13px;margin-bottom:16px}
-#lab .list-head{background:var(--layer-tint);border-color:var(--layer-edge)}
-#lab .filters{gap:8px;padding-block:11px}
-#lab .residue{min-height:43px}
-#lab .view-commands{margin:20px 0 var(--bench-space);padding:16px clamp(14px,2vw,26px);background:var(--inspector);border:1px solid var(--line);border-radius:12px}
-#view-tools-title{font-size:.94rem;margin:0 0 12px;letter-spacing:0}
-#lab .action-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;margin:0}
-.tool-actions,.tool-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#lab .meta,#lab .bound-row span,#lab .reading output{color:var(--bench-accent)}
+#lab .criterion{margin-bottom:12px}
+#lab #detail{background:var(--panel-inset);border-color:var(--data-accent);border-radius:0 8px 8px 0;padding:11px;margin-bottom:13px}
+#lab .list-head,#lab .switch-row{background:var(--panel-inset);border-color:var(--panel-edge)}
+#lab .residue:is(:hover,[aria-pressed=true],.model-hover),#lab .switch-row:hover{background:var(--bench-active)}
+#lab .switch-row[aria-checked=true] .switch-track{background:#496dbc}
+#lab .filters{gap:8px;padding-block:9px}
+#lab .residue{min-height:42px}
+#lab :is(select,input[type=search],.action-bar button,.reading button,#pocket-layers){background:var(--panel-inset);border-color:var(--panel-edge);color:var(--ink)}
+#lab .view-commands{margin:16px 0 22px;padding:13px var(--bench-pad);background:var(--panel-bg);border:1px solid var(--panel-edge);border-radius:12px}
+#view-tools-title{font-size:.9rem;margin:0 0 9px;letter-spacing:0}
+#lab .action-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:0}
+.tool-actions,.tool-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 .tool-jumps{justify-content:flex-end}
-#lab :is(.tool-actions,.tool-jumps) button{min-height:42px;margin:0}
-#lab .tool-jumps button{background:var(--layer-tint);border-color:var(--layer-edge);color:var(--layer-accent)}
-#lab #pick-mode{border-color:var(--measure-edge);color:var(--measure-accent);background:var(--measure-tint)}
-#lab #pick-mode[aria-pressed=true]{background:var(--measure-accent);color:var(--measure-tint)}
+#lab :is(.tool-actions,.tool-jumps) button{min-height:40px;margin:0}
+#lab .tool-jumps button,#lab #pick-mode{color:var(--bench-accent)}
+#lab #pick-mode[aria-pressed=true]{background:var(--bench-active)}
 #tool-status:not(:empty),#scene-fragment{grid-column:1/-1}
 #tool-status:empty{display:none}
-#lab .bench-panel{border:1px solid var(--section-edge);border-radius:15px;background:var(--section-tint)}
-#lab .layers{--section-edge:var(--layer-edge);--section-tint:var(--layer-tint);display:block;margin:0 0 var(--bench-space);padding:0;scroll-margin-top:22px}
-#lab .layers summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(16px,2vw,27px) var(--bench-pad);cursor:pointer}
+#lab .bench-panel{border:1px solid var(--panel-edge);border-radius:13px;background:var(--panel-bg)}
+#lab .layers{display:block;margin:0 0 16px;padding:0;scroll-margin-top:20px}
+#lab .layers summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--bench-pad);cursor:pointer}
 #lab .layers summary::-webkit-details-marker{display:none}
-#lab .layers summary:hover{background:color-mix(in srgb,var(--layer-accent) 8%,transparent);border-radius:14px}
-#lab .layers summary:focus-visible{outline:3px solid var(--layer-accent);outline-offset:-4px;border-radius:14px}
-.layer-title{display:block;font-weight:650;font-size:clamp(1.12rem,1.8vw,1.45rem);margin-top:6px}
-.layer-chevron{inline-size:11px;block-size:11px;border:solid var(--layer-accent);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-inline:4px;flex:none;transition:transform .2s}
-.layers[open] .layer-chevron{transform:translateY(3px) rotate(225deg)}
-.layer-controls,.surface-controls{margin:0 var(--bench-pad);border-top:1px solid var(--layer-edge);padding:20px 0;gap:16px}
+#lab .layers summary:hover{background:var(--panel-inset);border-radius:12px}
+#lab .layers summary:focus-visible{outline:2px solid var(--bench-accent);outline-offset:-3px;border-radius:12px}
+.layer-title{display:block;font-weight:650;font-size:1.1rem;margin-top:3px}
+.layer-chevron{inline-size:9px;block-size:9px;border:solid var(--bench-accent);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-inline:4px;flex:none;transition:transform .2s}
+.layers[open] .layer-chevron{transform:translateY(2px) rotate(225deg)}
+.layer-body{margin:0 var(--bench-pad);border-top:1px solid var(--panel-edge);padding:13px 0;display:grid;gap:12px}
+.layer-controls,.surface-controls{gap:10px}
 .layer-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#lab .layer-controls label{display:grid;gap:8px;align-content:start;min-width:0}
-#lab .layer-controls select{width:100%;min-height:44px;min-width:0}
-.surface-controls{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between}
-#lab .surface-controls .surface{min-height:38px}
-#lab #pocket-layers{min-height:42px}
-#lab .analysis-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--bench-space);margin:0 0 var(--bench-space)}
-#lab .analysis-grid article{padding:var(--bench-pad);scroll-margin-top:22px}
-#lab .measure-panel{--section-edge:var(--measure-edge);--section-tint:var(--measure-tint);--section-accent:var(--measure-accent)}
-#lab .edge-panel{--section-edge:var(--edge-rule);--section-tint:var(--edge-tint);--section-accent:var(--edge-accent)}
-#lab .layers .meta{color:var(--layer-accent)}
-#lab .analysis-grid .meta{color:var(--section-accent)}
-#lab .analysis-grid h2{font-size:clamp(1.28rem,2.4vw,2rem);margin:8px 0}
-#lab .analysis-grid article p:not(.meta){max-width:68ch;line-height:1.7;color:var(--muted)}
-#atom-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:23px}
-#lab .endpoint{margin:0;padding:clamp(11px,1.5vw,20px);gap:10px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);background:var(--inspector);border-radius:10px;border:1px solid var(--section-edge)}
+#lab .layer-controls label{display:grid;gap:5px;align-content:start;min-width:0}
+#lab .layer-controls select{width:100%;min-height:40px;min-width:0}
+.surface-controls{display:flex;align-items:center;flex-wrap:wrap}
+#lab .surface-controls .surface{min-height:34px}
+#lab #pocket-layers{min-height:40px}
+#lab > :is(.layers,.analysis-grid){max-width:1160px;margin-inline:auto}
+#lab .analysis-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0 auto 28px}
+#lab .analysis-grid article{padding:var(--bench-pad);scroll-margin-top:20px;display:grid;align-content:start;gap:0 26px}
+#lab .analysis-grid h2{font-size:clamp(1.15rem,2vw,1.5rem);margin:6px 0}
+#lab .analysis-grid article p:not(.meta){max-width:66ch;line-height:1.65;color:var(--muted);margin:5px 0 0}
+#atom-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#lab .endpoint{margin:0;padding:10px;gap:7px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--panel-inset);border-radius:8px;border:1px solid var(--panel-edge)}
 #lab .endpoint b{grid-column:1/-1}
-#lab .endpoint select{min-height:44px}
-#lab .reading{border-color:var(--section-edge);margin-top:22px;padding:14px 0 0;flex-wrap:wrap}
-#lab .reading output{color:var(--measure-accent);font-size:clamp(1rem,1.4vw,1.25rem)}
-#lab .reading button{min-height:42px}
-#lab #boundary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 14px}
-#lab .bound-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;border:1px solid var(--section-edge);border-radius:10px;padding:14px;background:var(--inspector)}
-#lab .bound-row span{grid-column:1/-1;color:var(--measure-accent)}
-#lab .bound-row:last-child span{color:var(--edge-accent)}
+#lab .endpoint select{min-height:40px;background:var(--panel-bg)}
+#lab .reading{border-color:var(--panel-edge);margin-top:14px;padding:9px 0 0;flex-wrap:wrap}
+#lab .reading output{font-size:clamp(.95rem,1.3vw,1.13rem)}
+#lab .reading button{min-height:38px}
+#lab #boundary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 8px}
+#lab .bound-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;border:1px solid var(--panel-edge);border-radius:8px;padding:11px;background:var(--panel-inset)}
+#lab .bound-row span{grid-column:1/-1}
+#lab .bound-row:last-child span{color:var(--data-accent)}
 #lab .bound-row strong{white-space:nowrap}
+@media(min-width:1000px){
+  .layer-body{grid-template-columns:minmax(0,2.8fr) minmax(200px,1fr);align-items:center;gap:22px}
+  .surface-controls{padding-left:15px;border-left:1px solid var(--panel-edge)}
+  #lab .analysis-grid article{grid-template-columns:minmax(185px,.82fr) minmax(0,2fr)}
+  #lab .analysis-grid article>div:first-child{grid-column:1;grid-row:1 / span 3}
+  #lab :is(#atom-inputs,#boundary,.reading,#chem-note,#structure-note){grid-column:2}
+  #lab :is(#atom-inputs,#boundary){margin-top:0}
+}
 @media(max-width:900px){
   #lab .action-bar{grid-template-columns:minmax(0,1fr)}
-  #lab .tool-jumps{justify-content:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+  #lab .tool-jumps{justify-content:flex-start;padding-top:9px;border-top:1px solid var(--panel-edge)}
 }
 @media(max-width:740px){
-  #lab .workbench{display:flex;flex-direction:column;height:auto;gap:16px}
+  #lab .workbench{display:flex;flex-direction:column;height:auto;gap:14px}
   #lab .stage{height:clamp(380px,61svh,540px);flex:none}
   #lab aside{min-height:0}
   #lab #residues{max-height:clamp(168px,26svh,230px)}
-  #lab .heading{align-items:flex-start;flex-direction:column;gap:12px}
+  #lab .heading{align-items:flex-start;flex-direction:column;gap:10px}
   #lab .context{text-align:left;margin:0}
-  #lab .context small{display:block;line-height:1.45;margin-top:6px}
+  #lab .context small{display:block;line-height:1.45;margin-top:5px}
   #lab .context br{display:none}
   .layer-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
   #atom-inputs,#lab #boundary{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:390px){
+@media(max-width:360px){
   .layer-controls{grid-template-columns:minmax(0,1fr)}
-  #lab .tool-actions button,#lab .tool-jumps button{padding-inline:9px}
+  #lab .tool-actions button,#lab .tool-jumps button{padding-inline:8px}
 }
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #lab :is(.bench-panel,.view-commands,.endpoint,.bound-row){transition:scale .24s cubic-bezier(.2,.75,.25,1),border-color .24s,box-shadow .24s}
+  #lab :is(.bench-panel,.view-commands):hover:not(:focus-within){scale:1.013;border-color:var(--bench-accent);box-shadow:0 6px 20px #0e1b331d}
+  #lab :is(.endpoint,.bound-row):hover:not(:focus-within){scale:1.025;border-color:var(--bench-accent);box-shadow:0 4px 13px #0e1b3322}
+  #lab .layers summary .layer-title{transition:translate .24s ease}
+  #lab .layers summary:hover .layer-title{translate:3px 0}
+}
+#guide{inset:auto max(16px,calc((100vw - 1552px)/2)) 18px auto;width:min(344px,calc(100vw - 32px));padding:14px 16px;border-color:#849bc6;border-top:3px solid #587bd1;background:var(--paper);box-shadow:0 12px 45px #080e2890}
+#guide.guide-left{left:max(16px,calc((100vw - 1552px)/2));right:auto}
+#guide h2{font-size:1.06rem;margin:8px 0 3px}
+#guide p{color:var(--muted);font-size:.83rem}
+#guide-progress{display:block;width:100%;height:5px;accent-color:#587bd1;margin-top:5px}
+.guide-actions{display:flex;justify-content:space-between;gap:7px}
+#guide-back,#guide-next{min-height:38px;border:1px solid var(--line);border-radius:6px;font-size:.84rem;padding:5px 10px}
+#guide-back{background:transparent;color:var(--ink)}
+#guide-back:disabled{opacity:.5}
+#guide-next{background:#34529a;color:white}
+.guide-target{outline-color:#83a8ff!important}
+@media(max-width:759px){
+  #guide,#guide.guide-left{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));width:auto}
+}
+body:has(#guide:not([hidden])) main{padding-bottom:230px}
+#lab input[type=checkbox]{accent-color:#5275c7}
 </style>
 </head>
 <body class="starting">
@@ -630,6 +658,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   </section>
   <details class="layers bench-panel" id="layer-panel">
     <summary><span><span class="meta">REPRESENTATION</span><span class="layer-title">显示图层</span></span><span class="layer-chevron" aria-hidden="true"></span></summary>
+    <div class="layer-body">
     <div class="layer-controls">
       <label><span id="host-label"></span><select id="host-style"></select></label>
       <label><span id="guest-label"></span><select id="guest-style"></select></label>
@@ -638,6 +667,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
     <div class="surface-controls">
       <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
       <button id="pocket-layers" hidden>表面 + 配体球棍</button>
+    </div>
     </div>
   </details>
   <div class="analysis-grid">
@@ -656,8 +686,10 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   <footer><span>结构来源 <b>RCSB PDB</b></span><span>渲染引擎 <b>3Dmol.js</b></span></footer>
 </main>
 <div id="guide" role="region" aria-labelledby="guide-title" hidden>
-  <div class="guide-head"><span>操作引导 <b id="guide-count"></b></span><button id="guide-skip">跳过</button></div>
-  <h2 id="guide-title"></h2><p id="guide-copy"></p><button id="guide-next" aria-describedby="guide-title guide-copy">下一步</button>
+  <div class="guide-head"><span>操作引导 <b id="guide-count"></b></span><button id="guide-skip">关闭</button></div>
+  <progress id="guide-progress" aria-label="引导进度"></progress>
+  <div id="guide-body" aria-live="polite"><h2 id="guide-title"></h2><p id="guide-copy"></p></div>
+  <div class="guide-actions"><button id="guide-back">上一步</button><button id="guide-next">下一步</button></div>
 </div>
 <section id="shortcut-help" popover aria-labelledby="shortcut-title"><h2 id="shortcut-title">键盘快捷键</h2>
   <dl><dt>1 / 2 / 3</dt><dd>EGFR / GFP / 双链界面</dd><dt>R</dt><dd>视角复位</dd><dt>L</dt><dd>切换标签</dd><dt>S</dt><dd>切换表面</dd><dt>M</dt><dd>双原子测距</dd><dt>Esc</dt><dd>关闭提示或退出测距</dd></dl>
@@ -948,7 +980,24 @@ var root,factory;root=this,factory=()=>(()=>{var __webpack_modules__={3(e,t,i){v
   "个接触残基": "contact residues",
   "视图操作": "View actions",
   "显示图层 ↓": "Display layers ↓",
-  "手动选原子 ↓": "Choose atoms manually ↓"
+  "手动选原子 ↓": "Choose atoms manually ↓",
+  "切换视角": "Choose a view",
+  "找残基、看标签": "Find and label residues",
+  "在搜索框输入残基名或编号。双链结构还可以按链筛选；打开三维标签后，图中会标出当前可见的残基。": "Search by residue name or number. For a two-chain structure, use the chain filter. Turn on 3D labels to annotate visible residues.",
+  "读懂最近接触": "Read a closest contact",
+  "找一下 {residue}。点它可查看最近的原子对（{distance}）；虚线连接两个原子，Esc 关闭读数卡。找不到时可清空筛选。": "Find {residue}. Select it to inspect the closest atom pair ({distance}). The dashed line joins the atoms. Press Esc to close the card. Clear filters if needed.",
+  "保存当前视图": "Save or share a view",
+  "导出 PNG 会保存模型和测距标注。复制视图片段可以在同一个 HTML 中恢复结构、镜头和选择。": "Export PNG to save the model and measurement labels. Copy the view fragment to restore the structure, camera and selection in the same HTML file.",
+  "看形状与链的区别": "Compare representations",
+  "卡通适合看骨架，球棍适合看小分子。表面用于观察口袋或链间形状；蓝橙配色可以帮助区分主体与目标。": "Cartoon shows the backbone and ball-and-stick reveals small molecules. Use the surface to inspect shapes. Blue and orange make the main structure and target easier to tell apart.",
+  "亲手复测一对原子": "Measure an atom pair",
+  "每个端点先选残基，再选原子。试试 {a} 与 {b}。也可以开启「双原子测距」，直接在模型上点两个原子。": "For each endpoint, choose a residue and then an atom. Try {a} and {b}. You can also turn on Measure atoms and pick both atoms directly in the model.",
+  "理解 5 Å 的入选线": "Understand the 5 Å cutoff",
+  "引导进度": "Guide progress",
+  "上一步": "Previous",
+  "完成引导": "Finish guide",
+  "入选卡片显示阈值内最靠近 5 Å 的残基，未入选卡片显示阈值外最近的残基。距离按原始精度判断，屏幕读数四舍五入到三位小数。": "The included case is the contact just inside the cutoff. The excluded case is the closest one outside it. The underlying distance determines membership; the display rounds to three decimals.",
+  "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。": "Select {focus} to locate the target, or Whole structure to see where it sits. Drag to rotate. On touchscreens, enable Model controls first. Reset restores the original view."
 }
 </script>
 <script>const english=JSON.parse(document.getElementById("english-messages").textContent);
@@ -1419,46 +1468,96 @@ function positionHover() {
   probe.classList.toggle("below",y<32);
 }
 
-let guideStep=-1,guideTarget=null;
+let guideStep=-1,guideTarget=null,guideFrame=0;
+const guideSteps=[
+  ["stage-tools", "切换视角", "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。"],
+  ["search", "找残基、看标签", "在搜索框输入残基名或编号。双链结构还可以按链筛选；打开三维标签后，图中会标出当前可见的残基。"],
+  ["example", "读懂最近接触", "找一下 {residue}。点它可查看最近的原子对（{distance}）；虚线连接两个原子，Esc 关闭读数卡。找不到时可清空筛选。"],
+  ["view-tools-title", "保存当前视图", "导出 PNG 会保存模型和测距标注。复制视图片段可以在同一个 HTML 中恢复结构、镜头和选择。"],
+  ["layer-panel", "看形状与链的区别", "卡通适合看骨架，球棍适合看小分子。表面用于观察口袋或链间形状；蓝橙配色可以帮助区分主体与目标。"],
+  ["atom-inputs", "亲手复测一对原子", "每个端点先选残基，再选原子。试试 {a} 与 {b}。也可以开启「双原子测距」，直接在模型上点两个原子。"],
+  ["boundary", "理解 5 Å 的入选线", "入选卡片显示阈值内最靠近 5 Å 的残基，未入选卡片显示阈值外最近的残基。距离按原始精度判断，屏幕读数四舍五入到三位小数。"]
+];
+
 function closeGuide(focus=false) {
   if(guideStep<0) return;
+  cancelAnimationFrame(guideFrame);
   guideTarget?.classList.remove("guide-target");
-  guideTarget=null;guideStep=-1;get("guide").hidden=true;
+  guideTarget=null;
+  guideStep=-1;
+  get("guide").hidden=true;
   if(focus) get("guide-open").focus({preventScroll:true});
 }
-function placeGuide() {
-  if(!guideTarget) return;
-  const card=get("guide"),r=guideTarget.getBoundingClientRect(),pad=10;
-  const height=card.offsetHeight;
-  const below=r.bottom+10;
-  const top=below+height<innerHeight-pad ? below : r.top-height-10;
-  card.style.top=Math.max(pad,Math.min(innerHeight-height-pad,top))+"px";
-  card.style.left=Math.max(pad,Math.min(innerWidth-card.offsetWidth-pad,r.left))+"px";
-}
-function showGuide(step=0) {
-  if(get("lab").hidden) get("lab-nav").click();
-  const example={ "1M17":["A.769","找到药物"], "1EMA":["A.203","找到发色团"], "1BRS":["D.39","找到双链接触面"] }[code];
-  const row=contacts.find(r=>residueId(r.residueAtom)===example[0]);
-  const button=buttons.get(row),a=row.residueAtom,b=row.targetAtom;
-  const steps=[
-    [get("pocket"),example[1],t("点「{focus}」定位 {target}。切换到全结构，看看它位于哪里。",{focus:t(config.focus),target:t(config.guestLabel)})],
-    [button,"检查一条距离",t("点「{residue}」，沿虚线查看最近原子对，读数为 {distance}。",{residue:a.chain+" · "+title(a),distance:distanceText(row)})],
-    [get("pick-mode"),"亲手复测",t("进入测距后，分别选 {a} 和 {b}，再与刚才的距离比较。",{a:a.chain+" "+title(a)+" "+a.atom,b:b.chain+" "+title(b)+" "+b.atom})]
-  ];
-  guideTarget?.classList.remove("guide-target");
-  guideStep=step;
-  const [target,heading,copy]=steps[step];
-  if(step===1 && button.hidden) {
-    get("search").value="";get("chain-filter").value="";get("search").dispatchEvent(new Event("input"));
+
+function moveGuide(target) {
+  cancelAnimationFrame(guideFrame);
+  const card=get("guide");
+  const list=get("residues");
+  if(list.contains(target)){
+    const item=target.getBoundingClientRect(), box=list.getBoundingClientRect();
+    list.scrollTop+=item.top-box.top-Math.max(0,(box.height-item.height)/2);
   }
-  guideTarget=target;target.classList.add("guide-target");
-  get("guide-count").textContent=(step+1)+" / 3";
-  get("guide-title").textContent=t(heading);get("guide-copy").textContent=copy;
-  get("guide-next").textContent=t(step===2 ? "开始复测" : "下一步");
-  get("guide").hidden=false;
-  target.scrollIntoView({block:"nearest",inline:"nearest"});
-  placeGuide();get("guide-next").focus({preventScroll:true});
+  const r=target.getBoundingClientRect();
+  const narrow=innerWidth<760;
+  card.classList.toggle("guide-left",!narrow && r.left>innerWidth*.45);
+  const sharesRow=!narrow && r.width<innerWidth*.46;
+  const clearHeight=sharesRow ? innerHeight : Math.max(120,innerHeight-card.offsetHeight-25);
+  const topInView=Math.max(26,(clearHeight-Math.min(r.height,clearHeight-52))/2);
+  const from=scrollY;
+  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,from+r.top-topInView));
+  if(reducedMotion.matches || Math.abs(to-from)<3) {
+    scrollTo({top:to,behavior:"instant"});
+    return;
+  }
+  const start=performance.now(),duration=Math.min(640,Math.max(330,Math.abs(to-from)*.44));
+  function tick(now) {
+    const p=reducedMotion.matches ? 1 : Math.min(1,(now-start)/duration);
+    const ease=p*p*(3-2*p);
+    scrollTo({top:from+(to-from)*ease,behavior:"instant"});
+    if(p<1) guideFrame=requestAnimationFrame(tick);
+  }
+  guideFrame=requestAnimationFrame(tick);
 }
+
+function showGuide(step=0,move=true) {
+  if(get("lab").hidden) {
+    changeScene(false,()=>{syncAddress("push");showGuide(step);});
+    return;
+  }
+  const chosen={"1M17":"A.769","1EMA":"A.203","1BRS":"D.39"}[code];
+  const row=contacts.find(r=>residueId(r.residueAtom)===chosen);
+  const a=row.residueAtom,b=row.targetAtom,example=buttons.get(row);
+  const [id,heading,copy]=guideSteps[step];
+  const target=id==="example" ? (example.hidden ? get("search") : example)
+    : id==="stage-tools" ? document.querySelector(".stage-tools") : get(id);
+  if(id==="layer-panel") target.open=true;
+  guideTarget?.classList.remove("guide-target");
+  guideTarget=target;
+  target.classList.add("guide-target");
+  const entering=guideStep<0;
+  guideStep=step;
+  const total=guideSteps.length;
+  get("guide-count").textContent=(step+1)+" / "+total;
+  get("guide-progress").value=step+1;
+  get("guide-progress").max=total;
+  get("guide-title").textContent=t(heading);
+  get("guide-copy").textContent=t(copy,{
+    focus:t(config.focus),residue:a.chain+" · "+title(a),distance:distanceText(row),
+    a:a.chain+" "+title(a)+" · "+a.atom,b:b.chain+" "+title(b)+" · "+b.atom
+  });
+  get("guide-back").disabled=step===0;
+  get("guide-next").textContent=t(step===total-1 ? "完成引导" : "下一步");
+  get("guide").hidden=false;
+  if(move) {
+    moveGuide(target);
+    if(entering) get("guide-next").focus({preventScroll:true});
+    const body=get("guide-body");
+    for(const animation of body.getAnimations()) animation.cancel();
+    if(!reducedMotion.matches) body.animate([{opacity:.32,translate:"0 6px"},{opacity:1,translate:"0 0"}],
+        {duration:270,easing:"ease-out"});
+  }
+}
+
 
 function installTheme() {
   const system=matchMedia("(prefers-color-scheme: dark)");
@@ -1535,15 +1634,13 @@ function installInteractions() {
   window.addEventListener("pointerup",()=>{if(!cameraFrame && !get("lab").hidden) syncAddress();});
   window.addEventListener("pagehide",()=>{if(addressTimer && !cameraFrame) syncAddress();});
   window.addEventListener("hashchange",()=>{closeGuide();openAddress();});
-  window.addEventListener("scroll",placeGuide,true);
-  window.addEventListener("resize",placeGuide);
+  for(const input of ["wheel","touchstart"]) window.addEventListener(input,()=>cancelAnimationFrame(guideFrame),{passive:true});
   get("guide-open").onclick=()=>showGuide();
   get("guide-skip").onclick=()=>closeGuide(true);
+  get("guide-back").onclick=()=>{if(guideStep>0) showGuide(guideStep-1);};
   get("guide-next").onclick=()=>{
-    if(guideStep<2) {showGuide(guideStep+1);return;}
-    closeGuide();
-    if(!measuring) get("pick-mode").click();
-    get("res-0").focus();
+    if(guideStep<guideSteps.length-1) showGuide(guideStep+1);
+    else closeGuide(true);
   };
   const structures=["1M17","1EMA","1BRS"];
   const keys={r:"reset",l:"labels",s:"surface",m:"pick-mode"};
@@ -1560,7 +1657,7 @@ function installInteractions() {
       if(event.target.closest("input:not([type=checkbox]),textarea,select,[contenteditable=true]")) return;
       const key=event.key.toLowerCase(),id=structures[Number(key)-1];
       if(id) exploreStructure(id);
-      else if(Object.hasOwn(keys,key) && !get("lab").hidden) {closeGuide();get(keys[key]).click();}
+      else if(Object.hasOwn(keys,key) && !get("lab").hidden) get(keys[key]).click();
       else return;
     }
     event.preventDefault();
@@ -2398,11 +2495,11 @@ function refreshLanguage() {
   for(const id of ["host-style","guest-style"]) for(const option of get(id).options) option.textContent=t(styles[option.value]);
   renderInstrumentText();refreshMeasurement();updatePanel();projectAnnotation();
   if(get("lab").hidden) document.title="Binding Atlas · "+t("5 Å 的分界线");
-  if(guideStep>=0) showGuide(guideStep);
+  if(guideStep>=0) showGuide(guideStep,false);
 }
 
 function start() {
-  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#112d32",antialias:true,orthographic:true});
+  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#142034",antialias:true,orthographic:true});
   renderCollection();
   for(const [key,name] of Object.entries(styles)){
     for(const id of ["host-style","guest-style"]) get(id).add(new Option(t(name),key));

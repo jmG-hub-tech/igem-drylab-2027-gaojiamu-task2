@@ -439,11 +439,11 @@ function refreshLanguage() {
   for(const id of ["host-style","guest-style"]) for(const option of get(id).options) option.textContent=t(styles[option.value]);
   renderInstrumentText();refreshMeasurement();updatePanel();projectAnnotation();
   if(get("lab").hidden) document.title="Binding Atlas · "+t("5 Å 的分界线");
-  if(guideStep>=0) showGuide(guideStep);
+  if(guideStep>=0) showGuide(guideStep,false);
 }
 
 function start() {
-  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#112d32",antialias:true,orthographic:true});
+  viewer=$3Dmol.createViewer(get("molecule"),{backgroundColor:"#142034",antialias:true,orthographic:true});
   renderCollection();
   for(const [key,name] of Object.entries(styles)){
     for(const id of ["host-style","guest-style"]) get(id).add(new Option(t(name),key));

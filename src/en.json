@@ -167,5 +167,22 @@
   "个接触残基": "contact residues",
   "视图操作": "View actions",
   "显示图层 ↓": "Display layers ↓",
-  "手动选原子 ↓": "Choose atoms manually ↓"
+  "手动选原子 ↓": "Choose atoms manually ↓",
+  "切换视角": "Choose a view",
+  "找残基、看标签": "Find and label residues",
+  "在搜索框输入残基名或编号。双链结构还可以按链筛选；打开三维标签后，图中会标出当前可见的残基。": "Search by residue name or number. For a two-chain structure, use the chain filter. Turn on 3D labels to annotate visible residues.",
+  "读懂最近接触": "Read a closest contact",
+  "找一下 {residue}。点它可查看最近的原子对（{distance}）；虚线连接两个原子，Esc 关闭读数卡。找不到时可清空筛选。": "Find {residue}. Select it to inspect the closest atom pair ({distance}). The dashed line joins the atoms. Press Esc to close the card. Clear filters if needed.",
+  "保存当前视图": "Save or share a view",
+  "导出 PNG 会保存模型和测距标注。复制视图片段可以在同一个 HTML 中恢复结构、镜头和选择。": "Export PNG to save the model and measurement labels. Copy the view fragment to restore the structure, camera and selection in the same HTML file.",
+  "看形状与链的区别": "Compare representations",
+  "卡通适合看骨架，球棍适合看小分子。表面用于观察口袋或链间形状；蓝橙配色可以帮助区分主体与目标。": "Cartoon shows the backbone and ball-and-stick reveals small molecules. Use the surface to inspect shapes. Blue and orange make the main structure and target easier to tell apart.",
+  "亲手复测一对原子": "Measure an atom pair",
+  "每个端点先选残基，再选原子。试试 {a} 与 {b}。也可以开启「双原子测距」，直接在模型上点两个原子。": "For each endpoint, choose a residue and then an atom. Try {a} and {b}. You can also turn on Measure atoms and pick both atoms directly in the model.",
+  "理解 5 Å 的入选线": "Understand the 5 Å cutoff",
+  "引导进度": "Guide progress",
+  "上一步": "Previous",
+  "完成引导": "Finish guide",
+  "入选卡片显示阈值内最靠近 5 Å 的残基，未入选卡片显示阈值外最近的残基。距离按原始精度判断，屏幕读数四舍五入到三位小数。": "The included case is the contact just inside the cutoff. The excluded case is the closest one outside it. The underlying distance determines membership; the display rounds to three decimals.",
+  "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。": "Select {focus} to locate the target, or Whole structure to see where it sits. Drag to rotate. On touchscreens, enable Model controls first. Reset restores the original view."
 }

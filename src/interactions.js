@@ -147,46 +147,96 @@ function positionHover() {
   probe.classList.toggle("below",y<32);
 }
 
-let guideStep=-1,guideTarget=null;
+let guideStep=-1,guideTarget=null,guideFrame=0;
+const guideSteps=[
+  ["stage-tools", "切换视角", "点「{focus}」定位目标，点「全结构」看它在分子里的位置。拖动可旋转；触屏先点「操作模型」，复位可回到默认角度。"],
+  ["search", "找残基、看标签", "在搜索框输入残基名或编号。双链结构还可以按链筛选；打开三维标签后，图中会标出当前可见的残基。"],
+  ["example", "读懂最近接触", "找一下 {residue}。点它可查看最近的原子对（{distance}）；虚线连接两个原子，Esc 关闭读数卡。找不到时可清空筛选。"],
+  ["view-tools-title", "保存当前视图", "导出 PNG 会保存模型和测距标注。复制视图片段可以在同一个 HTML 中恢复结构、镜头和选择。"],
+  ["layer-panel", "看形状与链的区别", "卡通适合看骨架，球棍适合看小分子。表面用于观察口袋或链间形状；蓝橙配色可以帮助区分主体与目标。"],
+  ["atom-inputs", "亲手复测一对原子", "每个端点先选残基，再选原子。试试 {a} 与 {b}。也可以开启「双原子测距」，直接在模型上点两个原子。"],
+  ["boundary", "理解 5 Å 的入选线", "入选卡片显示阈值内最靠近 5 Å 的残基，未入选卡片显示阈值外最近的残基。距离按原始精度判断，屏幕读数四舍五入到三位小数。"]
+];
+
 function closeGuide(focus=false) {
   if(guideStep<0) return;
+  cancelAnimationFrame(guideFrame);
   guideTarget?.classList.remove("guide-target");
-  guideTarget=null;guideStep=-1;get("guide").hidden=true;
+  guideTarget=null;
+  guideStep=-1;
+  get("guide").hidden=true;
   if(focus) get("guide-open").focus({preventScroll:true});
 }
-function placeGuide() {
-  if(!guideTarget) return;
-  const card=get("guide"),r=guideTarget.getBoundingClientRect(),pad=10;
-  const height=card.offsetHeight;
-  const below=r.bottom+10;
-  const top=below+height<innerHeight-pad ? below : r.top-height-10;
-  card.style.top=Math.max(pad,Math.min(innerHeight-height-pad,top))+"px";
-  card.style.left=Math.max(pad,Math.min(innerWidth-card.offsetWidth-pad,r.left))+"px";
-}
-function showGuide(step=0) {
-  if(get("lab").hidden) get("lab-nav").click();
-  const example={ "1M17":["A.769","找到药物"], "1EMA":["A.203","找到发色团"], "1BRS":["D.39","找到双链接触面"] }[code];
-  const row=contacts.find(r=>residueId(r.residueAtom)===example[0]);
-  const button=buttons.get(row),a=row.residueAtom,b=row.targetAtom;
-  const steps=[
-    [get("pocket"),example[1],t("点「{focus}」定位 {target}。切换到全结构，看看它位于哪里。",{focus:t(config.focus),target:t(config.guestLabel)})],
-    [button,"检查一条距离",t("点「{residue}」，沿虚线查看最近原子对，读数为 {distance}。",{residue:a.chain+" · "+title(a),distance:distanceText(row)})],
-    [get("pick-mode"),"亲手复测",t("进入测距后，分别选 {a} 和 {b}，再与刚才的距离比较。",{a:a.chain+" "+title(a)+" "+a.atom,b:b.chain+" "+title(b)+" "+b.atom})]
-  ];
-  guideTarget?.classList.remove("guide-target");
-  guideStep=step;
-  const [target,heading,copy]=steps[step];
-  if(step===1 && button.hidden) {
-    get("search").value="";get("chain-filter").value="";get("search").dispatchEvent(new Event("input"));
+
+function moveGuide(target) {
+  cancelAnimationFrame(guideFrame);
+  const card=get("guide");
+  const list=get("residues");
+  if(list.contains(target)){
+    const item=target.getBoundingClientRect(), box=list.getBoundingClientRect();
+    list.scrollTop+=item.top-box.top-Math.max(0,(box.height-item.height)/2);
   }
-  guideTarget=target;target.classList.add("guide-target");
-  get("guide-count").textContent=(step+1)+" / 3";
-  get("guide-title").textContent=t(heading);get("guide-copy").textContent=copy;
-  get("guide-next").textContent=t(step===2 ? "开始复测" : "下一步");
-  get("guide").hidden=false;
-  target.scrollIntoView({block:"nearest",inline:"nearest"});
-  placeGuide();get("guide-next").focus({preventScroll:true});
+  const r=target.getBoundingClientRect();
+  const narrow=innerWidth<760;
+  card.classList.toggle("guide-left",!narrow && r.left>innerWidth*.45);
+  const sharesRow=!narrow && r.width<innerWidth*.46;
+  const clearHeight=sharesRow ? innerHeight : Math.max(120,innerHeight-card.offsetHeight-25);
+  const topInView=Math.max(26,(clearHeight-Math.min(r.height,clearHeight-52))/2);
+  const from=scrollY;
+  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,from+r.top-topInView));
+  if(reducedMotion.matches || Math.abs(to-from)<3) {
+    scrollTo({top:to,behavior:"instant"});
+    return;
+  }
+  const start=performance.now(),duration=Math.min(640,Math.max(330,Math.abs(to-from)*.44));
+  function tick(now) {
+    const p=reducedMotion.matches ? 1 : Math.min(1,(now-start)/duration);
+    const ease=p*p*(3-2*p);
+    scrollTo({top:from+(to-from)*ease,behavior:"instant"});
+    if(p<1) guideFrame=requestAnimationFrame(tick);
+  }
+  guideFrame=requestAnimationFrame(tick);
 }
+
+function showGuide(step=0,move=true) {
+  if(get("lab").hidden) {
+    changeScene(false,()=>{syncAddress("push");showGuide(step);});
+    return;
+  }
+  const chosen={"1M17":"A.769","1EMA":"A.203","1BRS":"D.39"}[code];
+  const row=contacts.find(r=>residueId(r.residueAtom)===chosen);
+  const a=row.residueAtom,b=row.targetAtom,example=buttons.get(row);
+  const [id,heading,copy]=guideSteps[step];
+  const target=id==="example" ? (example.hidden ? get("search") : example)
+    : id==="stage-tools" ? document.querySelector(".stage-tools") : get(id);
+  if(id==="layer-panel") target.open=true;
+  guideTarget?.classList.remove("guide-target");
+  guideTarget=target;
+  target.classList.add("guide-target");
+  const entering=guideStep<0;
+  guideStep=step;
+  const total=guideSteps.length;
+  get("guide-count").textContent=(step+1)+" / "+total;
+  get("guide-progress").value=step+1;
+  get("guide-progress").max=total;
+  get("guide-title").textContent=t(heading);
+  get("guide-copy").textContent=t(copy,{
+    focus:t(config.focus),residue:a.chain+" · "+title(a),distance:distanceText(row),
+    a:a.chain+" "+title(a)+" · "+a.atom,b:b.chain+" "+title(b)+" · "+b.atom
+  });
+  get("guide-back").disabled=step===0;
+  get("guide-next").textContent=t(step===total-1 ? "完成引导" : "下一步");
+  get("guide").hidden=false;
+  if(move) {
+    moveGuide(target);
+    if(entering) get("guide-next").focus({preventScroll:true});
+    const body=get("guide-body");
+    for(const animation of body.getAnimations()) animation.cancel();
+    if(!reducedMotion.matches) body.animate([{opacity:.32,translate:"0 6px"},{opacity:1,translate:"0 0"}],
+        {duration:270,easing:"ease-out"});
+  }
+}
+
 
 function installTheme() {
   const system=matchMedia("(prefers-color-scheme: dark)");
@@ -263,15 +313,13 @@ function installInteractions() {
   window.addEventListener("pointerup",()=>{if(!cameraFrame && !get("lab").hidden) syncAddress();});
   window.addEventListener("pagehide",()=>{if(addressTimer && !cameraFrame) syncAddress();});
   window.addEventListener("hashchange",()=>{closeGuide();openAddress();});
-  window.addEventListener("scroll",placeGuide,true);
-  window.addEventListener("resize",placeGuide);
+  for(const input of ["wheel","touchstart"]) window.addEventListener(input,()=>cancelAnimationFrame(guideFrame),{passive:true});
   get("guide-open").onclick=()=>showGuide();
   get("guide-skip").onclick=()=>closeGuide(true);
+  get("guide-back").onclick=()=>{if(guideStep>0) showGuide(guideStep-1);};
   get("guide-next").onclick=()=>{
-    if(guideStep<2) {showGuide(guideStep+1);return;}
-    closeGuide();
-    if(!measuring) get("pick-mode").click();
-    get("res-0").focus();
+    if(guideStep<guideSteps.length-1) showGuide(guideStep+1);
+    else closeGuide(true);
   };
   const structures=["1M17","1EMA","1BRS"];
   const keys={r:"reset",l:"labels",s:"surface",m:"pick-mode"};
@@ -288,7 +336,7 @@ function installInteractions() {
       if(event.target.closest("input:not([type=checkbox]),textarea,select,[contenteditable=true]")) return;
       const key=event.key.toLowerCase(),id=structures[Number(key)-1];
       if(id) exploreStructure(id);
-      else if(Object.hasOwn(keys,key) && !get("lab").hidden) {closeGuide();get(keys[key]).click();}
+      else if(Object.hasOwn(keys,key) && !get("lab").hidden) get(keys[key]).click();
       else return;
     }
     event.preventDefault();

@@ -82,7 +82,17 @@ async function desktop(page) {
   assert.ok(await page.locator('#measure-title').evaluate(el=>el===document.activeElement));
   await page.evaluate(()=>scrollTo(0,0));
   await page.click('#guide-open');
-  await page.click('#guide-skip');
+  for(let step=1;step<=7;step++){
+    assert.equal(await page.locator('#guide-count').textContent(),step+' / 7');
+    assert.equal(await page.locator('.guide-target').count(),1);
+    if(step<7) await page.click('#guide-next');
+  }
+  await page.click('#guide-back');
+  assert.equal(await page.locator('#guide-count').textContent(),'6 / 7');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('#guide').isHidden());
+  assert.equal(await page.locator('.guide-target').count(),0);
+  await page.evaluate(()=>scrollTo(0,0));
   await page.locator('#atlas-nav').focus();
   for (const id of ['lab-nav','guide-open','language','theme-toggle','structure','pocket','whole']) {
     await page.keyboard.press('Tab');
