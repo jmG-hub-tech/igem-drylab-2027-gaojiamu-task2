@@ -360,20 +360,19 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
   :root::view-transition-old(root),:root::view-transition-new(root){animation:none!important}
 }
 @media(prefers-reduced-motion:no-preference){
-  :is(.collection .atlas-card,.study-row,.analysis-grid article){transition:transform .36s cubic-bezier(.2,.75,.25,1),box-shadow .36s,border-color .24s}
+  :is(.collection .atlas-card,.study-row){transition:transform .36s cubic-bezier(.2,.75,.25,1),box-shadow .36s,border-color .24s}
   .atlas-card .card-bottom b{transition:transform .3s cubic-bezier(.2,.75,.25,1)}
-  :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button,.bound-row){transition:transform .28s cubic-bezier(.22,.8,.25,1),box-shadow .28s,background-color .2s,border-color .2s}
+  :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button){transition:transform .28s cubic-bezier(.22,.8,.25,1),box-shadow .28s,background-color .2s,border-color .2s}
   :is(.atlas-card,.study-row,#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button):active{transform:translateY(1px) scale(.98)}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  :is(.atlas-card,.study-row,.analysis-grid article){position:relative}
-  :is(.atlas-card,.study-row,.analysis-grid article)::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;background:radial-gradient(ellipse at var(--spot-x,50%) var(--spot-y,35%),#829efa38 0%,transparent 58%);transition:opacity .3s}
-  :is(.atlas-card,.study-row,.analysis-grid article):hover::after{opacity:1}
+  :is(.atlas-card,.study-row){position:relative}
+  :is(.atlas-card,.study-row)::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;background:radial-gradient(ellipse at var(--spot-x,50%) var(--spot-y,35%),#829efa38 0%,transparent 58%);transition:opacity .3s}
+  :is(.atlas-card,.study-row):hover::after{opacity:1}
   .collection .atlas-card:hover{z-index:1;transform:perspective(850px) translateY(var(--card-lift)) scale(var(--card-hover-scale)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));box-shadow:0 17px 36px #12264b34}
   .atlas-card:hover .card-bottom b{transform:translateX(4px)}
   .study-row:hover{transform:translateY(-2px) scale(1.012);box-shadow:0 10px 28px #35487829}
-  .analysis-grid article:hover{transform:translateY(-4px) scale(1.012)}
-  :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button,.bound-row):hover{transform:translateY(-2px) scale(1.035);box-shadow:0 5px 13px #11253c29}
+  :is(#story-start,#study-workbench,#story-measure,.action-bar button,.stage-tools button):hover{transform:translateY(-2px) scale(1.035);box-shadow:0 5px 13px #11253c29}
 }
 :root{--scene-enter-ms:560ms;--scene-exit-ms:420ms;--card-hover-scale:1.025;--card-lift:-5px}
 .study{--back-depth:0px;--front-depth:0px}
@@ -403,6 +402,102 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 @media(prefers-reduced-motion:reduce),(pointer:coarse),(max-width:849px){
   #cover-turn,.study-figure img{translate:none}
   .cover-grid,.cover-orbit{transform:none}
+}
+/* Keep the live model, view actions and analysis sections on distinct surfaces. */
+#lab{
+  --bench-space:clamp(18px,3vw,48px);
+  --bench-pad:clamp(18px,2.6vw,38px);
+  --inspector:#f7f8f3;
+  --layer-tint:#eef0f9;--layer-edge:#c9d1e7;--layer-accent:#45598a;
+  --measure-tint:#edf5f0;--measure-edge:#bdd7c9;--measure-accent:#29664f;
+  --edge-tint:#f8f0e5;--edge-rule:#dfcdb6;--edge-accent:#80532c;
+}
+[data-theme=dark] #lab{
+  --inspector:#1b292a;
+  --layer-tint:#222940;--layer-edge:#485779;--layer-accent:#c0cefb;
+  --measure-tint:#18312d;--measure-edge:#3e6559;--measure-accent:#a1ddc4;
+  --edge-tint:#302820;--edge-rule:#62503d;--edge-accent:#edc79e;
+}
+#lab .heading{margin:clamp(20px,3vw,42px) 0 22px;padding:0 0 20px;border-bottom:1px solid var(--line)}
+#lab .heading h1{overflow-wrap:anywhere}
+#lab .context select{min-height:42px;max-width:100%}
+#lab #boundary-compare{padding:12px 16px;margin-bottom:16px;background:var(--layer-tint);border-color:var(--layer-edge)}
+#lab .workbench{height:clamp(530px,70svh,840px);gap:clamp(12px,1.65vw,25px);border:0;border-radius:0;background:transparent;overflow:visible}
+#lab .stage{border-radius:15px;box-shadow:0 10px 25px #0c25282b}
+#lab aside{border:1px solid var(--line);border-radius:15px;background:var(--inspector);overflow:hidden}
+#lab .inspector-top{padding:19px clamp(13px,1.7vw,25px) 14px;border-top:3px solid var(--layer-accent)}
+#lab .inspector-top h2{margin:6px 0 8px}
+#lab .criterion{margin-bottom:14px}
+#lab #detail{background:var(--edge-tint);border-color:var(--edge-accent);border-radius:0 8px 8px 0;padding:13px;margin-bottom:16px}
+#lab .list-head{background:var(--layer-tint);border-color:var(--layer-edge)}
+#lab .filters{gap:8px;padding-block:11px}
+#lab .residue{min-height:43px}
+#lab .view-commands{margin:20px 0 var(--bench-space);padding:16px clamp(14px,2vw,26px);background:var(--inspector);border:1px solid var(--line);border-radius:12px}
+#view-tools-title{font-size:.94rem;margin:0 0 12px;letter-spacing:0}
+#lab .action-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;margin:0}
+.tool-actions,.tool-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tool-jumps{justify-content:flex-end}
+#lab :is(.tool-actions,.tool-jumps) button{min-height:42px;margin:0}
+#lab .tool-jumps button{background:var(--layer-tint);border-color:var(--layer-edge);color:var(--layer-accent)}
+#lab #pick-mode{border-color:var(--measure-edge);color:var(--measure-accent);background:var(--measure-tint)}
+#lab #pick-mode[aria-pressed=true]{background:var(--measure-accent);color:var(--measure-tint)}
+#tool-status:not(:empty),#scene-fragment{grid-column:1/-1}
+#tool-status:empty{display:none}
+#lab .bench-panel{border:1px solid var(--section-edge);border-radius:15px;background:var(--section-tint)}
+#lab .layers{--section-edge:var(--layer-edge);--section-tint:var(--layer-tint);display:block;margin:0 0 var(--bench-space);padding:0;scroll-margin-top:22px}
+#lab .layers summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(16px,2vw,27px) var(--bench-pad);cursor:pointer}
+#lab .layers summary::-webkit-details-marker{display:none}
+#lab .layers summary:hover{background:color-mix(in srgb,var(--layer-accent) 8%,transparent);border-radius:14px}
+#lab .layers summary:focus-visible{outline:3px solid var(--layer-accent);outline-offset:-4px;border-radius:14px}
+.layer-title{display:block;font-weight:650;font-size:clamp(1.12rem,1.8vw,1.45rem);margin-top:6px}
+.layer-chevron{inline-size:11px;block-size:11px;border:solid var(--layer-accent);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-inline:4px;flex:none;transition:transform .2s}
+.layers[open] .layer-chevron{transform:translateY(3px) rotate(225deg)}
+.layer-controls,.surface-controls{margin:0 var(--bench-pad);border-top:1px solid var(--layer-edge);padding:20px 0;gap:16px}
+.layer-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#lab .layer-controls label{display:grid;gap:8px;align-content:start;min-width:0}
+#lab .layer-controls select{width:100%;min-height:44px;min-width:0}
+.surface-controls{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#lab .surface-controls .surface{min-height:38px}
+#lab #pocket-layers{min-height:42px}
+#lab .analysis-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--bench-space);margin:0 0 var(--bench-space)}
+#lab .analysis-grid article{padding:var(--bench-pad);scroll-margin-top:22px}
+#lab .measure-panel{--section-edge:var(--measure-edge);--section-tint:var(--measure-tint);--section-accent:var(--measure-accent)}
+#lab .edge-panel{--section-edge:var(--edge-rule);--section-tint:var(--edge-tint);--section-accent:var(--edge-accent)}
+#lab .layers .meta{color:var(--layer-accent)}
+#lab .analysis-grid .meta{color:var(--section-accent)}
+#lab .analysis-grid h2{font-size:clamp(1.28rem,2.4vw,2rem);margin:8px 0}
+#lab .analysis-grid article p:not(.meta){max-width:68ch;line-height:1.7;color:var(--muted)}
+#atom-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:23px}
+#lab .endpoint{margin:0;padding:clamp(11px,1.5vw,20px);gap:10px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);background:var(--inspector);border-radius:10px;border:1px solid var(--section-edge)}
+#lab .endpoint b{grid-column:1/-1}
+#lab .endpoint select{min-height:44px}
+#lab .reading{border-color:var(--section-edge);margin-top:22px;padding:14px 0 0;flex-wrap:wrap}
+#lab .reading output{color:var(--measure-accent);font-size:clamp(1rem,1.4vw,1.25rem)}
+#lab .reading button{min-height:42px}
+#lab #boundary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 14px}
+#lab .bound-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;border:1px solid var(--section-edge);border-radius:10px;padding:14px;background:var(--inspector)}
+#lab .bound-row span{grid-column:1/-1;color:var(--measure-accent)}
+#lab .bound-row:last-child span{color:var(--edge-accent)}
+#lab .bound-row strong{white-space:nowrap}
+@media(max-width:900px){
+  #lab .action-bar{grid-template-columns:minmax(0,1fr)}
+  #lab .tool-jumps{justify-content:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+}
+@media(max-width:740px){
+  #lab .workbench{display:flex;flex-direction:column;height:auto;gap:16px}
+  #lab .stage{height:clamp(380px,61svh,540px);flex:none}
+  #lab aside{min-height:0}
+  #lab #residues{max-height:clamp(168px,26svh,230px)}
+  #lab .heading{align-items:flex-start;flex-direction:column;gap:12px}
+  #lab .context{text-align:left;margin:0}
+  #lab .context small{display:block;line-height:1.45;margin-top:6px}
+  #lab .context br{display:none}
+  .layer-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #atom-inputs,#lab #boundary{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:390px){
+  .layer-controls{grid-template-columns:minmax(0,1fr)}
+  #lab .tool-actions button,#lab .tool-jumps button{padding-inline:9px}
 }
 </style>
 </head>
@@ -518,21 +613,46 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
       <p id="empty" hidden>没有匹配的接触残基。</p>
     </aside>
   </section>
-  <div class="action-bar"><button id="pick-mode" aria-pressed="false">双原子测距</button><button id="export-png">导出视图 PNG</button><button id="copy-scene">复制视图片段</button><input id="scene-fragment" type="text" readonly hidden aria-label="可复制的视图片段"><small id="tool-status" role="status"></small><button id="show-settings">图层与测量 ↓</button></div>
-  <section class="layers" id="layer-panel" aria-label="显示样式组合"><div><p class="meta">REPRESENTATION</p><h2>显示图层</h2></div>
-    <label><span id="host-label"></span><select id="host-style"></select></label>
-    <label><span id="guest-label"></span><select id="guest-style"></select></label>
-    <button id="pocket-layers" hidden>表面 + 配体球棍</button>
-    <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
-    <label>配色<select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
+  <section class="view-commands" aria-labelledby="view-tools-title">
+    <h2 id="view-tools-title">视图操作</h2>
+    <div class="action-bar">
+      <div class="tool-actions">
+        <button id="pick-mode" aria-pressed="false">双原子测距</button>
+        <button id="export-png">导出视图 PNG</button>
+        <button id="copy-scene">复制视图片段</button>
+      </div>
+      <div class="tool-jumps">
+        <button id="show-settings" aria-controls="layer-panel">显示图层 ↓</button>
+        <button id="show-measurement" aria-controls="measure-panel">手动选原子 ↓</button>
+      </div>
+      <input id="scene-fragment" type="text" readonly hidden aria-label="可复制的视图片段"><small id="tool-status" role="status"></small>
+    </div>
   </section>
-  <section class="analysis-grid">
-    <article><p class="meta">DISTANCE MEASUREMENT</p><h2>双原子测距</h2><p>在模型上依次点两颗原子，或在下方指定端点。距离取自当前结构的三维坐标。</p>
-      <div id="atom-inputs"></div><div class="reading"><output id="reading" aria-live="polite">请选择两个端点</output><button id="clear-pair">清除测量</button></div><p id="chem-note" class="chem-note" hidden></p>
+  <details class="layers bench-panel" id="layer-panel">
+    <summary><span><span class="meta">REPRESENTATION</span><span class="layer-title">显示图层</span></span><span class="layer-chevron" aria-hidden="true"></span></summary>
+    <div class="layer-controls">
+      <label><span id="host-label"></span><select id="host-style"></select></label>
+      <label><span id="guest-label"></span><select id="guest-style"></select></label>
+      <label><span>配色</span><select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
+    </div>
+    <div class="surface-controls">
+      <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
+      <button id="pocket-layers" hidden>表面 + 配体球棍</button>
+    </div>
+  </details>
+  <div class="analysis-grid">
+    <article class="bench-panel measure-panel" id="measure-panel" aria-labelledby="measure-title">
+      <div><p class="meta">DISTANCE MEASUREMENT</p><h2 id="measure-title" tabindex="-1">双原子测距</h2><p>在模型上依次点两颗原子，或在下方指定端点。距离取自当前结构的三维坐标。</p></div>
+      <div id="atom-inputs"></div>
+      <div class="reading"><output id="reading" aria-live="polite">请选择两个端点</output><button id="clear-pair">清除测量</button></div>
+      <p id="chem-note" class="chem-note" hidden></p>
     </article>
-    <article><p class="meta">CONTACT BOUNDARY</p><h2>5 Å 的边界在哪里？</h2><p>比较本结构中最靠近阈值的两个残基。标签使用三位小数，入选判断使用原始坐标精度。</p>
-      <div id="boundary"></div><p id="structure-note"></p></article>
-  </section></div>
+    <article class="bench-panel edge-panel" aria-labelledby="edge-title">
+      <div><p class="meta">CONTACT BOUNDARY</p><h2 id="edge-title">5 Å 的边界在哪里？</h2><p>比较本结构中最靠近阈值的两个残基。标签使用三位小数，入选判断使用原始坐标精度。</p></div>
+      <div id="boundary"></div>
+      <p id="structure-note"></p>
+    </article>
+  </div></div>
   <footer><span>结构来源 <b>RCSB PDB</b></span><span>渲染引擎 <b>3Dmol.js</b></span></footer>
 </main>
 <div id="guide" role="region" aria-labelledby="guide-title" hidden>
@@ -697,7 +817,6 @@ var root,factory;root=this,factory=()=>(()=>{var __webpack_modules__={3(e,t,i){v
   "导出视图 PNG": "Export PNG",
   "复制视图片段": "Copy view fragment",
   "可复制的视图片段": "View fragment to copy",
-  "图层与测量 ↓": "Layers & tools ↓",
   "显示图层": "Display layers",
   "叠加主体半透明表面": "Show host surface",
   "叠加 A、D 双链半透明表面": "Show surfaces of chains A and D",
@@ -826,7 +945,10 @@ var root,factory;root=this,factory=()=>(()=>{var __webpack_modules__={3(e,t,i){v
   "的分界线": "boundary",
   "LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。": "The closest distances from LEU 60 and SER 147 to the chromophore differ by about 0.16 Å.",
   "一个在 5 Å 以内，一个在外。": "One falls within 5 Å. The other falls just outside.",
-  "个接触残基": "contact residues"
+  "个接触残基": "contact residues",
+  "视图操作": "View actions",
+  "显示图层 ↓": "Display layers ↓",
+  "手动选原子 ↓": "Choose atoms manually ↓"
 }
 </script>
 <script>const english=JSON.parse(document.getElementById("english-messages").textContent);
@@ -1120,7 +1242,16 @@ function installInstruments() {
   get("clear-pair").onclick=()=>{resetMeasurement();draw();};
   get("export-png").onclick=exportView;
   get("palette").onchange=()=>{applyLegend();draw();if(get("surface").checked) toggleSurface();};
-  get("show-settings").onclick=()=>get("layer-panel").scrollIntoView({block:"start"});
+  function jumpToTool(section,target) {
+    target.focus({preventScroll:true});
+    section.scrollIntoView({block:"start",behavior:reducedMotion.matches ? "instant" : "smooth"});
+  }
+  get("show-settings").onclick=()=>{
+    const panel=get("layer-panel");
+    panel.open=true;
+    jumpToTool(panel,panel.querySelector("summary"));
+  };
+  get("show-measurement").onclick=()=>jumpToTool(get("measure-panel"),get("measure-title"));
   get("zoom-in").onclick=()=>{stopCamera();clearHover();viewer.zoom(1.2);};
   get("zoom-out").onclick=()=>{stopCamera();clearHover();viewer.zoom(1/1.2);};
   get("touch-mode").onclick=()=>{
@@ -1498,7 +1629,7 @@ function changeScene(atlas, apply=()=>{}, force=false) {
 function installPageMotion() {
   const intro=".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench,.study-figure,.study-data-heading,.study-row";
   const story=".story-heading .meta,.title-line,.story-plate,.story-notes article,.collection-lede,.atlas-card";
-  const bench="#lab .heading,#boundary-compare,.workbench,.action-bar,.layers,.analysis-grid article,footer";
+  const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
   const progress=get("page-progress");
   const played=new WeakSet();
   const active=new Map();
@@ -1514,7 +1645,7 @@ function installPageMotion() {
       if(reducedMotion.matches || target.contains(document.activeElement)) continue;
       const stable=target.matches(".story-plate,.story-notes article,"+bench);
       const siblings=target.parentElement.children;
-      const order=target.matches(".atlas-card,.study-row,.analysis-grid article")
+      const order=target.matches(".atlas-card,.study-row")
         ? Array.prototype.indexOf.call(siblings,target)
         : [...target.closest(".study")?.querySelectorAll(".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench") ?? []].indexOf(target);
       const stagger=Math.max(0,order)*motionSettings.staggerMs;
@@ -1553,7 +1684,7 @@ function installPageMotion() {
     if(!pendingPointer) pendingPointer=requestAnimationFrame(()=>{
       pendingPointer=0;
       const {target,clientX,clientY}=pointerEvent;
-      const tile=target.closest(".atlas-card,.study-row,.analysis-grid article");
+      const tile=target.closest(".atlas-card,.study-row");
       if(!tile?.isConnected || !tile.matches(":hover")) return;
       const box=tile.getBoundingClientRect();
       const x=(clientX-box.left)/box.width,y=(clientY-box.top)/box.height;

@@ -36,7 +36,6 @@
   "导出视图 PNG": "Export PNG",
   "复制视图片段": "Copy view fragment",
   "可复制的视图片段": "View fragment to copy",
-  "图层与测量 ↓": "Layers & tools ↓",
   "显示图层": "Display layers",
   "叠加主体半透明表面": "Show host surface",
   "叠加 A、D 双链半透明表面": "Show surfaces of chains A and D",
@@ -165,5 +164,8 @@
   "的分界线": "boundary",
   "LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。": "The closest distances from LEU 60 and SER 147 to the chromophore differ by about 0.16 Å.",
   "一个在 5 Å 以内，一个在外。": "One falls within 5 Å. The other falls just outside.",
-  "个接触残基": "contact residues"
+  "个接触残基": "contact residues",
+  "视图操作": "View actions",
+  "显示图层 ↓": "Display layers ↓",
+  "手动选原子 ↓": "Choose atoms manually ↓"
 }

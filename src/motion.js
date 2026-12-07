@@ -60,7 +60,7 @@ function changeScene(atlas, apply=()=>{}, force=false) {
 function installPageMotion() {
   const intro=".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench,.study-figure,.study-data-heading,.study-row";
   const story=".story-heading .meta,.title-line,.story-plate,.story-notes article,.collection-lede,.atlas-card";
-  const bench="#lab .heading,#boundary-compare,.workbench,.action-bar,.layers,.analysis-grid article,footer";
+  const bench="#lab .heading,#boundary-compare,.workbench,.view-commands,.layers,.analysis-grid article,footer";
   const progress=get("page-progress");
   const played=new WeakSet();
   const active=new Map();
@@ -76,7 +76,7 @@ function installPageMotion() {
       if(reducedMotion.matches || target.contains(document.activeElement)) continue;
       const stable=target.matches(".story-plate,.story-notes article,"+bench);
       const siblings=target.parentElement.children;
-      const order=target.matches(".atlas-card,.study-row,.analysis-grid article")
+      const order=target.matches(".atlas-card,.study-row")
         ? Array.prototype.indexOf.call(siblings,target)
         : [...target.closest(".study")?.querySelectorAll(".study-meta,.title-line,.hero-summary span,#story-start,#study-workbench") ?? []].indexOf(target);
       const stagger=Math.max(0,order)*motionSettings.staggerMs;
@@ -115,7 +115,7 @@ function installPageMotion() {
     if(!pendingPointer) pendingPointer=requestAnimationFrame(()=>{
       pendingPointer=0;
       const {target,clientX,clientY}=pointerEvent;
-      const tile=target.closest(".atlas-card,.study-row,.analysis-grid article");
+      const tile=target.closest(".atlas-card,.study-row");
       if(!tile?.isConnected || !tile.matches(":hover")) return;
       const box=tile.getBoundingClientRect();
       const x=(clientX-box.left)/box.width,y=(clientY-box.top)/box.height;

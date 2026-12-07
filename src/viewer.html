@@ -119,21 +119,46 @@
       <p id="empty" hidden>没有匹配的接触残基。</p>
     </aside>
   </section>
-  <div class="action-bar"><button id="pick-mode" aria-pressed="false">双原子测距</button><button id="export-png">导出视图 PNG</button><button id="copy-scene">复制视图片段</button><input id="scene-fragment" type="text" readonly hidden aria-label="可复制的视图片段"><small id="tool-status" role="status"></small><button id="show-settings">图层与测量 ↓</button></div>
-  <section class="layers" id="layer-panel" aria-label="显示样式组合"><div><p class="meta">REPRESENTATION</p><h2>显示图层</h2></div>
-    <label><span id="host-label"></span><select id="host-style"></select></label>
-    <label><span id="guest-label"></span><select id="guest-style"></select></label>
-    <button id="pocket-layers" hidden>表面 + 配体球棍</button>
-    <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
-    <label>配色<select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
+  <section class="view-commands" aria-labelledby="view-tools-title">
+    <h2 id="view-tools-title">视图操作</h2>
+    <div class="action-bar">
+      <div class="tool-actions">
+        <button id="pick-mode" aria-pressed="false">双原子测距</button>
+        <button id="export-png">导出视图 PNG</button>
+        <button id="copy-scene">复制视图片段</button>
+      </div>
+      <div class="tool-jumps">
+        <button id="show-settings" aria-controls="layer-panel">显示图层 ↓</button>
+        <button id="show-measurement" aria-controls="measure-panel">手动选原子 ↓</button>
+      </div>
+      <input id="scene-fragment" type="text" readonly hidden aria-label="可复制的视图片段"><small id="tool-status" role="status"></small>
+    </div>
   </section>
-  <section class="analysis-grid">
-    <article><p class="meta">DISTANCE MEASUREMENT</p><h2>双原子测距</h2><p>在模型上依次点两颗原子，或在下方指定端点。距离取自当前结构的三维坐标。</p>
-      <div id="atom-inputs"></div><div class="reading"><output id="reading" aria-live="polite">请选择两个端点</output><button id="clear-pair">清除测量</button></div><p id="chem-note" class="chem-note" hidden></p>
+  <details class="layers bench-panel" id="layer-panel">
+    <summary><span><span class="meta">REPRESENTATION</span><span class="layer-title">显示图层</span></span><span class="layer-chevron" aria-hidden="true"></span></summary>
+    <div class="layer-controls">
+      <label><span id="host-label"></span><select id="host-style"></select></label>
+      <label><span id="guest-label"></span><select id="guest-style"></select></label>
+      <label><span>配色</span><select id="palette"><option value="classic">经典</option><option value="contrast">高区分 · 蓝橙</option></select></label>
+    </div>
+    <div class="surface-controls">
+      <label class="surface"><input type="checkbox" id="surface"><span id="surface-label">叠加主体半透明表面</span></label>
+      <button id="pocket-layers" hidden>表面 + 配体球棍</button>
+    </div>
+  </details>
+  <div class="analysis-grid">
+    <article class="bench-panel measure-panel" id="measure-panel" aria-labelledby="measure-title">
+      <div><p class="meta">DISTANCE MEASUREMENT</p><h2 id="measure-title" tabindex="-1">双原子测距</h2><p>在模型上依次点两颗原子，或在下方指定端点。距离取自当前结构的三维坐标。</p></div>
+      <div id="atom-inputs"></div>
+      <div class="reading"><output id="reading" aria-live="polite">请选择两个端点</output><button id="clear-pair">清除测量</button></div>
+      <p id="chem-note" class="chem-note" hidden></p>
     </article>
-    <article><p class="meta">CONTACT BOUNDARY</p><h2>5 Å 的边界在哪里？</h2><p>比较本结构中最靠近阈值的两个残基。标签使用三位小数，入选判断使用原始坐标精度。</p>
-      <div id="boundary"></div><p id="structure-note"></p></article>
-  </section></div>
+    <article class="bench-panel edge-panel" aria-labelledby="edge-title">
+      <div><p class="meta">CONTACT BOUNDARY</p><h2 id="edge-title">5 Å 的边界在哪里？</h2><p>比较本结构中最靠近阈值的两个残基。标签使用三位小数，入选判断使用原始坐标精度。</p></div>
+      <div id="boundary"></div>
+      <p id="structure-note"></p>
+    </article>
+  </div></div>
   <footer><span>结构来源 <b>RCSB PDB</b></span><span>渲染引擎 <b>3Dmol.js</b></span></footer>
 </main>
 <div id="guide" role="region" aria-labelledby="guide-title" hidden>

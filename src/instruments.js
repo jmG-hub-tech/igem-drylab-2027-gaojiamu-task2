@@ -235,7 +235,16 @@ function installInstruments() {
   get("clear-pair").onclick=()=>{resetMeasurement();draw();};
   get("export-png").onclick=exportView;
   get("palette").onchange=()=>{applyLegend();draw();if(get("surface").checked) toggleSurface();};
-  get("show-settings").onclick=()=>get("layer-panel").scrollIntoView({block:"start"});
+  function jumpToTool(section,target) {
+    target.focus({preventScroll:true});
+    section.scrollIntoView({block:"start",behavior:reducedMotion.matches ? "instant" : "smooth"});
+  }
+  get("show-settings").onclick=()=>{
+    const panel=get("layer-panel");
+    panel.open=true;
+    jumpToTool(panel,panel.querySelector("summary"));
+  };
+  get("show-measurement").onclick=()=>jumpToTool(get("measure-panel"),get("measure-title"));
   get("zoom-in").onclick=()=>{stopCamera();clearHover();viewer.zoom(1.2);};
   get("zoom-out").onclick=()=>{stopCamera();clearHover();viewer.zoom(1/1.2);};
   get("touch-mode").onclick=()=>{

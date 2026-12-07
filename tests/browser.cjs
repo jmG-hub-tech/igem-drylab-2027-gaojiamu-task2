@@ -67,10 +67,19 @@ async function desktop(page) {
   await page.click('#study-workbench');
   assert.equal(await page.locator('#structure').inputValue(),'1EMA');
   await page.selectOption('#structure','1M17');
+  const layers=page.locator('#layer-panel'), summary=layers.locator('summary');
+  assert.ok(await page.locator('#surface').isHidden());
+  await page.click('#show-settings');
+  assert.ok(await summary.evaluate(el=>el===document.activeElement));
   await page.click('#pocket-layers');
   await page.waitForFunction(()=>get('surface').checked && !get('surface-status').textContent && viewer.surfacesFinished());
   assert.equal(await page.locator('#guest-style').inputValue(),'ball');
   await page.uncheck('#surface');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('#surface').isHidden());
+  await page.click('#show-measurement');
+  assert.ok(await page.locator('#measure-title').evaluate(el=>el===document.activeElement));
   await page.evaluate(()=>scrollTo(0,0));
   await page.click('#guide-open');
   await page.click('#guide-skip');
@@ -149,6 +158,7 @@ async function resizeAndRecover(page) {
     } finally {viewer.addSurface=add;}
   });
   assert.ok(recovered,'failed surface returns to a usable preset');
+  await page.click('#show-settings');
   await page.check('#surface');
   await page.waitForFunction(()=>get('surface').checked && !get('surface-status').textContent && viewer.surfacesFinished());
 }
