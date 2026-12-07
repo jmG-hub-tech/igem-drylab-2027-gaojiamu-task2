@@ -52,8 +52,11 @@ function decodeCamera(raw) {
 function viewChanged() {
   projectAnnotation();
   clearTimeout(addressTimer);
-  if(!applyingAddress && !cameraFrame && config && !get("lab").hidden)
-    addressTimer=setTimeout(syncAddress,120);
+  if(!applyingAddress && !cameraFrame && config && !get("lab").hidden) {
+    // A delayed camera write must not replace the URL selected by browser Back.
+    const address=location.hash;
+    addressTimer=setTimeout(()=>{if(location.hash===address) syncAddress();},120);
+  }
 }
 const residueId=a=>a.chain+"."+a.number+a.insertion;
 function syncAddress(method="replace") {

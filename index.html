@@ -184,7 +184,7 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 [data-theme=dark] :is(.meta,#detail p,.measure,footer b,.guide-head,#guide-skip,.card-bottom,#total,#show-settings,.bound-row span){color:var(--muted)}
 [data-theme=dark] :is(.residue,.bound-row,#residues){border-color:var(--line);scrollbar-color:#567367 var(--panel)}
 [data-theme=dark] :is(.switch-row:hover,.residue:hover,.residue.model-hover,.residue[aria-pressed=true],.action-bar [aria-pressed=true]){background:var(--active)}
-[data-theme=dark] :is(.distance,h1 i,.bound-row:last-child span){color:var(--accent)}
+[data-theme=dark] :is(.distance,#structure-title i,.bound-row:last-child span){color:var(--accent)}
 [data-theme=dark] :is(.action-bar:has(#pick-mode[aria-pressed=true]) #tool-status,.card-bottom b){color:#b1d6bb}
 [data-theme=dark] :is(.brand-mark,nav button[aria-pressed=true]){border-color:#82bfa7}
 [data-theme=dark] .switch-row[aria-checked=true] .switch-track{background:#387d64}
@@ -527,12 +527,53 @@ select{cursor:pointer}input[type=checkbox]{accent-color:#256956}
 }
 body:has(#guide:not([hidden])) main{padding-bottom:230px}
 #lab input[type=checkbox]{accent-color:#5275c7}
+/* The title keeps its accessible Å. Only the decorative ring moves. */
+.study h1 .title-digits .angstrom{position:relative}
+.title-mask:has(.title-digits){padding-top:.17em}
+.angstrom-ring{position:absolute;inline-size:.125em;block-size:.125em;left:50%;top:.04em;transform:translateX(-50%);border:max(1px,.018em) solid #ffdc97;border-radius:50%;box-shadow:0 0 .12em #ffd1813b;pointer-events:none}
+header nav button span{display:inline-block}
+header nav button:focus-visible{outline:2px solid #6d86c7;outline-offset:-4px}
+header nav button[aria-pressed=true]{border-color:#4665aa}
+[data-theme=dark] header nav button[aria-pressed=true]{border-color:#f4d184}
+@media(prefers-reduced-motion:no-preference){
+  .angstrom-ring{animation:ring-skip 6.7s ease-in-out infinite;animation-play-state:paused}
+  .study.in-view:not(.motion-paused) .angstrom-ring{animation-play-state:running}
+}
+@keyframes ring-skip{
+  0%,12%,27%,48%,73%,87%,100%{translate:0 0;scale:1}
+  18%{translate:.046em -.145em;scale:.92 1.07}
+  33%{translate:-.038em -.072em;scale:1.06 .97}
+  62%{translate:.062em -.105em;scale:.96 1.04}
+  79%{translate:-.015em -.045em;scale:1}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  header nav button span{transition:transform .24s cubic-bezier(.2,.73,.25,1),color .2s;transform-origin:center}
+  header nav button:is(:hover,:focus-visible) span{transform:translateY(-1px) scale(1.11)}
+  header nav button:active span{transform:scale(.98)}
+}
+@media(hover:hover) and (pointer:fine){
+  header nav button:hover span{color:#3454a1}
+  [data-theme=dark] header nav button:hover span{color:#ffe1a2}
+}
+[data-theme=dark] #lab{--focus-amber:#ffda89;--focus-ink:#292013;--focus-edge:#b38b4d}
+[data-theme=dark] #lab .view-switch button[aria-pressed=true]{background:var(--focus-amber);color:var(--focus-ink);box-shadow:0 1px 8px #ffca562e}
+[data-theme=dark] #lab :is(.reset,.zoom-pad button) span{color:var(--focus-amber)}
+[data-theme=dark] #lab .zoom-pad button{color:var(--focus-amber);background:#21304b;border-color:#52617c}
+[data-theme=dark] #lab .reset{background:#21304b;color:#edf1fa;border-color:#52617c}
+[data-theme=dark] #lab .reset:hover,[data-theme=dark] #lab .zoom-pad button:hover{background:#304467}
+[data-theme=dark] #lab .residue[aria-pressed=true]{box-shadow:inset 3px 0 var(--focus-amber)}
+[data-theme=dark] #lab :is(.distance,.residue[aria-pressed=true] .measure,#compare-result){color:var(--focus-amber)}
+[data-theme=dark] #lab #measure-panel:has(#chem-note:not([hidden])) #reading{color:var(--focus-amber);font-size:clamp(1.1rem,1.8vw,1.45rem)}
+[data-theme=dark] #lab #detail:has(.distance){border-color:var(--focus-amber)}
+[data-theme=dark] #lab #pair-line,[data-theme=dark] #lab #end-b{stroke:var(--focus-amber)}
+[data-theme=dark] #lab #callout rect{stroke:var(--focus-edge)}
+[data-theme=dark] #lab #callout text:first-of-type{fill:var(--focus-amber)}
 </style>
 </head>
 <body class="starting">
 <div id="scene-veil" aria-hidden="true"></div>
 <div id="page-progress" aria-hidden="true"></div>
-<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false">结构图录</button><button id="lab-nav" aria-pressed="true">三维工作台</button><button id="guide-open" aria-controls="guide">引导</button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
+<header><div class="brand"><i class="brand-mark" aria-hidden="true"></i>Binding Atlas</div><nav aria-label="主导航"><button id="atlas-nav" aria-pressed="false"><span>结构图录</span></button><button id="lab-nav" aria-pressed="true"><span>三维工作台</span></button><button id="guide-open" aria-controls="guide"><span>引导</span></button></nav><button id="language" lang="en" aria-label="Switch to English">EN</button><button id="theme-toggle" aria-label="深色模式" aria-pressed="false" title="切换深色或浅色外观">◐</button><span class="team">JLU-CP <b>/</b> DRY LAB</span></header>
 <main>
   <section id="startup-preview" aria-labelledby="startup-title">
     <h1 id="startup-title">离线预览 · Offline preview</h1>
@@ -548,7 +589,7 @@ body:has(#guide:not([hidden])) main{padding-bottom:230px}
       <div class="study-intro">
         <p class="study-meta">1EMA / GFP · CRO 66</p>
         <h1 id="study-title" aria-label="5 Å 的分界线">
-          <span class="title-mask" aria-hidden="true"><span class="title-line title-digits"><i>5</i> <i>Å</i></span></span>
+          <span class="title-mask" aria-hidden="true"><span class="title-line title-digits"><i>5</i> <i class="angstrom">A<span class="angstrom-ring"></span></i></span></span>
           <span class="title-mask" aria-hidden="true"><span class="title-line">的分界线</span></span>
         </h1>
         <p class="hero-summary"><span>LEU 60 和 SER 147 到发色团的最近距离只差约 0.16 Å。</span> <span>一个在 5 Å 以内，一个在外。</span></p>
@@ -1373,8 +1414,11 @@ function decodeCamera(raw) {
 function viewChanged() {
   projectAnnotation();
   clearTimeout(addressTimer);
-  if(!applyingAddress && !cameraFrame && config && !get("lab").hidden)
-    addressTimer=setTimeout(syncAddress,120);
+  if(!applyingAddress && !cameraFrame && config && !get("lab").hidden) {
+    // A delayed camera write must not replace the URL selected by browser Back.
+    const address=location.hash;
+    addressTimer=setTimeout(()=>{if(location.hash===address) syncAddress();},120);
+  }
 }
 const residueId=a=>a.chain+"."+a.number+a.insertion;
 function syncAddress(method="replace") {
